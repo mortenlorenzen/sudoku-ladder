@@ -1,0 +1,10 @@
+---
+title: "Sudoku Ladder"
+---
+
+<div id="app">
+<p data-i18n="app.tagline"></p>
+<p data-i18n="app.status"></p>
+</div>
+
+<script type="module" src="js/app.js"></script>

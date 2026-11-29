@@ -1,0 +1,42 @@
+# CLAUDE.md – Sudoku Ladder
+
+Sudoku i browseren, der træner progression (ingen noter → Snyder → fulde kandidater). Statisk Quarto-site på GitHub Pages, al logik i JavaScript i browseren, ingen backend.
+
+## Eneste input
+
+`docs/sudoku-app-prd.md` er eneste input. Afsnit 11 gælder, hvor PRD'en er uenig med sig selv. `docs/sudoku-teknikker.md` beskriver metoden a–g, `docs/sudoku-app-landskab.md` er baggrund.
+
+## Test
+
+```bash
+./run-tests.sh                        # node --test + quarto render + Playwright (WebKit)
+SKIP_BROWSER_TESTS=1 ./run-tests.sh   # kun node --test, hvis Quarto eller WebKit mangler
+```
+
+Kør `./run-tests.sh` eksplicit før hver PR, og skriv resultatet i PR-beskrivelsen. Kunne browsertestene ikke køre, så skriv det; så afgør CI-checket `test` dem.
+
+Kræver Node 22+, Quarto 1.11.9 og `npx playwright install --with-deps webkit`.
+
+## Struktur
+
+| Sti | Indhold |
+|---|---|
+| `index.qmd`, `_quarto.yml` | Quarto-sitet (standardtema, ingen eksterne skrifttyper) |
+| `js/` | ES-moduler uden afhængigheder. `i18n.js` henter sprogfilen |
+| `i18n/da.json` | Al tekst i brugerfladen (N10). Ingen tekst direkte i koden: brug `data-i18n="nøgle"` eller `t("nøgle")` |
+| `tests/unit/` | `node --test` (ren logik, ingen browser) |
+| `tests/browser/` | Playwright-tests mod `_site`, serveret under `/sudoku-ladder/` af `tests/serve.mjs` |
+| `.github/workflows/` | `test.yml` (check `test` på PR) og `build-site.yml` (tests, render, udgiv ved push til `main`) |
+| `specs/` | Spec-first-dokumenter, se nedenfor |
+
+## Regler
+
+- **Spec-first.** `specs/mission.md`, `specs/tech-stack.md` (med "Decisions log") og `specs/roadmap.md` beskriver helheden. Hvert byggetrin får `specs/ÅÅÅÅ-MM-DD-navn/` med `plan.md`, `requirements.md` og `validation.md`. Spec og kode ændres sammen.
+- Uafklarede ting og egne valg med begrundelse skrives i `specs/questions.md`. Tekniske valg, PRD'en ikke nævner, skrives i "Decisions log" i `specs/tech-stack.md`.
+- Efter hvert byggetrin skrives én linje i `specs/retro.md`.
+- **Ét byggetrin ad gangen:** én thread, én branch, én PR. Merge selv med squash, når `./run-tests.sh` og CI-checket `test` er grønne, og vent på, at `build-site.yml` på `main` er grøn.
+- **Brug `gh api` (REST), ikke `gh pr`.** Skyens GitHub-proxy afviser GraphQL.
+- Sprog: specs og `CLAUDE.md` på dansk. Kode, kommentarer og commit-beskeder på engelsk.
+- Privatliv og offline (N1, N3, N4): kun filer fra sitets egen oprindelse. Ingen CDN'er, Google Fonts, OJS-`import`/`require` af npm-biblioteker eller cookies. Browsertesten i `tests/browser/privacy.spec.mjs` fejler ellers.
+- Alle stier i sitet er relative. Sitet ligger under `/sudoku-ladder/`.
+- Egen kode, MIT (N9). Ingen kode kopieres fra AGPL-projekter som WASudoku og Sudoku Exchange.

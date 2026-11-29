@@ -1,0 +1,33 @@
+// Minimal i18n: all user-facing text lives in i18n/<lang>.json (PRD N10).
+// Pure helpers are exported so Node tests can import this module.
+
+export const DEFAULT_LANGUAGE = "da";
+export const AVAILABLE_LANGUAGES = ["da"];
+
+// Pick the first browser language we have a file for, falling back to Danish.
+export function pickLanguage(preferred = [], available = AVAILABLE_LANGUAGES) {
+  for (const tag of preferred) {
+    const base = String(tag).toLowerCase().split("-")[0];
+    if (available.includes(base)) return base;
+  }
+  return DEFAULT_LANGUAGE;
+}
+
+// Look up a key; a missing key returns the key itself so gaps are visible.
+export function translate(messages, key) {
+  return Object.prototype.hasOwnProperty.call(messages, key) ? messages[key] : key;
+}
+
+// Fetch the language file relative to the page, so it works under /sudoku-ladder/.
+export async function loadMessages(lang, base = document.baseURI) {
+  const res = await fetch(new URL(`i18n/${lang}.json`, base));
+  if (!res.ok) throw new Error(`Could not load i18n/${lang}.json`);
+  return res.json();
+}
+
+// Fill every element carrying data-i18n with its translated text.
+export function applyTranslations(root, messages) {
+  for (const el of root.querySelectorAll("[data-i18n]")) {
+    el.textContent = translate(messages, el.dataset.i18n);
+  }
+}
