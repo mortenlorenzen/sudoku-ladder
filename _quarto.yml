@@ -20,5 +20,6 @@ format:
     # Quarto's default Bootstrap theme uses the system font stack and loads
     # no external fonts (PRD 6.2, N1, N4).
     theme: default
+    css: css/board.css
     toc: false
     anchor-sections: false

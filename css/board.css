@@ -1,0 +1,220 @@
+/* Board styles (PRD F11-F15, N7, N8). Light and dark theme follow the system
+   setting. Contrast of every text colour on every cell background is at
+   least 4.5:1 and is checked with axe-core in the browser tests. */
+
+:root {
+  --sl-bg: #ffffff;
+  --sl-fg: #1f2328;
+  --sl-line: #9aa3ae;
+  --sl-line-box: #1f2328;
+  --sl-peer: #e9eef5;
+  --sl-same: #cddcf5;
+  --sl-sel: #b5cdf2;
+  --sl-sel-ring: #1f4fa3;
+  --sl-pen: #1f4fa3;
+  --sl-error: #a4161a;
+  --sl-note: #4b5563;
+  --sl-note-hl: #1f2328;
+  --sl-btn: #eef1f5;
+  --sl-btn-border: #8a94a1;
+  --sl-active-bg: #1f4fa3;
+  --sl-active-fg: #ffffff;
+  --sl-done: #e3efe6;
+  --sl-muted: #4b5563;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sl-bg: #15171c;
+    --sl-fg: #e8eaed;
+    --sl-line: #5b636e;
+    --sl-line-box: #c9ced6;
+    --sl-peer: #222832;
+    --sl-same: #22385c;
+    --sl-sel: #283f66;
+    --sl-sel-ring: #9ec1ff;
+    --sl-pen: #9ec1ff;
+    --sl-error: #ff9b94;
+    --sl-note: #b3bac4;
+    --sl-note-hl: #ffffff;
+    --sl-btn: #262b33;
+    --sl-btn-border: #6b7480;
+    --sl-active-bg: #9ec1ff;
+    --sl-active-fg: #15171c;
+    --sl-done: #1f3326;
+    --sl-muted: #b3bac4;
+  }
+  /* Quarto's default theme is light only; follow the system theme for the page too. */
+  html body,
+  html body .quarto-title-block,
+  html body #quarto-content {
+    background-color: var(--sl-bg);
+    color: var(--sl-fg);
+  }
+  html body h1,
+  html body .title {
+    color: var(--sl-fg);
+  }
+}
+
+.sl-root {
+  --sl-size: min(100%, 480px);
+  margin: 0.5rem 0 1rem;
+}
+
+.sl-board {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 480px;
+}
+
+.sl-grid-wrap {
+  width: 100%;
+  max-width: 480px;
+  container-type: inline-size;
+}
+
+.sl-grid {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  border: 3px solid var(--sl-line-box);
+  background: var(--sl-bg);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.sl-cell {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-right: 1px solid var(--sl-line);
+  border-bottom: 1px solid var(--sl-line);
+  border-radius: 0;
+  background: var(--sl-bg);
+  color: var(--sl-fg);
+  font: inherit;
+  font-size: 6.4cqw;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.sl-cell:nth-child(9n) { border-right: 0; }
+.sl-cell:nth-child(n + 73) { border-bottom: 0; }
+.sl-cell.sl-box-right { border-right: 2px solid var(--sl-line-box); }
+.sl-cell.sl-box-bottom { border-bottom: 2px solid var(--sl-line-box); }
+
+.sl-cell.sl-peer { background: var(--sl-peer); }
+/* Same digit: background plus an inner ring, so it is not colour alone (N8). */
+.sl-cell.sl-same { background: var(--sl-same); box-shadow: inset 0 0 0 2px var(--sl-sel-ring); }
+.sl-cell.sl-selected { background: var(--sl-sel); box-shadow: inset 0 0 0 3px var(--sl-sel-ring); }
+.sl-cell:focus { outline: none; }
+.sl-cell:focus-visible { outline: 3px solid var(--sl-sel-ring); outline-offset: -3px; }
+
+.sl-value {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* Givens and Pen digits differ by weight as well as colour (N8). */
+.sl-given .sl-value { font-weight: 700; color: var(--sl-fg); }
+.sl-pen .sl-value { font-weight: 400; color: var(--sl-pen); }
+/* Errors (F15): colour plus a wavy underline (N8). */
+.sl-error .sl-value {
+  color: var(--sl-error);
+  text-decoration: underline wavy;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.12em;
+}
+
+/* Notes: Snyder in the corners, candidates in the middle (F7). */
+.sl-snyder,
+.sl-cands {
+  position: absolute;
+  inset: 0;
+  color: var(--sl-note);
+  font-size: 2.7cqw;
+  line-height: 1;
+}
+/* Note digits and counts are drawn with generated content: the cell's and
+   button's aria-label already says them, so visible text and accessible name
+   do not disagree (WCAG 2.5.3, checked by axe). */
+.sl-note::before,
+.sl-cand::before,
+.sl-count::before { content: attr(data-n); }
+.sl-note { position: absolute; }
+.sl-slot-0 { top: 6%; left: 8%; }
+.sl-slot-1 { top: 6%; right: 8%; }
+.sl-slot-2 { bottom: 6%; left: 8%; }
+.sl-slot-3 { bottom: 6%; right: 8%; }
+.sl-slot-4 { top: 6%; left: 50%; transform: translateX(-50%); }
+.sl-slot-5 { bottom: 6%; left: 50%; transform: translateX(-50%); }
+.sl-slot-6 { top: 50%; left: 8%; transform: translateY(-50%); }
+.sl-slot-7 { top: 50%; right: 8%; transform: translateY(-50%); }
+.sl-slot-8 { top: 50%; left: 50%; transform: translate(-50%, -50%); }
+.sl-cands {
+  inset: 22%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  place-items: center;
+}
+.sl-note-hl { color: var(--sl-note-hl); font-weight: 700; text-decoration: underline; }
+
+/* Controls: every button at least 44x44 CSS pixels (F14). */
+.sl-controls { display: flex; flex-direction: column; gap: 0.5rem; }
+.sl-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.25rem;
+  border: 1px solid var(--sl-btn-border);
+  border-radius: 8px;
+  background: var(--sl-btn);
+  color: var(--sl-fg);
+  font: inherit;
+  line-height: 1.1;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.sl-btn:disabled { cursor: default; color: var(--sl-muted); }
+.sl-btn:focus-visible { outline: 3px solid var(--sl-sel-ring); outline-offset: 1px; }
+
+.sl-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.25rem; }
+/* The active mode is shown by fill, weight and a border (N8). */
+.sl-mode.sl-active {
+  background: var(--sl-active-bg);
+  color: var(--sl-active-fg);
+  border: 2px solid var(--sl-fg);
+  font-weight: 700;
+}
+
+.sl-pad { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.25rem; }
+.sl-digit { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.sl-digit-num { font-size: 1.35rem; font-weight: 600; }
+.sl-count { font-size: 0.75rem; color: var(--sl-muted); }
+.sl-digit.sl-done { background: var(--sl-done); }
+.sl-digit.sl-digit-hl { border: 2px solid var(--sl-sel-ring); }
+.sl-action { font-size: 1.35rem; }
+
+.sl-settings label { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 44px; cursor: pointer; }
+.sl-settings input { width: 1.25rem; height: 1.25rem; }
+
+.sl-status { min-height: 1.5em; font-weight: 700; }
+
+/* Landscape phones: board and controls side by side (N7). */
+@media (orientation: landscape) and (max-height: 520px) {
+  .sl-board { flex-direction: row; max-width: none; align-items: flex-start; gap: 0.5rem; }
+  .sl-grid-wrap { width: min(70vh, 420px); flex: none; }
+  .sl-controls { flex: 1; min-width: 0; max-width: 360px; }
+}
