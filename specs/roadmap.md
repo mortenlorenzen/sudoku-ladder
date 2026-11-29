@@ -1,0 +1,14 @@
+# Roadmap
+
+Fra `docs/sudoku-app-prd.md` afsnit 7. "Færdig når" betyder altid: kravene har tests i trinnets `validation.md`, `./run-tests.sh` er grøn, og sitet er udgivet fra `main`.
+
+| Trin | Indhold | Krav | Færdig når | Status |
+|---|---|---|---|---|
+| 1 | Skelet: Quarto-site, `test.yml`, `build-site.yml`, `run-tests.sh`, `package.json`, specs, `CLAUDE.md`, `i18n/da.json` | N3, N4, N9, N10 | Siden er live på GitHub Pages, og browsertesten for N3/N4 kører i CI | I gang |
+| 2 | Bræt: `board.js` med Pen, valg, tastatur/touch, fortryd, fremhævning, tæller, fejlvisning, tema | F11–F15, N6 (tryk), N7, N8 | En fast opgave kan spilles færdig med tastatur og touch i Playwright | |
+| 3 | Solver fase 1 (a–c), `rate()`, `countSolutions()` og tests | F2, F3 (fase 1), F4 (fase 1) | Fixtures med kendt fase, tags og `steps` vurderes korrekt, herunder eksemplet i PRD 6.3 | |
+| 4 | Opgavebank: generator, `puzzles.json`, banktest, opgavevælger | F1, F5 | Banken har præcis 300 fase 1-opgaver, og banktesten er grøn | |
+| 5 | Noter: Snyder, Kandidater, Snyder-tjek, Snyder-skub, Udfyld kandidater, oprydning | F7–F10a | Hvert krav har en test af brættets tilstand | |
+| 6 | Solver d–g, hints i fire niveauer, gennemgang. Banken udvides med fase 2 og 3 | F3, F4, F16–F19, N6 (hint) | Hver række i 4.1.2 har en fixture med tag, fase og hint på fire niveauer; 300 opgaver pr. fase (eller færre efter 6.1) | |
+| 7 | Offline og tilstand: service worker, manifest, localStorage, eksport/import, "ny version" | F20, F21, N1, N2, N5 | Playwright spiller, går offline, genindlæser og finder spillet bevaret | |
+| 8 | Deling, egne opgaver, statistik | F6, F22, F23 | `?p=`-link virker offline; egen opgave med 0 eller 2 løsninger afvises; statistikken er rigtig for kendte gemte spil | |

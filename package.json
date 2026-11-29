@@ -1,0 +1,19 @@
+{
+  "name": "sudoku-ladder",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sudoku in the browser that trains progression: no notes, Snyder notation, full candidates",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "./run-tests.sh",
+    "test:unit": "node --test \"tests/unit/**/*.test.mjs\"",
+    "test:browser": "playwright test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1"
+  }
+}

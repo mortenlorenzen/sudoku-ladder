@@ -1,0 +1,24 @@
+project:
+  type: website
+  output-dir: _site
+  # Only app pages are rendered; docs/, specs/ and README stay out of the site.
+  render:
+    - index.qmd
+  resources:
+    - js/
+    - i18n/
+
+lang: da
+
+website:
+  title: "Sudoku Ladder"
+  site-url: "https://mortenlorenzen.github.io/sudoku-ladder/"
+  search: false
+
+format:
+  html:
+    # Quarto's default Bootstrap theme uses the system font stack and loads
+    # no external fonts (PRD 6.2, N1, N4).
+    theme: default
+    toc: false
+    anchor-sections: false

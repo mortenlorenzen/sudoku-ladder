@@ -1,0 +1,26 @@
+import { defineConfig, devices } from "@playwright/test";
+
+const PORT = 4173;
+
+export default defineConfig({
+  testDir: "tests/browser",
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? [["list"], ["github"]] : "list",
+  use: {
+    baseURL: `http://127.0.0.1:${PORT}/sudoku-ladder/`,
+    trace: "off",
+  },
+  // WebKit only, with an iPhone viewport and a desktop Safari viewport (PRD N7).
+  projects: [
+    { name: "iphone-webkit", use: { ...devices["iPhone 13"] } },
+    { name: "desktop-webkit", use: { ...devices["Desktop Safari"] } },
+  ],
+  webServer: {
+    command: `node tests/serve.mjs`,
+    env: { PORT: String(PORT) },
+    url: `http://127.0.0.1:${PORT}/sudoku-ladder/`,
+    reuseExistingServer: !process.env.CI,
+  },
+});
