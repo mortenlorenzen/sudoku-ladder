@@ -14,8 +14,11 @@ export function pickLanguage(preferred = [], available = AVAILABLE_LANGUAGES) {
 }
 
 // Look up a key; a missing key returns the key itself so gaps are visible.
-export function translate(messages, key) {
-  return Object.prototype.hasOwnProperty.call(messages, key) ? messages[key] : key;
+// Placeholders like {digit} are filled from params.
+export function translate(messages, key, params) {
+  const text = Object.prototype.hasOwnProperty.call(messages, key) ? messages[key] : key;
+  if (!params) return text;
+  return text.replace(/\{(\w+)\}/g, (m, name) => (name in params ? String(params[name]) : m));
 }
 
 // Fetch the language file relative to the page, so it works under /sudoku-ladder/.

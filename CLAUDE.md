@@ -22,7 +22,8 @@ Kræver Node 22+, Quarto 1.11.9 og `npx playwright install --with-deps webkit`.
 | Sti | Indhold |
 |---|---|
 | `index.qmd`, `_quarto.yml` | Quarto-sitet (standardtema, ingen eksterne skrifttyper) |
-| `js/` | ES-moduler uden afhængigheder. `i18n.js` henter sprogfilen |
+| `js/` | ES-moduler uden afhængigheder. `i18n.js` henter sprogfilen, `board.js` er brættet (tilstand i `board-model.js`, taster i `keys.js`) |
+| `css/board.css` | Brættets stil, lyst og mørkt tema (N8) |
 | `i18n/da.json` | Al tekst i brugerfladen (N10). Ingen tekst direkte i koden: brug `data-i18n="nøgle"` eller `t("nøgle")` |
 | `tests/unit/` | `node --test` (ren logik, ingen browser) |
 | `tests/browser/` | Playwright-tests mod `_site`, serveret under `/sudoku-ladder/` af `tests/serve.mjs` |

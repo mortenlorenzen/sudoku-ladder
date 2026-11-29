@@ -18,3 +18,7 @@ test("_quarto.yml copies js/ and i18n/ into the site", () => {
   assert.match(yml, /-\s*js\//);
   assert.match(yml, /-\s*i18n\//);
 });
+
+test("_quarto.yml loads the board stylesheet", () => {
+  assert.match(yml, /^\s*css:\s*css\/board\.css\s*$/m);
+});

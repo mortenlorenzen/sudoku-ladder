@@ -7,7 +7,7 @@ Uddrag af `docs/sudoku-app-prd.md` afsnit 6. PRD'en gælder, hvis de to er uenig
 | Sudoku-logik | `js/sudoku.js`: rene ES-modul-funktioner uden afhængigheder, brugt af både Node og browseren (byggetrin 3) |
 | Opgavebank | `scripts/generate-puzzles.mjs` med fast seed → `data/puzzles.json`, committet (byggetrin 4) |
 | Site | Quarto 1.11.9, standardtema, Observable JS til vælger, statistik og indstillinger |
-| Spillebræt | `js/board.js`, selvstændig DOM-komponent (byggetrin 2) |
+| Spillebræt | `js/board.js`, selvstændig DOM-komponent, med ren tilstand i `js/board-model.js` og tastatur i `js/keys.js` (byggetrin 2). Stil i `css/board.css` |
 | Offline | `sw.js` + manifest, versioneret af et `post-render`-script (byggetrin 7) |
 | Sprog | `i18n/da.json`, indlæst af `js/i18n.js` (N10) |
 | Tests | `./run-tests.sh`: `node --test` + Playwright (WebKit) mod `_site` |
@@ -26,3 +26,11 @@ Uddrag af `docs/sudoku-app-prd.md` afsnit 6. PRD'en gælder, hvis de to er uenig
 | 2026-11-29 | axe-core tilføjes først i byggetrin 2, hvor N8 testes | Trin 1 har ingen tests, der bruger det |
 | 2026-11-29 | `build-site.yml` kører hele `./run-tests.sh` (som også renderer) og udgiver derefter `_site` | Et site udgives aldrig uden grønne tests, og der renderes kun én gang |
 | 2026-11-29 | Unit-tests ligger i `tests/unit/`, så `tests/fixtures/` kan bruges til data fra byggetrin 3 | Holder testkode og fixtures adskilt |
+| 2026-11-29 | Brættets tilstand ligger i `js/board-model.js` og tastaturet i `js/keys.js`; `js/board.js` er kun DOM | Ren logik kan testes med `node --test` uden browser (samme idé som `sudoku.js`, PRD 6.1) |
+| 2026-11-29 | Noter gemmes som 9-bit masker, og historikken som lister af feltændringer (før/efter) | Små, serialiserbare handlinger, som kan gemmes med spillet i trin 7 (F20) |
+| 2026-11-29 | Cellerne er `<button>` med roving `tabindex` og et `aria-label`, der siger position og indhold | Tastatur og skærmlæser virker uden ekstra ARIA-gitterroller |
+| 2026-11-29 | Notecifre og tællere tegnes med CSS `content: attr(data-n)`; `aria-label` bærer indholdet | Ellers afviger synlig tekst og tilgængeligt navn (WCAG 2.5.3, axe `label-content-name-mismatch`) |
+| 2026-11-29 | Mørkt tema laves med CSS-variabler i `css/board.css`, som også sætter sidens baggrund og tekst i mørk tilstand | Quartos standardtema er kun lyst, og PRD 6.2 udelukker temaer med eksterne skrifttyper |
+| 2026-11-29 | Skriftstørrelser i brættet bruger container-enheder (`cqw`) | Cifre skalerer med brættet fra 320 px og op; understøttet i Safari 16+ |
+| 2026-11-29 | `axe-core` er udviklingsafhængighed og indsættes af testen med `addScriptTag` | Det kommer aldrig med i `_site` (N3/N4) |
+| 2026-11-29 | Brættets kontrast måles også direkte i en browsertest | axe springer tekst i `aria-hidden` og genereret indhold over, så brættets tal ellers ikke blev tjekket |

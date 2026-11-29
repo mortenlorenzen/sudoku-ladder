@@ -4,8 +4,8 @@ Fra `docs/sudoku-app-prd.md` afsnit 7. "Færdig når" betyder altid: kravene har
 
 | Trin | Indhold | Krav | Færdig når | Status |
 |---|---|---|---|---|
-| 1 | Skelet: Quarto-site, `test.yml`, `build-site.yml`, `run-tests.sh`, `package.json`, specs, `CLAUDE.md`, `i18n/da.json` | N3, N4, N9, N10 | Siden er live på GitHub Pages, og browsertesten for N3/N4 kører i CI | I gang |
-| 2 | Bræt: `board.js` med Pen, valg, tastatur/touch, fortryd, fremhævning, tæller, fejlvisning, tema | F11–F15, N6 (tryk), N7, N8 | En fast opgave kan spilles færdig med tastatur og touch i Playwright | |
+| 1 | Skelet: Quarto-site, `test.yml`, `build-site.yml`, `run-tests.sh`, `package.json`, specs, `CLAUDE.md`, `i18n/da.json` | N3, N4, N9, N10 | Siden er live på GitHub Pages, og browsertesten for N3/N4 kører i CI | Færdig |
+| 2 | Bræt: `board.js` med Pen, valg, tastatur/touch, fortryd, fremhævning, tæller, fejlvisning, tema | F11–F15, N6 (tryk), N7, N8 | En fast opgave kan spilles færdig med tastatur og touch i Playwright | Færdig |
 | 3 | Solver fase 1 (a–c), `rate()`, `countSolutions()` og tests | F2, F3 (fase 1), F4 (fase 1) | Fixtures med kendt fase, tags og `steps` vurderes korrekt, herunder eksemplet i PRD 6.3 | |
 | 4 | Opgavebank: generator, `puzzles.json`, banktest, opgavevælger | F1, F5 | Banken har præcis 300 fase 1-opgaver, og banktesten er grøn | |
 | 5 | Noter: Snyder, Kandidater, Snyder-tjek, Snyder-skub, Udfyld kandidater, oprydning | F7–F10a | Hvert krav har en test af brættets tilstand | |

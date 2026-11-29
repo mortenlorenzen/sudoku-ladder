@@ -3,3 +3,4 @@
 Én linje pr. byggetrin.
 
 - **Trin 1 (2026-11-29):** Skelettet kom på plads uden overraskelser; Quartos standardtema henter intet eksternt, og browsertesten for N3/N4 fanger både fremmede forespørgsler og cookies.
+- **Trin 2 (2026-11-29):** Brættet blev bygget som ren model + tynd DOM-komponent; axe-core fandt et misforhold mellem synlig tekst og `aria-label`, men overså brættets tal, så kontrasten måles nu også direkte.
