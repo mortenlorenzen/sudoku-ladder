@@ -403,7 +403,7 @@ Appen bygges i et [Claude Code-projekt](https://code.claude.com/docs/en/claude-p
 
 1. ✅ Repoet `sudoku-ladder` er oprettet (offentligt, MIT), og de tre dokumenter ligger i `docs/`.
 2. ✅ GitHub Pages er slået til med "GitHub Actions" som kilde.
-3. ✅ Rulesettet `protect-main` beskytter `main`: kun via PR, kun squash, 0 godkendelser, ingen force-push eller sletning. Tjek, om indstillingen "require extra approval for unattributed changes" blokerer threadens merge, og slå den fra, hvis den gør. Efter byggetrin 1 kan CI-checket `test` gøres påkrævet i rulesettet.
+3. ✅ Rulesettet `protect-main` beskytter `main`: kun via PR, kun squash, 0 godkendelser, ingen force-push eller sletning. "Require extra approval for unattributed changes" er slået fra, så den ikke blokerer threadens merge. Efter byggetrin 1 kan CI-checket `test` gøres påkrævet i rulesettet.
 4. ⬜ Installér Claude GitHub App på repoet (kunne ikke tjekkes ved gennemgangen). Det er ikke nok at forbinde GitHub med `/web-setup`.
 5. ⬜ Opret projektet med repoet som kontekst og målet "Byg Sudoku Ladder efter docs/sudoku-app-prd.md".
 6. ⬜ Under Project settings → Environment → miljøet: sæt netadgang til "Limited" med pakkeregistre og tilføj domænerne `cdn.playwright.dev`, `playwright.download.prss.microsoft.com` og `playwright.azureedge.net` (eller vælg "Full"). Indsæt dette opsætningsscript:
