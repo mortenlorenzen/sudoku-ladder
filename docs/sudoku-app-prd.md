@@ -75,6 +75,8 @@ Mig, som et personligt værktøj. Den publiceres som et offentligt site, som all
 - Når jeg sidder fast, peger et hint på den næste teknik i min rækkefølge.
 - Statistikken viser, at jeg over tid løser flere opgaver med mindre notation.
 
+Det første og det sidste punkt vurderer jeg selv efter byggeriet (11.3). De tre midterste er krav med automatiske tests (N1, F2, F16).
+
 ---
 
 ## 2. Scope
@@ -124,31 +126,35 @@ Se [afsnit 9](#9-senere-udvidelser).
 | ID | Krav |
 |---|---|
 | F1 | Appen leveres med en opgavebank (`data/puzzles.json`), som er genereret i forvejen af et Node-script og committet til repoet (se 6.1). |
-| F2 | Hver opgave har præcis én løsning og kan løses med teknikkerne a–g alene. Opgaver, der kræver gæt eller andre teknikker, afvises af generator-scriptet. |
-| F3 | Hver opgave får en **fase** efter, hvor meget notation den kræver med min metode (se [1.2](#12-progression-er-ikke-sværhedsgrad) og reglen i [4.1.1](#411-faseregel-besluttet)): **Fase 1** (a–c, singler og pointing/box-line), **Fase 2** (kræver et træk, som Snyder-noter gør synligt), **Fase 3** (kræver e, f eller g). |
-| F4 | Hver opgave får også **tags** for de teknikker, solveren brugte, fx `x-wing`, `hidden-pair`. Solveren prøver teknikkerne i min rækkefølge a→g, så tags viser, hvad jeg ville bruge, ikke alle teknikker der teoretisk virker. Det gør træning muligt (U1). |
-| F5 | Opgavevælgeren kan filtrere efter fase og teknik. |
-| F6 | Egne opgaver kan indtastes eller indsættes. Appen tjekker, at der er præcis én løsning, og viser deres fase. Kan opgaven ikke løses med a–g, vises den som "uden for stigen". |
+| F2 | Hver opgave har præcis én løsning og kan løses med teknikkerne a–g alene. Opgaver, der kræver gæt eller andre teknikker, afvises af generator-scriptet. Entydigheden tjekkes med en separat brute force-funktion `countSolutions(givens, limit = 2)`. Den bruges kun til at tælle løsninger (generator, F6, F18) og aldrig til fase, tags eller hints, så "ingen gæt i solveren" (6.2) gælder stadig. |
+| F3 | Hver opgave får en **fase** (1, 2 eller 3) efter reglen i [4.1.1](#411-faseregel-besluttet): den laveste fase, hvis solver kan løse opgaven færdig. Fasen bestemmes af, hvad løseren kan huske, ikke af teknikkens bogstav. Derfor ligger fx Hidden Pair i en blok og stablede Snyder-par i fase 2, selv om de svarer til f og g (se tabellen i 4.1.2). |
+| F4 | Hver opgave får også **tags** for de teknikker, solveren brugte, med id'erne i [4.1.2](#412-teknikker-tags-og-rækkefølge). Solveren prøver i hvert trin teknikkerne i rækkefølgen i 4.1.2, så tags viser, hvad jeg ville bruge, ikke alle teknikker der teoretisk virker. Det gør træning muligt (U1). |
+| F5 | Opgavevælgeren kan filtrere efter fase og efter ét eller flere tags. Den sorterer efter fase og derefter efter `phase_breaks` (4.1.1). Løste opgaver markeres. |
+| F6 | Egne opgaver kan indtastes eller indsættes som 81 tegn (`1`–`9`, og `0` eller `.` for tomme felter; andre tegn og linjeskift ignoreres). Har opgaven ingen eller flere løsninger, afvises den med en besked. Ellers vises dens fase. Kan solveren ikke løse den med a–g, vises den som "uden for stigen": den kan spilles, hints virker, indtil solveren går i stå, og derefter siger hintet, at opgaven er uden for stigen. I statistikken har den fasen `null`. Egne opgaver gemmes lokalt sammen med fremskridtet (F20). |
 
 #### 4.1.1 Faseregel (besluttet)
 
 Faserne defineres ud fra **hvad løseren kan huske**, ikke ud fra hvilken teknik der bruges. Det er det, notationen ændrer. Solveren efterligner min metode fase for fase, og **en opgaves fase er den laveste fase, der kan løse den færdig**.
 
 **Fase 1: uden noter.** Solveren husker kun de placerede tal.
-- Den scanner ét tal ad gangen (a). Mens den scanner tallet, må den bruge "usynlige mure" (pointing og box-line), men **kun for det tal, den scanner**. Murene glemmes, når den går videre til næste tal, sådan som man arbejder i hovedet.
-- Den placerer Hidden Singles i blokke, rækker og kolonner (a, b).
-- Den placerer Naked Singles ud fra de synlige tal (c).
+- Den scanner ét tal ad gangen (a). Mens den scanner tallet X, må den bruge "usynlige mure" for X: pointing (X's pladser i en blok ligger på én linje) og box-line (X's pladser på en linje ligger i én blok), gentaget, til der ikke kommer flere mure for X. Murene gælder **kun for X** og glemmes, når den går videre til næste tal, sådan som man arbejder i hovedet.
+- Den placerer Hidden Singles i blokke, rækker og kolonner ud fra de placerede tal og X's mure (a).
+- Den placerer Naked Singles ud fra de placerede tal i feltets række, kolonne og blok, uden mure (b og c, se 4.1.2).
 
-**Fase 2: med Snyder-noter.** Går fase 1 i stå, skriver solveren Snyder-noter: alle tal med præcis 2 pladser i en blok, beregnet med murene fra fase 1. Noterne bliver stående og giver tre nye muligheder:
-1. **Andre tal kan udelukkes.** Står 7's par andre steder i blokken, kan 7 ikke stå i dette felt. Det gør flere Naked Singles synlige, end tælling af synlige tal kan.
+**Fase 2: med Snyder-noter.** Solverens viden er de placerede tal plus et sæt Snyder-noter. En Snyder-note for X skrives i en blok, når X har præcis 2 mulige pladser i blokken. Noterne bliver stående, indtil X placeres i blokken. Ud fra de placerede tal og noterne udledes tre ting:
+1. **Andre tal kan udelukkes.** Står 7's par andre steder i blokken, kan 7 ikke stå i dette felt. Det gør flere singler synlige, end tælling af synlige tal kan.
 2. **Hidden Pair:** To felter i en blok deler de samme to noter. Så er felterne optaget, og andre tal kan ikke stå der (metode d).
-3. **Stablede par:** To Snyder-par i de samme to kolonner i to blokke over hinanden gør, at tallet kan slettes i den tredje blok (huskeregel 3 under X-Wing). Det samme gælder rækker i blokke ved siden af hinanden.
+3. **Stablede par:** To Snyder-par for samme tal i to blokke over hinanden ligger i de samme to kolonner. Så kan tallet slettes fra de to kolonner i den tredje blok i samme blok-søjle (huskeregel 3 under X-Wing). Det samme gælder rækker i blokke ved siden af hinanden.
 
-Derefter kører fase 1 igen med denne viden. Noterne opdateres, når tal placeres. Det gentages, til opgaven er løst eller går helt i stå.
+Et Snyder-par, der ligger på én linje, virker desuden som en mur for sit tal, der ikke glemmes. "Mulige pladser" beregnes med de placerede tal, murene for tallet og de tre udledninger, gentaget, til intet ændrer sig. Udledningerne gemmes ikke for sig selv: de beregnes igen ud fra de placerede tal og noterne hver gang. Det, der huskes ud over tallene, er altså kun noterne, ligesom på papir.
 
-**Fase 3: med fulde kandidater.** Solveren skriver alle kandidater og bruger e, f og g, plus singler og pointing på kandidaterne. Kan den heller ikke løse opgaven her, afvises opgaven (F2).
+**Fase 3: med fulde kandidater.** Solveren skriver alle kandidater for de tomme felter (ud fra de placerede tal) og husker herefter hver sletning. Den bruger singler, pointing og box-line på kandidaterne samt e, f og g. Kan den heller ikke løse opgaven her, afvises opgaven (F2).
 
-**Gennembrud inden for en fase:** Solveren tæller, hvor mange gange den gik i stå og måtte bruge opgavens fase for at komme videre (`phase_breaks`). En fase 1-opgave har altid 0. En fase 2-opgave med ét Snyder-gennembrud ligger lavere på stigen end en med fem, og det vises fx som "Fase 2 · 1 gennembrud". Opgavevælgeren sorterer efter fase og derefter efter `phase_breaks`. Det giver flere trin på stigen uden at indføre "let" og "svær".
+**Rækkefølge i hvert trin:** Solveren tager ét træk ad gangen (en placering eller en sletning) og vælger altid det første træk i rækkefølgen i 4.1.2, startende med fase 1. Et træk fra en højere fase bruges kun, når ingen lavere fase har et træk. En opgaves fase er den højeste fase, der blev brugt i løsningen. Det svarer til "den laveste fase, der kan løse den færdig".
+
+**Gennembrud inden for en fase (`phase_breaks`):** antallet af træk i løsningen, der kom fra opgavens fase, fordi ingen lavere fase havde et træk. En fase 1-opgave har altid 0. En fase 2-opgave med 1 gennembrud ligger lavere på stigen end en med 5, og det vises fx som "Fase 2 · 1 gennembrud". Det giver flere trin på stigen uden at indføre "let" og "svær".
+
+**Antal trin (`steps`):** antallet af træk i løsningen, placeringer og sletninger tilsammen.
 
 **Hvorfor netop denne regel:**
 - **Den kan testes.** Hver fase er en algoritme, der enten løser opgaven eller går i stå. Der er ingen skøn.
@@ -157,37 +163,63 @@ Derefter kører fase 1 igen med denne viden. Noterne opdateres, når tal placere
 
 **Kalibrering (efter byggetrin 8, se 11.3):** Når hele appen er bygget, løser jeg 10–15 opgaver selv og noterer, hvornår jeg tog Snyder-noter og fulde kandidater i brug. Jeg sammenligner med solverens fase. Er vi uenige, justeres reglen. Den mest sandsynlige justering er, om murene i fase 1 må huskes på tværs af tal.
 
+#### 4.1.2 Teknikker, tags og rækkefølge
+
+Solveren, tags (F4), hints (F16) og gennemgangen (F19) bruger denne ene tabel. Rækkefølgen er den rækkefølge, solveren og hint-motoren prøver i hvert trin. Bogstavet er det, hintet nævner på niveau 1 (F17).
+
+| # | Tag | Teknik | Bogstav | Fase | Træk |
+|---|---|---|---|---|---|
+| 1 | `hidden-single` | Hidden Single ved scanning, evt. med mure for samme tal | a | 1 | placering |
+| 2 | `near-full-single` | Naked Single i et felt, hvis række, kolonne eller blok har 1–3 tomme felter | b | 1 | placering |
+| 3 | `naked-single` | Øvrige Naked Singles (8 af 9 tal ses fra feltet) | c | 1 | placering |
+| 4 | `snyder-single` | Single, der kun kan ses med Snyder-noterne (udledning 1) | d | 2 | placering |
+| 5 | `snyder-hidden-pair` | Hidden Pair i en blok, vist af to ens Snyder-par (udledning 2) | d | 2 | sletning |
+| 6 | `snyder-stacked-pairs` | Stablede Snyder-par (udledning 3) | d | 2 | sletning |
+| 7 | `candidate-single` | Naked eller Hidden Single på fulde kandidater | a / c | 3 | placering |
+| 8 | `pointing` / `box-line` | Pointing og Box-Line på fulde kandidater | a | 3 | sletning |
+| 9 | `naked-pair` / `naked-triple` | Naked Pair / Triple | e | 3 | sletning |
+| 10 | `hidden-pair` / `hidden-triple` | Hidden Pair / Triple | f | 3 | sletning |
+| 11 | `x-wing` | X-Wing | g | 3 | sletning |
+
+Tre konsekvenser, som tabellen afgør:
+- **b kommer efter a.** En Hidden Single tagges altid `hidden-single`, også i et område med få tomme felter. b dækker kun de Naked Singles, man finder ved at se på næsten fulde områder. Uden den regel ville a altid komme først, og b aldrig blive brugt.
+- **Mure i fase 1 er en del af `hidden-single`.** En Hidden Single, der kun findes med en mur, får desuden tagget `pointing` eller `box-line`. Fase 1-mure tæller ikke som træk for sig selv, fordi de glemmes. Som træk (række 8) findes de kun i fase 3.
+- **I fase 3 følger hints også a → g.** Singler og mure på kandidaterne beholder deres bogstav (a eller c), og hintet siger, at det gælder kandidaterne. Derefter kommer e, f og g.
+
+Nye teknikker (afsnit 9) tilføjes som nye rækker. Det ændrer ikke de eksisterende tags.
+
 ### 4.2 Bræt og noter
 
 | ID | Krav |
 |---|---|
 | F7 | Tre noteformer: **Pen** (tal), **Snyder** (små tal i hjørnerne) og **Kandidater** (små tal i midten). Et felt kan have Snyder-noter for flere tal, fx 2 og 9 (metode d). Alle noteformer kan bruges når som helst. Fasen begrænser ikke værktøjerne, så Snyder-noter også kan skrives under første scanning. |
-| F8 | **Snyder-tjek** (kan slås til og fra): en Snyder-note markeres, hvis tallet har mere end 2 mulige pladser i blokken. Har tallet kun 1 plads, markeres noten også, for så er det en Hidden Single, der kan placeres. |
-| F9 | **Snyder-skub:** Når et tal placeres i det ene felt af et Snyder-par, kan appen fremhæve det andet felt (metode d, "skubber"). |
-| F10 | **Udfyld kandidater** med ét tryk til fase 3. Snyder-noterne bevares. |
-| F11 | Fremhævning af et valgt tal på hele brættet og af det valgte felts række, kolonne og blok. |
-| F12 | Tæller over, hvor mange af hvert tal der mangler (1–9). |
-| F13 | Fortryd/gentag for alle handlinger, også noter. |
-| F14 | Styring med tastatur på Mac og touch på iPhone, med knapper store nok til tommelfingre. |
-| F15 | Fejlvisning kan slås til og fra. Som standard er den slået fra, så fejl ikke vises med det samme. |
+| F8 | **Snyder-tjek** (slået til som standard, kan slås fra): en Snyder-note for X markeres, hvis X ikke har præcis 2 mulige pladser i blokken, eller hvis feltet ikke er en af de 2 pladser. "Mulige pladser" beregnes som i solverens fase 2 (4.1.1) ud fra de placerede tal alene, så forkerte noter hos brugeren ikke påvirker tjekket. Har X kun 1 plads, er markeringen en påmindelse om, at det er en Hidden Single, der kan placeres. Tjekket markerer kun og forhindrer ikke noten (11.1). |
+| F9 | **Snyder-skub:** Når brugeren placerer X i det ene felt af et af sine egne Snyder-par for X, fremhæves det andet felt, indtil næste handling (metode d, "skubber"). |
+| F10 | **Udfyld kandidater** med ét tryk til fase 3: alle tomme felter får de kandidater, der ikke ses i feltets række, kolonne og blok. Eksisterende kandidater i feltet erstattes. Snyder-noterne bevares. Det er én handling i fortryd. |
+| F10a | **Automatisk oprydning:** Når X placeres med Pen, slettes X fra kandidaterne i felterne i samme række, kolonne og blok og fra Snyder-noterne i samme blok. Oprydningen er en del af samme handling i fortryd. |
+| F11 | Når et felt vælges, fremhæves dets række, kolonne og blok. Indeholder feltet et tal, eller vælges et tal på talknapperne, fremhæves alle felter med tallet og alle noter med tallet på hele brættet. |
+| F12 | Tæller over, hvor mange af hvert tal der mangler (1–9), vist på talknapperne. Et tal, der er placeret 9 gange, vises som færdigt. |
+| F13 | Fortryd/gentag for alle handlinger på brættet, også noter, Udfyld kandidater og sletning. Historikken gemmes med spillet (F20). |
+| F14 | **Touch:** tryk på et felt vælger det. Under brættet er talknapper 1–9, Slet, Fortryd, Gentag og en vælger for noteform (Pen, Snyder, Kandidater), der altid viser den aktive form. Alle knapper er mindst 44×44 CSS-pixels. **Tastatur:** piletaster flytter valget, `1`–`9` skriver i den aktive noteform, `Backspace`/`Delete` sletter, `Mellemrum` skifter noteform i rækkefølgen Pen → Snyder → Kandidater, `Shift`+tal skriver en Snyder-note, `Alt`+tal skriver en kandidat, `Cmd`/`Ctrl`+`Z` fortryder, og `Shift`+`Cmd`/`Ctrl`+`Z` gentager. Tasterne genkendes på `event.code`, så `Shift` og `Alt` virker på alle tastaturlayouts. Et tal i en noteform, der allerede står i feltet, fjernes igen (slå til/fra). |
+| F15 | **Fejlvisning** (slået fra som standard, kan slås til): Pen-tal, der afviger fra løsningen, markeres med både farve og et tegn, fx understregning (N8). Givne tal kan ikke ændres. |
 
 ### 4.3 Hints
 
 | ID | Krav |
 |---|---|
-| F16 | Hint-motoren søger teknikkerne **i min rækkefølge**: a → b → c → d → e → f → g. Metode d er en notationsform, ikke en teknik. Hintet for d foreslår derfor, hvilket tal der skal have Snyder-noter, og peger derefter på det mønster, noterne afslører. |
-| F17 | Hints gives i fire niveauer: **1)** teknikkens navn og bogstav ("prøv b: næsten fulde områder") → **2)** området (række, kolonne eller blok) → **3)** felterne → **4)** placering eller sletning. |
-| F18 | Hvis der står et forkert tal på brættet, peger hintet på det først. |
-| F19 | **Gennemgang efter løsning:** Appen viser, hvilke teknikker opgaven krævede, trin for trin, og bladrer brættet frem og tilbage. |
+| F16 | Hint-motoren bruger samme solver og samme rækkefølge som vurderingen (4.1.2), så den foreslår mindst mulig notation først: a → b → c → d → e → f → g. Den regner ud fra de placerede tal (givne + Pen) og ignorerer brugerens noter, bortset fra én ting: en sletning, brugeren allerede har lavet i sine kandidater, springes over. Metode d er en notationsform, ikke en teknik. Hintet for d nævner derfor først, hvilket tal der skal have Snyder-noter, og peger derefter på det mønster, noterne afslører. |
+| F17 | Hints gives i fire niveauer. Hvert tryk på Hint viser næste niveau for samme træk: **1)** teknikkens navn og bogstav ("prøv b: næsten fulde områder") → **2)** området (række, kolonne eller blok; for X-Wing og stablede par de to linjer eller blokke) → **3)** felterne → **4)** placeringen eller sletningen, som brugeren selv udfører. Hintet nulstilles, når brættet ændres. |
+| F18 | Står der et Pen-tal, der afviger fra løsningen, peger hintet på det først (uanset F15). |
+| F19 | **Gennemgang efter løsning:** Appen viser solverens løsning fra de givne tal, trin for trin, med teknikkens navn og bogstav for hvert træk, og man kan bladre brættet frem og tilbage. |
 
 ### 4.4 Tilstand, deling og statistik
 
 | ID | Krav |
 |---|---|
-| F20 | Spil, noter, tid, hints og de øvrige data, statistikken bruger (F23), gemmes løbende i browseren (localStorage). |
-| F21 | **Eksport/import** af alt fremskridt som én JSON-fil. iOS kan slette lokalt gemte data fra sider, der ikke er brugt i længere tid. |
-| F22 | En opgave kan deles som link, hvor opgaven ligger i URL'en (`?p=…`). Det kræver ingen server. |
-| F23 | Statistik pr. opgave: tid, antal hints, hvilke hint-niveauer der blev brugt, og **hvilke noteformer der blev brugt** (ingen, Snyder, Kandidater). Statistik samlet: løste opgaver pr. fase og teknik, og andelen løst med mindre notation end fasen kræver, fx fase 2 uden Kandidater. |
+| F20 | Spil, noter, fortryd-historik, tid, hints, egne opgaver, indstillinger og de øvrige data, statistikken bruger (F23), gemmes i browseren (localStorage) efter hver handling. Tiden tæller kun, mens siden er synlig, og opgaven ikke er løst. |
+| F21 | **Eksport/import** af alt fremskridt som én JSON-fil med et felt `schema_version`. Import viser, hvad filen indeholder, og erstatter de lokale data, når brugeren bekræfter. En fil med ukendt eller ugyldigt format afvises uden at ændre noget. Er der løst mindst én opgave siden sidste eksport, og er sidste eksport over 14 dage gammel (eller aldrig sket), vises en påmindelse om at eksportere. Baggrund: iOS kan slette lokalt gemte data fra sider, der ikke er brugt i længere tid. |
+| F22 | En opgave kan deles som link, hvor de givne tal ligger i URL'en som 81 tegn (`?p=` + `0` for tomme felter). Det kræver ingen server, og linket virker også offline (N1). Er opgaven i banken, åbnes den som bankens opgave. Ellers behandles den som en egen opgave (F6). Linket deler kun opgaven, ikke fremskridtet. |
+| F23 | **Statistik pr. opgave:** tid, antal hints, det højeste niveau, hvert hint nåede (F17), og **det højeste notationsniveau, der blev brugt**: 0 = ingen noter, 1 = Snyder, 2 = Kandidater (også via Udfyld kandidater). Et niveau tæller som brugt, så snart en note af den slags er skrevet, også hvis den slettes igen. **Statistik samlet** pr. fase og pr. tag: antal løste opgaver og to andele: *inden for fasen* (notationsniveau ≤ fase − 1, fx fase 2 uden Kandidater) og *under fasen* (notationsniveau < fase − 1, fx fase 2 helt uden noter). Andelene vises også pr. kalendermåned, så udviklingen over tid kan ses (1.5). |
 
 ---
 
@@ -195,16 +227,16 @@ Derefter kører fase 1 igen med denne viden. Noterne opdateres, når tal placere
 
 | ID | Område | Krav |
 |---|---|---|
-| N1 | Offline | En service worker gemmer hele appen og opgavebanken ved første besøg. Appen kan herefter åbnes i flytilstand. |
-| N2 | Installérbar | Har et web-manifest, så den kan føjes til hjemmeskærmen på iPhone og til Dock på Mac. |
-| N3 | Ingen backend | Kun statiske filer. Browseren henter kun appens egne filer. |
-| N4 | Privatliv | Ingen cookies, ingen analytics, ingen tredjeparts-scripts eller -skrifttyper. |
-| N5 | Størrelse | Appens egne filer inklusive opgavebank under 1 MB. Quartos runtime kommer oveni: omkring 2 MB i Economic Series Explorer (Bootstrap ca. 850 KB, OJS ca. 880 KB). Samlet under 3 MB, som caches én gang til offline. |
-| N6 | Svartid | Et tryk opdaterer brættet med det samme. Et hint findes på under 100 ms på en iPhone. Det sikres med en test, der kræver under 20 ms pr. hint i `node --test` på fixtures. |
-| N7 | Platforme | Safari på iPhone (seneste iOS) og Safari på Mac. Fungerer i stående og liggende format. |
-| N8 | Tilgængelighed | Lyst og mørkt tema efter systemindstillingen. Tal og noter kan læses uden farve, så farve ikke bærer betydning alene. |
+| N1 | Offline | En service worker gemmer hele appen, sprogfilen og opgavebanken ved første besøg. Appen kan herefter åbnes i flytilstand, også med `?p=…` i adressen (cachen slår sider op uden query-strengen). Når en ny version er hentet, vises "Ny version – genindlæs". Test: en headless browser åbner siden, slår netværket fra, genindlæser med og uden `?p=` og finder brættet. |
+| N2 | Installérbar | Har et web-manifest og ikoner (inkl. `apple-touch-icon` som PNG), så den kan føjes til hjemmeskærmen på iPhone og til Dock på Mac. Test: manifestet kan parses og peger på filer, der findes i `_site`. |
+| N3 | Ingen backend | Kun statiske filer. Browseren henter kun filer fra sitets egen oprindelse. Test: en headless browser åbner hver side og fejler, hvis der sendes en forespørgsel til en anden vært. |
+| N4 | Privatliv | Ingen cookies, ingen analytics, ingen tredjeparts-scripts eller -skrifttyper. Testen i N3 dækker også dette, og en test fejler, hvis `document.cookie` ikke er tom. |
+| N5 | Størrelse | Appens egne filer inklusive opgavebank og sprogfil under 1 MB. Quartos runtime kommer oveni (Bootstrap ca. 850 KB og OJS ca. 880 KB i et tilsvarende Quarto-site). Alt, service workeren cacher, er samlet under 3 MB. Test: et script summerer størrelsen af filerne i `_site` og cachelisten. |
+| N6 | Svartid | Et tryk opdaterer brættets tilstand og DOM synkront i samme event-handler. Et hint findes på under 100 ms på en iPhone. Det sikres med en test, der kræver under 20 ms pr. hint i `node --test` for hvert trin i løsningen af hver fixture. |
+| N7 | Platforme | Safari på iPhone (seneste iOS) og Safari på Mac. Fungerer i stående og liggende format, fra 320 CSS-pixels bredde. Automatiske browsertests kører i Playwright med WebKit og iPhone-viewport. Rigtig iPhone testes af ejeren (11.3). |
+| N8 | Tilgængelighed | Lyst og mørkt tema efter systemindstillingen (`prefers-color-scheme`). Farve bærer aldrig betydning alene: givne tal og Pen-tal adskilles også ved vægt, og markeringer (fejl, Snyder-tjek, hint) har også et tegn eller en form. Tekst og tal har kontrast mindst 4,5:1 i begge temaer (WCAG AA), tjekket med axe-core i browsertestene. |
 | N9 | Licens | Open source (MIT), som Economic Series Explorer. |
-| N10 | Sprog | Brugerfladen er på dansk fra start. Al tekst ligger i én sprogfil pr. sprog (fx `i18n/da.json`), og ingen tekst står direkte i koden. Sproget vælges efter browserens indstilling med dansk som standard. Engelsk og tysk tilføjes senere ved kun at lægge en ny sprogfil til. Teknikkernes navne (Hidden Single, X-Wing osv.) er faste fagudtryk og oversættes ikke. |
+| N10 | Sprog | Brugerfladen er på dansk fra start. Al tekst ligger i én sprogfil pr. sprog (fx `i18n/da.json`), og ingen tekst står direkte i koden. Sproget vælges efter browserens indstilling med dansk som standard. Engelsk og tysk tilføjes senere ved kun at lægge en ny sprogfil til. Teknikkernes navne (Hidden Single, X-Wing osv.) er faste fagudtryk og oversættes ikke. Test: hver tekstnøgle, koden bruger, findes i `i18n/da.json`. |
 
 ---
 
@@ -226,13 +258,14 @@ generate-puzzles.mjs (Node)                   index.html (Quarto + Observable)
 
 | Lag | Valg | Hvorfor |
 |---|---|---|
-| Sudoku-logik | `js/sudoku.js`: rene funktioner som `findHiddenSingle()`, `findPointing()`, `findNakedPair()`, `findXWing()`, `solve()`, `rate()` | Samme mønster som `js/series.js`. Kan testes uden browser |
-| Opgavebank | `scripts/generate-puzzles.mjs` (Node) genererer opgaverne med et fast seed, så resultatet kan genskabes, og skriver `data/puzzles.json`, som committes. En test vurderer hele banken igen med `sudoku.js` og fejler, hvis en opgaves fase, tags eller løsning afviger | Samme mønster som `get_data.R` → `data/*.json`. Testen sikrer, at banken aldrig er uenig med solveren, når solveren ændres |
+| Sudoku-logik | `js/sudoku.js`: rene funktioner som `findHiddenSingle()`, `findPointing()`, `findNakedPair()`, `findXWing()`, `solve()`, `rate()` og `countSolutions()` (F2). ES-modul uden afhængigheder, som både Node og browseren kan importere | Rene funktioner kan testes uden browser |
+| Opgavebank | `scripts/generate-puzzles.mjs` (Node) genererer opgaverne med et fast seed, så resultatet kan genskabes, og skriver `data/puzzles.json`, som committes. En test vurderer hele banken igen med `sudoku.js` og fejler, hvis en opgaves fase, tags, `phase_breaks`, `steps` eller løsning afviger, eller hvis en opgave ikke har præcis én løsning. En opgaves `id` ændres aldrig: når banken udvides (byggetrin 6), tilføjes nye opgaver, og de eksisterende bevares, så gemt fremskridt passer. Når generatoren ikke når målet (300 pr. fase) inden for 30 minutter, gemmer den det, den har, og antallet noteres i `specs/questions.md` | Testen sikrer, at banken aldrig er uenig med solveren, når solveren ændres |
 | Site | Quarto med Observable JS til opgavevælger, statistik og indstillinger | Kendt stack, intet JS-byggetrin |
 | Spillebræt | `js/board.js`: én selvstændig komponent (DOM-element med egen tilstand), som indsættes på siden | Et spillebræt har for meget intern tilstand til Observables reaktive celler |
 | Offline | `sw.js` + manifest, lagt i `resources` i `_quarto.yml`. Et lille `post-render`-script skriver listen over filer og et versionsnummer ind i `sw.js` efter `quarto render` | Quarto laver ingen service worker selv, og cachen skal versioneres pr. build (se risici) |
-| Tests | `node --test` på faste opgaver i `tests/fixtures/` | Som i Economic Series Explorer |
-| Hosting | GitHub Pages via `.github/workflows/build-site.yml`: ved push til `main` kører den `quarto render` og udgiver `_site` med `actions/deploy-pages` | Som i Economic Series Explorer |
+| Tests | `./run-tests.sh` kører (1) `node --test` på faste opgaver i `tests/fixtures/` og banktesten, og (2) browsertests med Playwright (WebKit) mod et renderet `_site`: N1–N5, N8 og et spil, der spilles færdigt. Playwright og axe-core er udviklingsafhængigheder i `package.json` og sendes ikke med sitet. Mangler Quarto eller Playwrights browser, fejler scriptet med en tydelig besked. Med `SKIP_BROWSER_TESTS=1` springes del (2) over | Logikken testes uden browser, og browserkravene testes automatisk |
+| CI | `.github/workflows/test.yml` kører `./run-tests.sh` (begge dele) på hver pull request. `build-site.yml` kører ved push til `main`: tests, `quarto render`, og udgiver `_site` med `actions/upload-pages-artifact` og `actions/deploy-pages` (med `permissions: pages: write, id-token: write`) | CI har fuld netadgang, så browsertests altid kan køre der, også hvis skymiljøet ikke kan hente Playwrights browser (11.4) |
+| Hosting | GitHub Pages med "GitHub Actions" som kilde, på `mortenlorenzen.github.io/sudoku-ladder/`. Alle stier er relative, og service workerens scope er `/sudoku-ladder/` | Sitet ligger under en undermappe, ikke i roden |
 
 ### 6.2 Vigtige designvalg
 
@@ -241,7 +274,7 @@ generate-puzzles.mjs (Node)                   index.html (Quarto + Observable)
 - **Ingen gæt i solveren.** Den kender kun teknikkerne a–g. En opgave, den ikke kan løse, kommer ikke med i banken.
 - **Egen kode.** WASudoku og Sudoku Exchange er AGPL-licenseret og bruges kun som inspiration til adfærd. Ingen kode kopieres, så appen kan være MIT, ligesom Economic Series Explorer behandlede sin inspirationskilde.
 - **Solveren modellerer det, mennesket kan huske**, ikke den teoretisk sværeste teknik. Se faseregel 4.1.1.
-- **Tjek Quartos egne afhængigheder.** I Economic Series Explorers build henter temaet `cosmo` skriften Source Sans Pro fra Google Fonts, og OJS-runtimen har `cdn.jsdelivr.net` som kilde til npm-biblioteker. Begge dele bryder N1 (offline) og N4 (privatliv). Brug et tema uden eksterne skrifttyper, fx Quartos standardtema, eller fjern importen. Brug kun de biblioteker, Quarto selv leverer, og tjek netværksfanen for eksterne kald før hver release.
+- **Tjek Quartos egne afhængigheder.** I Economic Series Explorers build henter temaet `cosmo` skriften Source Sans Pro fra Google Fonts, og OJS-runtimen har `cdn.jsdelivr.net` som kilde til npm-biblioteker. Begge dele bryder N1 (offline) og N4 (privatliv). Brug et tema uden eksterne skrifttyper, fx Quartos standardtema, eller fjern importen. Brug ikke OJS-`import` eller `require` af npm-biblioteker, og brug ikke biblioteker fra OJS' standardbibliotek (fx `Plot`, `d3`), før browsertesten i N3 har vist, at de hentes lokalt. Statistikken kan vises som HTML-tabeller. Testen i N3 erstatter et manuelt tjek af netværksfanen.
 
 ### 6.3 Datamodel (udkast)
 
@@ -257,7 +290,9 @@ generate-puzzles.mjs (Node)                   index.html (Quarto + Observable)
 }
 ```
 
-Eksemplet er kontrolleret med en prototype af fase 1-solveren (faseregel 4.1.1): opgaven løses med 51 Hidden Singles fra 30 givne tal, uden mure og uden Naked Singles. Løsningen er den samme som i `solution`.
+Eksemplet er kontrolleret med en prototype af fase 1-solveren (faseregel 4.1.1): opgaven løses med 51 Hidden Singles fra 30 givne tal, uden mure og uden Naked Singles. Løsningen er den samme som i `solution`. Eksemplet skal ligge i `tests/fixtures/` med netop disse værdier.
+
+`givens` og `solution` er 81 tegn, række for række, med `0` for tomme felter. `techniques` bruger tags fra 4.1.2. `phase_breaks` og `steps` er defineret i 4.1.1. Filen er et JSON-array af sådanne objekter, sorteret efter `id`.
 
 ---
 
@@ -265,16 +300,18 @@ Eksemplet er kontrolleret med en prototype af fase 1-solveren (faseregel 4.1.1):
 
 Byggetrinene er ikke det samme som løsningsfaserne. Hvert byggetrin efterlader et site, der virker, og hvert byggetrin har tests. Arbejdet foregår spec-first, som i Economic Series Explorer (`specs/`, `CLAUDE.md`, PR til `main`).
 
-| Trin | Indhold | Færdig når |
-|---|---|---|
-| 1 | Skelet: repo, Quarto-site, GitHub Pages, `run-tests.sh`, spec-struktur (11.1), sprogfil `i18n/da.json` (N10) | Tom side er live, og tests kører |
-| 2 | Bræt: `board.js` med Pen, valg, tastatur/touch, fortryd, fremhævning | En fast opgave kan spilles færdig |
-| 3 | Solver fase 1 (a–c) + `rate()` og tests | Faste opgaver vurderes korrekt (kalibrering med ejeren sker efter byggetrin 8, se 11.3) |
-| 4 | Opgavebank: generator-script med fast seed, `puzzles.json`, test der genvurderer banken, opgavevælger efter fase | Banken har mindst 300 fase 1-opgaver |
-| 5 | Noter: Snyder, Kandidater, Snyder-tjek, Udfyld kandidater | U3 og U4 virker |
-| 6 | Solver d–g, hints i fire niveauer, gennemgang efter løsning. Banken udvides med fase 2 og 3 | U5 virker for alle teknikker og banken har mindst 300 opgaver i hver fase |
-| 7 | Offline og tilstand: service worker, manifest, localStorage, eksport/import | En automatisk test i en headless browser (fx Playwright) åbner appen med netværket slået fra, og spillet er bevaret. iPhone testes af ejeren (11.3) |
-| 8 | Deling, egne opgaver, statistik | U8 og U9 virker |
+"Færdig når" betyder altid: de nævnte krav har tests i trinnets `validation.md`, `./run-tests.sh` er grøn, og sitet er udgivet fra `main`. Hvert krav (F og N) hører til et byggetrin. F3, F4 og N6 deles mellem to trin, som tabellen viser.
+
+| Trin | Indhold | Krav | Færdig når |
+|---|---|---|---|
+| 1 | Skelet: Quarto-site med standardtema, `test.yml` og `build-site.yml`, `run-tests.sh`, `package.json`, spec-struktur og `CLAUDE.md` (11.1), sprogfil `i18n/da.json` | N3, N4, N9, N10 | Siden er live på GitHub Pages, og browsertesten for N3/N4 kører i CI |
+| 2 | Bræt: `board.js` med Pen, valg, tastatur/touch, fortryd, fremhævning, tæller, fejlvisning, tema | F11–F15, N6 (tryk), N7, N8 | En fast opgave kan spilles færdig med tastatur og med touch i Playwright |
+| 3 | Solver fase 1 (a–c), `rate()`, `countSolutions()` og tests | F2, F3 (fase 1), F4 (fase 1) | Fixtures med kendt fase, tags og `steps` vurderes korrekt, herunder eksemplet i 6.3 (kalibrering med ejeren sker efter byggetrin 8, se 11.3) |
+| 4 | Opgavebank: generator med fast seed, `puzzles.json`, banktest, opgavevælger | F1, F5 | Banken har præcis 300 fase 1-opgaver, og banktesten er grøn |
+| 5 | Noter: Snyder, Kandidater, Snyder-tjek, Snyder-skub, Udfyld kandidater, oprydning | F7–F10a | Hvert krav har en test af brættets tilstand |
+| 6 | Solver d–g, hints i fire niveauer, gennemgang efter løsning. Banken udvides med fase 2 og 3 | F3, F4 (alle faser), F16–F19, N6 (hint) | Hver række i 4.1.2 har mindst én fixture, der viser tag, fase og hint på alle fire niveauer, og banken har 300 opgaver i hver fase (eller færre efter reglen i 6.1) |
+| 7 | Offline og tilstand: service worker, manifest, localStorage, eksport/import, "ny version" | F20, F21, N1, N2, N5 | Playwright åbner appen, spiller nogle træk, slår netværket fra, genindlæser og finder spillet bevaret. iPhone testes af ejeren (11.3) |
+| 8 | Deling, egne opgaver, statistik | F6, F22, F23 | Et link med `?p=` åbner opgaven, også offline. En egen opgave med 0 eller 2 løsninger afvises. Statistikken viser de rigtige tal for et kendt sæt gemte spil |
 
 ---
 
@@ -282,7 +319,7 @@ Byggetrinene er ikke det samme som løsningsfaserne. Hvert byggetrin efterlader 
 
 1. ~~**Hvornår tæller noget som fase 2?**~~ Besluttet: se [4.1.1 Faseregel](#411-faseregel-besluttet). Det, der er tilbage, er kalibreringen efter byggetrin 8 (11.3).
 2. ~~**Skal Snyder-tjekket være streng?**~~ Besluttet: det markerer kun en note, der bryder reglen, og forhindrer den ikke (se [11](#11-beslutninger-til-autonom-kørsel)).
-3. ~~**Hvor mange opgaver?**~~ Besluttet: 900 opgaver (300 pr. fase), og der kommer ingen generator i browseren endnu.
+3. ~~**Hvor mange opgaver?**~~ Besluttet: 900 opgaver (300 pr. fase), og der kommer ingen generator i browseren endnu. Når generatoren ikke når målet, gælder reglen i 6.1.
 4. ~~**Repo og domæne.**~~ Besluttet: repo `sudoku-ladder`, site på `mortenlorenzen.github.io/sudoku-ladder`. Varemærker er ikke tjekket.
 5. ~~**Sprog.**~~ Besluttet: dansk først, senere engelsk og tysk. Appen forberedes til flere sprog fra start (N10).
 
@@ -303,17 +340,19 @@ Byggetrinene er ikke det samme som løsningsfaserne. Hvert byggetrin efterlader 
 
 | Risiko | Konsekvens | Modtræk |
 |---|---|---|
-| iOS sletter lokalt gemte data | Fremskridt forsvinder | Eksport/import (F21). Vis en påmindelse, hvis der ikke er eksporteret længe |
-| Service worker leverer en gammel version | Nye funktioner vises ikke | Versionér cachen pr. build, og vis "ny version – genindlæs" |
+| iOS sletter lokalt gemte data | Fremskridt forsvinder | Eksport/import med påmindelse (F21) |
+| Service worker leverer en gammel version | Nye funktioner vises ikke | Versionér cachen pr. build, og vis "Ny version – genindlæs" (N1) |
 | Touch-styring på en lille skærm | Fejltryk, især i noteform | Store knapper, tydelig noteform-indikator, fortryd |
 | Fasen passer ikke til min oplevelse af, hvor meget notation en opgave kræver | Progressionen føles forkert | Kalibrér fasereglen (4.1.1) efter byggetrin 8 på opgaver, jeg kender (11.3) |
 | Snyder-tjek er for streng eller for løs | Irriterer i stedet for at hjælpe | Kan slås fra (F8) |
+| Generatoren finder for få fase 2- eller fase 3-opgaver | Byggetrin 6 bliver aldrig færdigt | Tidsgrænse og notat i `specs/questions.md` (6.1) |
+| Skymiljøet kan ikke hente Quarto eller Playwrights browser | Threads kan ikke køre hele `./run-tests.sh` | CI kører altid alle tests (6.1). Ejeren åbner for domænerne i miljøet (11.4) |
 
 ---
 
 ## 11. Beslutninger til autonom kørsel
 
-Dette afsnit gør PRD'en til det eneste input for en Claude Code-session, der bygger appen uden at stille spørgsmål undervejs. Hvor afsnittet og resten af PRD'en er uenige, gælder dette afsnit. Henvisninger til Economic Series Explorer er baggrund: den bygger-session har ikke adgang til det repo, så alt, den skal bruge, står i denne PRD.
+Dette afsnit gør PRD'en til det eneste input for de threads i et Claude Code-projekt, der bygger appen uden at stille spørgsmål undervejs (11.4). "Thread" er den session i skyen, der bygger ét byggetrin. "Koordinator" er projektets samtale, der starter threads. Hvor afsnittet og resten af PRD'en er uenige, gælder dette afsnit. Henvisninger til Economic Series Explorer er baggrund: threads har ikke adgang til det repo, så alt, de skal bruge, står i denne PRD og de to andre dokumenter i `docs/`.
 
 ### 11.1 Besluttede valg
 
@@ -327,21 +366,23 @@ Dette afsnit gør PRD'en til det eneste input for en Claude Code-session, der by
 | Opgavebank | 900 opgaver, 300 pr. fase. Ingen generator i browseren endnu |
 | Quarto-tema | Quartos standardtema uden eksterne skrifttyper (se 6.2) |
 | Arbejdsform | Spec-first. `specs/mission.md`, `specs/tech-stack.md` (med "Decisions log") og `specs/roadmap.md` skrives i byggetrin 1 ud fra denne PRD. Hvert byggetrin får en mappe `specs/ÅÅÅÅ-MM-DD-navn/` med `plan.md`, `requirements.md` og `validation.md`. Uafklarede ting skrives i `specs/questions.md`, og efter hvert byggetrin skrives én linje i `specs/retro.md`. `CLAUDE.md` beskriver testkommandoen `./run-tests.sh` og disse regler. Spec og kode ændres sammen |
-| Branches og PR'er | Én branch og én PR pr. byggetrin. Sessionen merger selv sin PR (squash), når `./run-tests.sh` er grøn, og fortsætter med næste byggetrin. `main` er beskyttet mod direkte push |
+| Branches og PR'er | Én thread, én branch og én PR pr. byggetrin. Threaden merger selv sin PR med squash, når `./run-tests.sh` og CI-checket `test` er grønne (11.4), og stopper derefter. Koordinatoren starter næste byggetrin. `main` er beskyttet af et ruleset: kun via PR, kun squash, 0 godkendelser |
 | Fasereglen | Bygges som beskrevet i 4.1.1. Kalibreringen udskydes til efter byggetrin 8 (se 11.3) |
 
-### 11.2 Hvornår sessionen må stoppe og spørge
+### 11.2 Hvornår en thread må stoppe og spørge
 
-Sessionen arbejder videre uden at spørge, så længe et valg kan træffes ud fra PRD'en. Den træffer selv tekniske valg, som PRD'en ikke nævner, og noterer dem i `specs/tech-stack.md` under "Decisions log". Den må kun stoppe, når:
+Threaden arbejder videre uden at spørge, så længe et valg kan træffes ud fra PRD'en. Den træffer selv tekniske valg, som PRD'en ikke nævner, og noterer dem i `specs/tech-stack.md` under "Decisions log". Den må kun stoppe, når:
 1. et krav i PRD'en ikke kan lade sig gøre teknisk, eller to krav er i modstrid. Så vælger den den løsning, der bedst holder N1 (offline) og N4 (privatliv), noterer valget i `specs/questions.md` og fortsætter. Den stopper kun, hvis ingen løsning holder begge.
-2. en handling kræver ejerens konto eller adgang, fx at slå GitHub Pages til eller ændre repo-indstillinger, som `gh` ikke har rettigheder til.
+2. en handling kræver ejerens konto eller adgang, fx repo-indstillinger, rulesets, miljøets netadgang eller en merge, som rettighederne ikke tillader. Så skriver den, hvad ejeren skal gøre, i `specs/questions.md` og i PR-beskrivelsen og stopper.
+
+Uafklarede valg, som threaden selv træffer, skrives i `specs/questions.md` med begrundelse, så ejeren kan se dem bagefter (11.3).
 
 ### 11.3 Det, ejeren gør bagefter
 
 | Hvad | Hvornår |
 |---|---|
 | Kalibrering af fasereglen: løse 10–15 opgaver og sammenligne med solverens fase (4.1.1) | Efter byggetrin 8. Uenighed bliver en ny spec |
-| Test på iPhone i flytilstand (N1, byggetrin 7) | Efter byggetrin 8. Sessionen tester offline i en headless browser (byggetrin 7) |
+| Test på iPhone i flytilstand (N1, byggetrin 7) og daglig brug (1.5) | Efter byggetrin 8. Threaden tester offline i en headless browser (byggetrin 7) |
 | Gennemgang af de mergede PR'er og `specs/questions.md` | Løbende eller til sidst |
 
 ### 11.4 Kørsel i et Claude Code-projekt
@@ -351,14 +392,37 @@ Appen bygges i et [Claude Code-projekt](https://code.claude.com/docs/en/claude-p
 | Regel | Hvorfor |
 |---|---|
 | **Ét byggetrin ad gangen.** Koordinatoren starter én thread pr. byggetrin og starter først den næste, når den forriges PR er merget | Byggetrinene bygger på hinanden. Parallelle threads ville røre de samme filer og bruge limits hurtigere |
-| **Kør `./run-tests.sh` eksplicit før hver PR**, og skriv resultatet i PR-beskrivelsen | Repoets `.claude/settings.json` (hooks, tilladelsesregler) bruges ikke i skyen, så en Stop-hook kører ikke testene |
-| **Merge med squash, når testene er grønne** (11.1). Kan en thread ikke merge, fx fordi rettighederne mangler, bliver PR'en liggende under "Landing". Koordinatoren noterer det i `specs/questions.md` og venter på, at ejeren merger, før næste byggetrin starter | Dokumentationen beskriver ikke, at threads merger selv |
+| **Kør `./run-tests.sh` eksplicit før hver PR**, og skriv resultatet i PR-beskrivelsen. Kan browsertestene ikke køre i miljøet, køres `SKIP_BROWSER_TESTS=1 ./run-tests.sh`, og det skrives i PR-beskrivelsen. Så er CI-checket `test` det, der afgør browsertestene | Repoets `.claude/settings.json` (hooks, tilladelsesregler) bruges ikke i projekt-threads, så en Stop-hook kører ikke testene. `CLAUDE.md` læses |
+| **Brug `gh api` (REST), ikke `gh pr`.** Opret PR med `gh api repos/mortenlorenzen/sudoku-ladder/pulls -f title=… -f head=… -f base=main -f body=…`, læs CI med `gh api repos/mortenlorenzen/sudoku-ladder/commits/<sha>/check-runs`, og merge med `gh api -X PUT repos/mortenlorenzen/sudoku-ladder/pulls/<nr>/merge -f merge_method=squash` | Skyens GitHub-proxy afviser GraphQL, som `gh pr` og `gh issue` bruger |
+| **Merge med squash, når testene og CI er grønne** (11.1). Afviser GitHub merget, bliver PR'en liggende. Threaden skriver fejlbeskeden i PR-beskrivelsen og i `specs/questions.md`, og koordinatoren venter på, at ejeren merger, før næste byggetrin starter | Dokumentationen lover ikke, at threads kan merge selv, så der skal være en vej, når det ikke virker |
+| **Vent på, at sitet er udgivet**, før byggetrinnet meldes færdigt: `build-site.yml` på `main` skal være grøn (`gh api repos/mortenlorenzen/sudoku-ladder/actions/runs?branch=main`) | Hvert byggetrin skal efterlade et site, der virker (7) |
 | **PRD'en, `sudoku-teknikker.md` og `sudoku-app-landskab.md` ligger i repoet** i `docs/` | Hver thread læser repoet. Det er ikke sikkert, at filer uploadet til projektet er de samme som dem i repoet |
-| **Opsætningsscriptet i miljøet installerer Node og Quarto** (Project settings → Environment), hvis de mangler | Tests kræver Node, og `quarto render` kræver Quarto. Standardmiljøet kan nå de almindelige pakkeregistre |
+| **Opsætningsscriptet i miljøet installerer Node, Quarto og Playwrights WebKit** (scriptet står nedenfor). Threads kan ikke ændre det selv | Tests kræver Node, `quarto render` kræver Quarto, og browsertestene kræver WebKit. Standardmiljøet ("Limited" med pakkeregistre) når npm og GitHub, men ikke Playwrights browser-CDN |
 
-**Ejerens opsætning før start:**
-1. Opret repoet `sudoku-ladder` (offentligt, MIT), og læg `sudoku-app-prd.md`, `sudoku-teknikker.md` og `sudoku-app-landskab.md` i `docs/`. PRD'en linker til de to andre.
-2. Installér Claude GitHub App på repoet. Det er ikke nok at forbinde GitHub med `/web-setup`.
-3. Slå beskyttelse af `main` til, og slå GitHub Pages til med "GitHub Actions" som kilde.
-4. Opret projektet med repoet som kontekst og målet "Byg Sudoku Ladder efter docs/sudoku-app-prd.md".
-5. Skriv i Project settings → Memory: "PRD'en er eneste input. Følg afsnit 11. Ét byggetrin ad gangen. Kør `./run-tests.sh` før hver PR. Merge selv med squash, når testene er grønne."
+**Ejerens opsætning før start** (status pr. 29. november 2026):
+
+1. ✅ Repoet `sudoku-ladder` er oprettet (offentligt, MIT), og de tre dokumenter ligger i `docs/`.
+2. ✅ GitHub Pages er slået til med "GitHub Actions" som kilde.
+3. ✅ Rulesettet `protect-main` beskytter `main`: kun via PR, kun squash, 0 godkendelser, ingen force-push eller sletning. Tjek, om indstillingen "require extra approval for unattributed changes" blokerer threadens merge, og slå den fra, hvis den gør. Efter byggetrin 1 kan CI-checket `test` gøres påkrævet i rulesettet.
+4. ⬜ Installér Claude GitHub App på repoet (kunne ikke tjekkes ved gennemgangen). Det er ikke nok at forbinde GitHub med `/web-setup`.
+5. ⬜ Opret projektet med repoet som kontekst og målet "Byg Sudoku Ladder efter docs/sudoku-app-prd.md".
+6. ⬜ Under Project settings → Environment → miljøet: sæt netadgang til "Limited" med pakkeregistre og tilføj domænerne `cdn.playwright.dev`, `playwright.download.prss.microsoft.com` og `playwright.azureedge.net` (eller vælg "Full"). Indsæt dette opsætningsscript:
+
+   ```bash
+   #!/bin/bash
+   set -euo pipefail
+   QUARTO_VERSION=1.11.9
+   if ! command -v quarto >/dev/null; then
+     curl -fsSL -o /tmp/quarto.deb \
+       "https://github.com/quarto-dev/quarto-cli/releases/download/v${QUARTO_VERSION}/quarto-${QUARTO_VERSION}-linux-amd64.deb"
+     sudo dpkg -i /tmp/quarto.deb || dpkg -i /tmp/quarto.deb
+   fi
+   node --version
+   if [ -f package.json ]; then
+     if [ -f package-lock.json ]; then npm ci; else npm install; fi
+     npx playwright install --with-deps webkit || echo "Playwright WebKit kunne ikke hentes: brug SKIP_BROWSER_TESTS=1"
+   fi
+   ```
+
+   Scriptet tåler, at `package.json` ikke findes endnu (før byggetrin 1). `build-site.yml` og `test.yml` bruger samme Quarto-version.
+7. ⬜ Skriv i Project settings → Memory → Project instructions: "PRD'en i docs/sudoku-app-prd.md er eneste input. Følg afsnit 11. Ét byggetrin ad gangen. Kør `./run-tests.sh` før hver PR. Brug `gh api`, ikke `gh pr`. Merge selv med squash, når testene og CI er grønne."
