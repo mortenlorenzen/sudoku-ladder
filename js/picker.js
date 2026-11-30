@@ -52,6 +52,7 @@ export function createPicker(root, { bank, t, onPick, isSolved = () => false, cu
   // One short explanation per phase, so each phase is tied to its method (1.3).
   const methods = el("section", { class: "sl-methods", "aria-labelledby": "sl-methods-title" }, [
     el("h3", { id: "sl-methods-title", class: "sl-methods-title", text: t("picker.methods") }),
+    el("p", { class: "sl-methods-note", text: t("picker.methods.note") }),
     el(
       "ol",
       { class: "sl-methods-list" },

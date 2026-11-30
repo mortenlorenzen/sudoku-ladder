@@ -133,9 +133,12 @@ test("1.3: the intro names the three phases, and the picker explains each method
   for (const p of ["Fase 1", "Fase 2", "Fase 3"]) await expect(tagline).toContainText(p);
   const methods = page.locator(".sl-methods-list li");
   await expect(methods).toHaveCount(3);
-  await expect(methods.nth(0)).toContainText("Fase 1 · Uden noter");
+  await expect(methods.nth(0)).toContainText("Fase 1 · Pen, ingen noter");
   await expect(methods.nth(1)).toContainText("Fase 2 · Snyder-noter");
-  await expect(methods.nth(2)).toContainText("Fase 3 · Fulde kandidater");
+  await expect(methods.nth(2)).toContainText("Fase 3 · Kandidater");
+  // Each phase names its note mode, and no method letters (a-g) are shown.
+  await expect(page.locator(".sl-methods-note")).toContainText("Pen, Snyder eller Kandidater");
+  await expect(page.locator(".sl-methods")).not.toContainText(/\([a-g]/);
   // The two note buttons are explained with their phase (F8, F10).
   await expect(methods.nth(1).locator(".sl-methods-tool")).toContainText("Snyder-tjek");
   await expect(methods.nth(2).locator(".sl-methods-tool")).toContainText("Udfyld kandidater");
