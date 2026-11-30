@@ -34,6 +34,25 @@ async function decorate(page) {
   await expect(page.locator(".sl-note-single")).not.toHaveCount(0);
   await expect(page.locator(".sl-push")).toHaveCount(1);
   await page.locator('.sl-cell[data-index="1"]').click(); // given 3: peers + same digit
+  // A hint on level 4 (F17): text, area, cell and move marks.
+  for (let k = 0; k < 4; k++) await page.locator('[data-action="hint"]').click();
+  await expect(page.locator(".sl-hint-line")).toHaveCount(4);
+  await expect(page.locator(".sl-hint-area")).not.toHaveCount(0);
+}
+
+// Solve the first puzzle and open the review on a step (F19).
+async function openReview(page) {
+  const p = await page.evaluate(async () => (await (await fetch("data/puzzles.json")).json())[0]);
+  await page.evaluate((q) => {
+    for (let i = 0; i < 81; i++) {
+      if (q.givens[i] !== "0") continue;
+      document.querySelector(`.sl-cell[data-index="${i}"]`).click();
+      document.querySelector(`.sl-digit[data-digit="${q.solution[i]}"]`).click();
+    }
+  }, p);
+  await page.locator(".sl-review-open").click();
+  for (let k = 0; k < 3; k++) await page.locator(".sl-review-next").click();
+  await expect(page.locator(".sl-review-move")).toHaveCount(1);
 }
 
 for (const scheme of ["light", "dark"]) {
@@ -51,6 +70,21 @@ for (const scheme of ["light", "dark"]) {
     expect(summary).toEqual([]);
     const contrast = [...result.passes, ...result.incomplete].find((r) => r.id === "color-contrast");
     expect(contrast, "the contrast rule ran").toBeTruthy();
+  });
+
+  test(`N8: no axe violations in the review after solving, ${scheme} theme`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.goto("./");
+    await expect(page.locator(".sl-cell")).toHaveCount(81);
+    await openReview(page);
+    await page.addScriptTag({ path: axePath });
+    const result = await page.evaluate(() =>
+      // eslint-disable-next-line no-undef
+      axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] } }),
+    );
+    expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+    const low = await page.evaluate(boardContrast);
+    expect(low.low).toEqual([]);
   });
 }
 
@@ -76,7 +110,7 @@ function boardContrast() {
   };
   const low = [];
   const targets = document.querySelectorAll(
-    ".sl-cell .sl-value, .sl-note, .sl-cand[data-n], .sl-count, .sl-digit-num, .sl-btn, .sl-status, .sl-settings span",
+    ".sl-cell .sl-value, .sl-note, .sl-cand[data-n], .sl-count, .sl-digit-num, .sl-btn, .sl-status, .sl-settings span, .sl-hint-line, .sl-review-cell, .sl-review-cands, .sl-review-line, .sl-review-counter",
   );
   for (const el of targets) {
     if (!el.textContent && !el.dataset.n) continue;

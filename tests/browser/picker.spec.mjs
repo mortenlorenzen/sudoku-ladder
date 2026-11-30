@@ -1,4 +1,4 @@
-// Build step 4 (PRD F1, F5): the board opens a puzzle from the bank, the
+// Build steps 4 and 6 (PRD F1, F5): the board opens a puzzle from the bank, the
 // picker filters by phase and tags, sorts by phase and phase_breaks, opens
 // the chosen puzzle and marks solved puzzles.
 import { test, expect } from "@playwright/test";
@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 const bank = JSON.parse(readFileSync("data/puzzles.json", "utf8"));
 const byId = Object.fromEntries(bank.map((p) => [p.id, p]));
 const withAll = (...tags) => bank.filter((p) => tags.every((t) => p.techniques.includes(t)));
+const inPhase1 = (list) => list.filter((p) => p.phase === 1);
 
 test.beforeEach(async ({ page }) => {
   await page.goto("./");
@@ -22,15 +23,15 @@ const boardGivens = (page) =>
 test("F1: the site serves the bank, and the board opens its first puzzle", async ({ page }) => {
   const res = await page.request.get("data/puzzles.json");
   expect(res.ok()).toBe(true);
-  expect((await res.json()).length).toBe(300);
+  expect((await res.json()).length).toBe(900);
   expect(await boardGivens(page)).toBe(bank[0].givens);
   await expect(page.locator("#puzzle-info")).toHaveText("Opgave p0001 · Fase 1 · Hidden Single");
 });
 
 test("F5: the picker lists the whole bank, sorted by phase and phase_breaks", async ({ page }) => {
-  await expect(page.locator(".sl-picker-count")).toHaveText("300 opgaver");
+  await expect(page.locator(".sl-picker-count")).toHaveText("900 opgaver");
   const ids = await page.locator(".sl-puzzle").evaluateAll((els) => els.map((e) => e.dataset.id));
-  expect(ids.length).toBe(300);
+  expect(ids.length).toBe(900);
   const keys = ids.map((id) => [byId[id].phase, byId[id].phase_breaks, id]);
   const sorted = [...keys].sort((a, b) => a[0] - b[0] || a[1] - b[1] || (a[2] < b[2] ? -1 : 1));
   expect(keys).toEqual(sorted);
@@ -44,14 +45,33 @@ test("F5: filter by phase and by one or more tags", async ({ page }) => {
   await expect(page.locator(".sl-puzzle")).toHaveCount(300);
 
   await page.locator('.sl-chip[data-tag="pointing"]').click();
-  await expect(page.locator(".sl-puzzle")).toHaveCount(withAll("pointing").length);
-  await expect(page.locator(".sl-picker-count")).toHaveText(`${withAll("pointing").length} opgaver`);
+  await expect(page.locator(".sl-puzzle")).toHaveCount(inPhase1(withAll("pointing")).length);
+  await expect(page.locator(".sl-picker-count")).toHaveText(`${inPhase1(withAll("pointing")).length} opgaver`);
   for (const id of await page.locator(".sl-puzzle").evaluateAll((els) => els.map((e) => e.dataset.id))) {
     expect(byId[id].techniques).toContain("pointing");
   }
 
   await page.locator('.sl-chip[data-tag="naked-single"]').click();
-  await expect(page.locator(".sl-puzzle")).toHaveCount(withAll("pointing", "naked-single").length);
+  await expect(page.locator(".sl-puzzle")).toHaveCount(inPhase1(withAll("pointing", "naked-single")).length);
+
+  // Phases 2 and 3 (build step 6): their own tags, sorted by breakthroughs.
+  await page.locator('.sl-chip[data-tag="pointing"]').click();
+  await page.locator('.sl-chip[data-tag="naked-single"]').click();
+  await phase1.click();
+  await page.locator('.sl-chip[data-phase="2"]').click();
+  await expect(page.locator(".sl-puzzle")).toHaveCount(300);
+  await expect(page.locator(".sl-puzzle").first().locator(".sl-puzzle-phase")).toHaveText("Fase 2 · 1 gennembrud");
+  await page.locator('.sl-chip[data-tag="snyder-stacked-pairs"]').click();
+  const stacked = withAll("snyder-stacked-pairs").filter((p) => p.phase === 2);
+  await expect(page.locator(".sl-puzzle")).toHaveCount(stacked.length);
+  await page.locator('.sl-chip[data-tag="snyder-stacked-pairs"]').click();
+  await page.locator('.sl-chip[data-phase="2"]').click();
+  await page.locator('.sl-chip[data-tag="x-wing"]').click();
+  await expect(page.locator(".sl-puzzle")).toHaveCount(withAll("x-wing").length);
+  await page.locator('.sl-chip[data-tag="x-wing"]').click();
+  await phase1.click();
+  await page.locator('.sl-chip[data-tag="pointing"]').click();
+  await page.locator('.sl-chip[data-tag="naked-single"]').click();
 
   // Deselecting a tag widens the list again.
   await page.locator('.sl-chip[data-tag="pointing"]').click();

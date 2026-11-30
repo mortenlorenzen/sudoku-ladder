@@ -1,0 +1,501 @@
+[
+  {
+    "id": "row1-hidden-single",
+    "row": 1,
+    "tag": "hidden-single",
+    "note": "Bank puzzle p0001; the hint after 0 of the solver's moves",
+    "givens": "530070000600195000098000060800060003400803001700020006060000280000419005000080079",
+    "solution": "534678912672195348198342567859761423426853791713924856961537284287419635345286179",
+    "phase": 1,
+    "phase_breaks": 0,
+    "techniques": [
+      "hidden-single"
+    ],
+    "steps": 51,
+    "board": "530070000600195000098000060800060003400803001700020006060000280000419005000080079",
+    "candidates": null,
+    "hint_move": {
+      "technique": "hidden-single",
+      "letter": "a",
+      "phase": 1
+    },
+    "hint": [
+      "Prøv a: Hidden Single.",
+      "Se på blok 9.",
+      "Se på r9k7.",
+      "Skriv 1 i r9k7."
+    ]
+  },
+  {
+    "id": "row2-near-full-single",
+    "row": 2,
+    "tag": "near-full-single",
+    "note": "Bank puzzle p0002; the hint after 33 of the solver's moves",
+    "givens": "000301000706200000500000070040800020090106000207000301309084005000900004408603000",
+    "solution": "984371256736295418512468973145837629893126547267549381329784165671952834458613792",
+    "phase": 1,
+    "phase_breaks": 0,
+    "techniques": [
+      "hidden-single",
+      "near-full-single"
+    ],
+    "steps": 53,
+    "board": "904371000706295000502468070145837020893126000267549381329784005671952834458613090",
+    "candidates": null,
+    "hint_move": {
+      "technique": "near-full-single",
+      "letter": "b",
+      "phase": 1
+    },
+    "hint": [
+      "Prøv b: Næsten fulde områder.",
+      "Se på blok 1.",
+      "Se på r1k2.",
+      "Skriv 8 i r1k2."
+    ]
+  },
+  {
+    "id": "row3-naked-single",
+    "row": 3,
+    "tag": "naked-single",
+    "note": "Bank puzzle p0004; the hint after 10 of the solver's moves",
+    "givens": "702003000001000007300200004008000000960040500000820000017900800009700400400050000",
+    "solution": "742693158691485237385271694278536941963147582154829376517964823839712465426358719",
+    "phase": 1,
+    "phase_breaks": 0,
+    "techniques": [
+      "hidden-single",
+      "naked-single"
+    ],
+    "steps": 57,
+    "board": "702003000601000007305200004008000040963040500004820000017904800809702400406058000",
+    "candidates": null,
+    "hint_move": {
+      "technique": "naked-single",
+      "letter": "c",
+      "phase": 1
+    },
+    "hint": [
+      "Prøv c: Naked Single.",
+      "Se på blok 5.",
+      "Se på r5k4.",
+      "Skriv 1 i r5k4."
+    ]
+  },
+  {
+    "id": "row4-snyder-single",
+    "row": 4,
+    "tag": "snyder-single",
+    "note": "Bank puzzle p0302; the hint after 29 of the solver's moves",
+    "givens": "060009000001800090900540700000010402000008000004007000002905000700006100006000058",
+    "solution": "468739521571862394923541786859613472217458963634297815142985637785326149396174258",
+    "phase": 2,
+    "phase_breaks": 2,
+    "techniques": [
+      "hidden-single",
+      "near-full-single",
+      "snyder-single"
+    ],
+    "steps": 57,
+    "board": "060739000071862090903541706009613472007408000004207000142985007700326149396174258",
+    "candidates": null,
+    "hint_move": {
+      "technique": "snyder-single",
+      "letter": "d",
+      "phase": 2
+    },
+    "hint": [
+      "Prøv d: Snyder-single. Skriv Snyder-noter for 5 og 8.",
+      "Se på blok 4.",
+      "Se på r6k1.",
+      "Skriv 6 i r6k1."
+    ]
+  },
+  {
+    "id": "row5-snyder-hidden-pair",
+    "row": 5,
+    "tag": "snyder-hidden-pair",
+    "note": "Bank puzzle p0301; the hint after 12 of the solver's moves",
+    "givens": "230000000000039040005100002980000071006000000400080000010000480500090060002003000",
+    "solution": "234756918178239645695148732983624571726315894451987326319562487547891263862473159",
+    "phase": 2,
+    "phase_breaks": 4,
+    "techniques": [
+      "hidden-single",
+      "near-full-single",
+      "naked-single",
+      "snyder-single",
+      "snyder-hidden-pair"
+    ],
+    "steps": 60,
+    "board": "230000000100239040005100002983000071706010804401080000310000480500091263002003000",
+    "candidates": null,
+    "hint_move": {
+      "technique": "snyder-hidden-pair",
+      "letter": "d",
+      "phase": 2
+    },
+    "hint": [
+      "Prøv d: Snyder Hidden Pair. Skriv Snyder-noter for 4 og 9.",
+      "Se på blok 1.",
+      "Se på r1k3 og r3k2.",
+      "Så kan disse tal ikke stå der: 7 og 8 i r1k3 og 6 og 7 i r3k2."
+    ]
+  },
+  {
+    "id": "row6-snyder-stacked-pairs",
+    "row": 6,
+    "tag": "snyder-stacked-pairs",
+    "note": "Bank puzzle p0393; the hint after 18 of the solver's moves",
+    "givens": "008500904000804300700000020006000000080050602400920070000600200000047000601003000",
+    "solution": "138572964269814357745369128526738491987451632413926875874695213392147586651283749",
+    "phase": 2,
+    "phase_breaks": 2,
+    "techniques": [
+      "hidden-single",
+      "naked-single",
+      "snyder-single",
+      "snyder-stacked-pairs",
+      "box-line"
+    ],
+    "steps": 57,
+    "board": "008572904000804307700309020006738400087451602400926070070605200000147000601203700",
+    "candidates": null,
+    "hint_move": {
+      "technique": "snyder-stacked-pairs",
+      "letter": "d",
+      "phase": 2
+    },
+    "hint": [
+      "Prøv d: Stablede Snyder-par. Skriv Snyder-noter for 8.",
+      "Se på blok 3 og blok 6.",
+      "Se på r3k7, r3k9, r6k7 og r6k9.",
+      "Så kan disse tal ikke stå der: 8 i r7k9, 8 i r8k7, 8 i r8k9 og 8 i r9k9."
+    ]
+  },
+  {
+    "id": "row7-candidate-single",
+    "row": 7,
+    "tag": "candidate-single",
+    "note": "Bank puzzle p0601; the hint after 15 of the solver's moves, with the solver's candidates as the user's",
+    "givens": "390000000000600500008070060000030002000500100930100050054080090100009680000000204",
+    "solution": "396852417741693528528471963615938742482567139937124856254786391173249685869315274",
+    "phase": 3,
+    "phase_breaks": 8,
+    "techniques": [
+      "hidden-single",
+      "candidate-single",
+      "pointing",
+      "box-line",
+      "naked-triple",
+      "hidden-pair"
+    ],
+    "steps": 63,
+    "board": "396000000001600500508070060015030002000500100930100050054080090103009685009000204",
+    "candidates": ["", "", "", "248", "15", "12458", "478", "1247", "178", "27", "247", "", "", "249", "2348", "", "234", "389", "", "24", "", "2349", "", "1234", "349", "", "139", "468", "", "", "4789", "", "478", "4789", "47", "", "468", "68", "27", "", "2469", "2478", "", "347", "36789", "", "", "27", "", "246", "2478", "478", "", "678", "267", "", "", "237", "", "12367", "37", "", "137", "", "27", "", "247", "24", "", "", "", "", "678", "68", "", "37", "15", "13567", "", "137", ""],
+    "hint_move": {
+      "technique": "candidate-single",
+      "letter": "a",
+      "phase": 3
+    },
+    "hint": [
+      "Prøv a på kandidaterne: Single på kandidater.",
+      "Se på række 4.",
+      "Se på r4k1.",
+      "Skriv 6 i r4k1."
+    ]
+  },
+  {
+    "id": "row8-pointing",
+    "row": 8,
+    "tag": "pointing",
+    "note": "Bank puzzle p0601; the hint after 8 of the solver's moves",
+    "givens": "390000000000600500008070060000030002000500100930100050054080090100009680000000204",
+    "solution": "396852417741693528528471963615938742482567139937124856254786391173249685869315274",
+    "phase": 3,
+    "phase_breaks": 8,
+    "techniques": [
+      "hidden-single",
+      "candidate-single",
+      "pointing",
+      "box-line",
+      "naked-triple",
+      "hidden-pair"
+    ],
+    "steps": 63,
+    "board": "396000000001600500508070060015030002000500100930100050054080090103009685009000204",
+    "candidates": null,
+    "hint_move": {
+      "technique": "pointing",
+      "letter": "a",
+      "phase": 3
+    },
+    "hint": [
+      "Prøv a på kandidaterne: Pointing.",
+      "Se på blok 1 og række 2.",
+      "Se på r2k1 og r2k2.",
+      "Slet 7 i r2k8 og 7 i r2k9."
+    ]
+  },
+  {
+    "id": "row8-box-line",
+    "row": 8,
+    "tag": "box-line",
+    "note": "Bank puzzle p0601; the hint after 9 of the solver's moves, with the solver's candidates as the user's",
+    "givens": "390000000000600500008070060000030002000500100930100050054080090100009680000000204",
+    "solution": "396852417741693528528471963615938742482567139937124856254786391173249685869315274",
+    "phase": 3,
+    "phase_breaks": 8,
+    "techniques": [
+      "hidden-single",
+      "candidate-single",
+      "pointing",
+      "box-line",
+      "naked-triple",
+      "hidden-pair"
+    ],
+    "steps": 63,
+    "board": "396000000001600500508070060015030002000500100930100050054080090103009685009000204",
+    "candidates": ["", "", "", "248", "1245", "12458", "478", "1247", "178", "247", "247", "", "", "249", "2348", "", "234", "389", "", "24", "", "2349", "", "1234", "349", "", "139", "4678", "", "", "4789", "", "4678", "4789", "47", "", "24678", "24678", "27", "", "2469", "24678", "", "347", "36789", "", "", "27", "", "246", "24678", "478", "", "678", "267", "", "", "237", "", "12367", "37", "", "137", "", "27", "", "247", "24", "", "", "", "", "678", "678", "", "37", "156", "13567", "", "137", ""],
+    "hint_move": {
+      "technique": "box-line",
+      "letter": "a",
+      "phase": 3
+    },
+    "hint": [
+      "Prøv a på kandidaterne: Box-Line.",
+      "Se på kolonne 3 og blok 4.",
+      "Se på r5k3 og r6k3.",
+      "Slet 2 i r5k1 og 2 i r5k2."
+    ]
+  },
+  {
+    "id": "row9-naked-pair",
+    "row": 9,
+    "tag": "naked-pair",
+    "note": "Bank puzzle p0602; the hint after 17 of the solver's moves, with the solver's candidates as the user's",
+    "givens": "000050400009600030300080001960001007021000000000000000400009180000500006700004290",
+    "solution": "682153479179642538345987621964821357821735964537496812456279183293518746718364295",
+    "phase": 3,
+    "phase_breaks": 13,
+    "techniques": [
+      "hidden-single",
+      "near-full-single",
+      "naked-single",
+      "snyder-single",
+      "snyder-hidden-pair",
+      "snyder-stacked-pairs",
+      "candidate-single",
+      "pointing",
+      "box-line",
+      "naked-pair"
+    ],
+    "steps": 71,
+    "board": "600053400009600030300080001960001007021000000000000010400009180090508746700004290",
+    "candidates": ["", "178", "278", "19", "", "", "", "27", "289", "1258", "14578", "", "", "14", "27", "58", "", "28", "", "457", "2457", "49", "", "27", "569", "2567", "", "", "", "3458", "2348", "234", "", "358", "25", "", "58", "", "", "3478", "3479", "56", "35689", "56", "489", "58", "34578", "34578", "2348", "2349", "56", "35689", "", "2489", "", "35", "2356", "237", "2367", "", "", "", "35", "12", "", "23", "", "123", "", "", "", "", "", "1358", "3568", "13", "136", "", "", "", "35"],
+    "hint_move": {
+      "technique": "naked-pair",
+      "letter": "e",
+      "phase": 3
+    },
+    "hint": [
+      "Prøv e: Naked Pair.",
+      "Se på blok 4.",
+      "Se på r5k1 og r6k1.",
+      "Slet 5 og 8 i r4k3, 5 og 8 i r6k2 og 5 og 8 i r6k3."
+    ]
+  },
+  {
+    "id": "row9-naked-triple",
+    "row": 9,
+    "tag": "naked-triple",
+    "note": "Bank puzzle p0601; the hint after 11 of the solver's moves, with the solver's candidates as the user's",
+    "givens": "390000000000600500008070060000030002000500100930100050054080090100009680000000204",
+    "solution": "396852417741693528528471963615938742482567139937124856254786391173249685869315274",
+    "phase": 3,
+    "phase_breaks": 8,
+    "techniques": [
+      "hidden-single",
+      "candidate-single",
+      "pointing",
+      "box-line",
+      "naked-triple",
+      "hidden-pair"
+    ],
+    "steps": 63,
+    "board": "396000000001600500508070060015030002000500100930100050054080090103009685009000204",
+    "candidates": ["", "", "", "248", "1245", "12458", "478", "1247", "178", "247", "247", "", "", "249", "2348", "", "234", "389", "", "24", "", "2349", "", "1234", "349", "", "139", "468", "", "", "4789", "", "4678", "4789", "47", "", "468", "468", "27", "", "2469", "24678", "", "347", "36789", "", "", "27", "", "246", "24678", "478", "", "678", "267", "", "", "237", "", "12367", "37", "", "137", "", "27", "", "247", "24", "", "", "", "", "678", "678", "", "37", "156", "13567", "", "137", ""],
+    "hint_move": {
+      "technique": "naked-triple",
+      "letter": "e",
+      "phase": 3
+    },
+    "hint": [
+      "Prøv e: Naked Triple.",
+      "Se på kolonne 2.",
+      "Se på r2k2, r3k2 og r8k2.",
+      "Slet 4 i r5k2 og 7 i r9k2."
+    ]
+  },
+  {
+    "id": "row10-hidden-pair",
+    "row": 10,
+    "tag": "hidden-pair",
+    "note": "Bank puzzle p0601; the hint after 13 of the solver's moves, with the solver's candidates as the user's",
+    "givens": "390000000000600500008070060000030002000500100930100050054080090100009680000000204",
+    "solution": "396852417741693528528471963615938742482567139937124856254786391173249685869315274",
+    "phase": 3,
+    "phase_breaks": 8,
+    "techniques": [
+      "hidden-single",
+      "candidate-single",
+      "pointing",
+      "box-line",
+      "naked-triple",
+      "hidden-pair"
+    ],
+    "steps": 63,
+    "board": "396000000001600500508070060015030002000500100930100050054080090103009685009000204",
+    "candidates": ["", "", "", "248", "1245", "12458", "478", "1247", "178", "27", "247", "", "", "249", "2348", "", "234", "389", "", "24", "", "2349", "", "1234", "349", "", "139", "468", "", "", "4789", "", "4678", "4789", "47", "", "468", "68", "27", "", "2469", "24678", "", "347", "36789", "", "", "27", "", "246", "24678", "478", "", "678", "267", "", "", "237", "", "12367", "37", "", "137", "", "27", "", "247", "24", "", "", "", "", "678", "68", "", "37", "156", "13567", "", "137", ""],
+    "hint_move": {
+      "technique": "hidden-pair",
+      "letter": "f",
+      "phase": 3
+    },
+    "hint": [
+      "Prøv f: Hidden Pair.",
+      "Se på kolonne 5.",
+      "Se på r1k5 og r9k5.",
+      "Slet 2 og 4 i r1k5 og 6 i r9k5."
+    ]
+  },
+  {
+    "id": "row10-hidden-triple",
+    "row": 10,
+    "tag": "hidden-triple",
+    "note": "Bank puzzle p0605; the hint after 17 of the solver's moves, with the solver's candidates as the user's",
+    "givens": "204000950700000000000200000005060030090003806003100000080950002900710600000600000",
+    "solution": "234876951718395264569241387825467139491523876673189425386954712952718643147632598",
+    "phase": 3,
+    "phase_breaks": 9,
+    "techniques": [
+      "hidden-single",
+      "near-full-single",
+      "naked-single",
+      "snyder-single",
+      "snyder-hidden-pair",
+      "candidate-single",
+      "pointing",
+      "naked-pair",
+      "hidden-pair",
+      "hidden-triple"
+    ],
+    "steps": 67,
+    "board": "204000950700000000000200000005060030090503806003100000086954002902718640000632000",
+    "candidates": ["", "136", "", "38", "78", "16", "", "", "1378", "", "1356", "89", "348", "489", "156", "1234", "1268", "1348", "1356", "1356", "89", "", "4789", "156", "1347", "1678", "13478", "148", "1247", "", "48", "", "79", "1247", "", "1479", "14", "", "17", "", "24", "", "", "127", "", "468", "2467", "", "", "248", "79", "2457", "279", "4579", "13", "", "", "", "", "", "137", "17", "", "", "35", "", "", "", "", "", "", "35", "145", "1457", "17", "", "", "", "15", "89", "89"],
+    "hint_move": {
+      "technique": "hidden-triple",
+      "letter": "f",
+      "phase": 3
+    },
+    "hint": [
+      "Prøv f: Hidden Triple.",
+      "Se på kolonne 2.",
+      "Se på r4k2, r6k2 og r9k2.",
+      "Slet 1 i r4k2, 6 i r6k2 og 1 og 5 i r9k2."
+    ]
+  },
+  {
+    "id": "row11-x-wing",
+    "row": 11,
+    "tag": "x-wing",
+    "note": "Bank puzzle p0603; the hint after 11 of the solver's moves, with the solver's candidates as the user's",
+    "givens": "002850600901003705000009800400030200009008000050000001007100006020040003100000008",
+    "solution": "742851639981263745536479812418936257279518364653724981397185426825647193164392578",
+    "phase": 3,
+    "phase_breaks": 5,
+    "techniques": [
+      "hidden-single",
+      "near-full-single",
+      "naked-single",
+      "candidate-single",
+      "pointing",
+      "naked-pair",
+      "x-wing"
+    ],
+    "steps": 59,
+    "board": "002850609981003745000009802400030207009008004050000001007180006020040103100300008",
+    "candidates": ["37", "347", "", "", "", "147", "", "13", "", "", "", "", "26", "26", "", "", "", "", "3567", "3467", "3456", "47", "17", "", "", "13", "", "", "16", "68", "569", "", "156", "", "5689", "", "2367", "1367", "", "2567", "1267", "", "35", "56", "", "23678", "", "368", "24679", "2679", "2467", "39", "689", "", "35", "349", "", "", "", "25", "459", "259", "", "568", "", "568", "5679", "", "567", "", "579", "", "", "469", "456", "", "2679", "2567", "459", "2579", ""],
+    "hint_move": {
+      "technique": "x-wing",
+      "letter": "g",
+      "phase": 3
+    },
+    "hint": [
+      "Prøv g: X-Wing.",
+      "Se på række 4 og række 8.",
+      "Se på r4k4, r4k8, r8k4 og r8k8.",
+      "Slet 9 i r6k4, 9 i r6k8, 9 i r7k8 og 9 i r9k8."
+    ]
+  },
+  {
+    "id": "row1-hidden-single+pointing",
+    "row": 1,
+    "tag": "pointing",
+    "note": "Bank puzzle p0010; the hint after 16 of the solver's moves",
+    "givens": "000070305670000400200300008000108000080029000020003000700004100030950070100000243",
+    "solution": "819472365673895421254316798547168932386729514921543687768234159432951876195687243",
+    "phase": 1,
+    "phase_breaks": 0,
+    "techniques": [
+      "hidden-single",
+      "near-full-single",
+      "pointing",
+      "box-line"
+    ],
+    "steps": 54,
+    "board": "800070305673000400200300708000108000080029000020003080768234159432951876100007243",
+    "candidates": null,
+    "hint_move": {
+      "technique": "hidden-single",
+      "letter": "a",
+      "phase": 1
+    },
+    "hint": [
+      "Prøv a: Hidden Single med en usynlig mur (Pointing).",
+      "Se på blok 2.",
+      "Se på r2k6.",
+      "Skriv 5 i r2k6."
+    ]
+  },
+  {
+    "id": "row1-hidden-single+box-line",
+    "row": 1,
+    "tag": "box-line",
+    "note": "Bank puzzle p0010; the hint after 20 of the solver's moves",
+    "givens": "000070305670000400200300008000108000080029000020003000700004100030950070100000243",
+    "solution": "819472365673895421254316798547168932386729514921543687768234159432951876195687243",
+    "phase": 1,
+    "phase_breaks": 0,
+    "techniques": [
+      "hidden-single",
+      "near-full-single",
+      "pointing",
+      "box-line"
+    ],
+    "steps": 54,
+    "board": "800072365673005400200306708000108000080029000020003080768234159432951876100007243",
+    "candidates": null,
+    "hint_move": {
+      "technique": "hidden-single",
+      "letter": "a",
+      "phase": 1
+    },
+    "hint": [
+      "Prøv a: Hidden Single med en usynlig mur (Pointing og Box-Line).",
+      "Se på blok 1.",
+      "Se på r1k2.",
+      "Skriv 1 i r1k2."
+    ]
+  }
+]

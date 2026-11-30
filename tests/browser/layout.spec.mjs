@@ -13,10 +13,10 @@ async function checkLayout(page) {
   await expect(page.locator(".sl-cell")).toHaveCount(81);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow, "no horizontal scrolling").toBeLessThanOrEqual(0);
-  const sizes = await page.locator(".sl-btn").evaluateAll((els) =>
+  const sizes = await page.locator("#board .sl-btn").evaluateAll((els) =>
     els.map((e) => ({ label: e.getAttribute("aria-label") ?? e.textContent, ...e.getBoundingClientRect().toJSON() })),
   );
-  expect(sizes.length).toBe(16); // 3 modes + 9 digits + erase, undo, redo, fill candidates
+  expect(sizes.length).toBe(17); // 3 modes + 9 digits + erase, undo, redo, fill candidates, hint
   for (const s of sizes) {
     expect(s.width, `${s.label} width`).toBeGreaterThanOrEqual(44);
     expect(s.height, `${s.label} height`).toBeGreaterThanOrEqual(44);
@@ -48,7 +48,7 @@ for (const vp of viewports) {
   });
 }
 
-test("F14: digits 1-9 form a 3x3 keypad with Slet, Fortryd, Gentag in a fourth column", async ({ page }) => {
+test("F14: digits 1-9 form a 3x3 keypad with Slet, Fortryd, Gentag and Hint in a fourth column", async ({ page }) => {
   await page.goto("./");
   await expect(page.locator(".sl-cell")).toHaveCount(81);
   const box = async (sel) => page.locator(sel).boundingBox();
@@ -68,10 +68,41 @@ test("F14: digits 1-9 form a 3x3 keypad with Slet, Fortryd, Gentag in a fourth c
     expect(near(b.y, d[row].y), `${name} on the row of ${row}`).toBe(true);
     expect(b.x).toBeGreaterThan(d[3].x);
   }
-  // Udfyld kandidater (F10) spans the row under the keypad.
+  // Udfyld kandidater (F10) spans the digit columns of the row under the
+  // keypad, and Hint (F17) sits under Gentag in the fourth column.
   const fill = await box('[data-action="fill"]');
   const erase = await box('[data-action="erase"]');
+  const hint = await box('[data-action="hint"]');
   expect(fill.y).toBeGreaterThan(d[7].y);
   expect(near(fill.x, d[1].x)).toBe(true);
-  expect(near(fill.x + fill.width, erase.x + erase.width)).toBe(true);
+  expect(near(fill.x + fill.width, d[3].x + d[3].width)).toBe(true);
+  expect(near(hint.y, fill.y)).toBe(true);
+  expect(near(hint.x, erase.x)).toBe(true);
+  expect(near(hint.x + hint.width, erase.x + erase.width)).toBe(true);
+});
+
+test("N7/F14: the review after solving fits at 320 px, with buttons of at least 44x44", async ({ page }, info) => {
+  test.skip(info.project.name !== "iphone-webkit", "runs once");
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("./");
+  await expect(page.locator(".sl-cell")).toHaveCount(81);
+  const p = await page.evaluate(async () => (await (await fetch("data/puzzles.json")).json())[0]);
+  await page.evaluate((q) => {
+    for (let i = 0; i < 81; i++) {
+      if (q.givens[i] !== "0") continue;
+      document.querySelector(`.sl-cell[data-index="${i}"]`).click();
+      document.querySelector(`.sl-digit[data-digit="${q.solution[i]}"]`).click();
+    }
+  }, p);
+  await page.locator(".sl-review-open").click();
+  const sizes = await page.locator("#review .sl-btn:visible").evaluateAll((els) =>
+    els.map((e) => ({ label: e.getAttribute("aria-label") ?? e.textContent, ...e.getBoundingClientRect().toJSON() })),
+  );
+  expect(sizes.length).toBe(5); // first, previous, next, last, close
+  for (const s of sizes) {
+    expect(s.width, `${s.label} width`).toBeGreaterThanOrEqual(44);
+    expect(s.height, `${s.label} height`).toBeGreaterThanOrEqual(44);
+  }
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow, "no horizontal scrolling").toBeLessThanOrEqual(0);
 });

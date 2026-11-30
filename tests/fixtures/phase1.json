@@ -77,14 +77,14 @@
     "moves_by_tags": { "hidden-single": 54, "hidden-single+pointing+box-line": 1, "hidden-single+pointing": 2 }
   },
   {
-    "id": "not-phase-1",
-    "note": "One solution, but phase 1 gets stuck after 13 Hidden Singles. Its phase comes with the solver for d-g (build step 6)",
+    "id": "outside-ladder",
+    "note": "One solution, but a-g get stuck: phase 1 after 13 Hidden Singles, then phases 2 and 3 after 9 more moves. Outside the ladder (F6)",
     "givens": "020009708000406010650000009000000000408000200000070195005900000000580004000063000",
     "solution": null,
     "phase": null,
     "phase_breaks": null,
-    "techniques": ["hidden-single"],
-    "steps": 13,
-    "moves_by_tags": { "hidden-single": 13 }
+    "techniques": ["hidden-single", "snyder-hidden-pair", "snyder-stacked-pairs", "pointing", "box-line", "naked-pair", "naked-triple"],
+    "steps": 22,
+    "moves_by_tags": { "hidden-single": 13, "snyder-hidden-pair": 1, "snyder-stacked-pairs": 1, "pointing": 3, "box-line": 2, "naked-pair": 1, "naked-triple": 1 }
   }
 ]

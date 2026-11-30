@@ -21,6 +21,8 @@
   --sl-active-fg: #ffffff;
   --sl-done: #e3efe6;
   --sl-muted: #4b5563;
+  --sl-hint: #8a4b00;
+  --sl-hint-bg: #fff3e0;
   color-scheme: light dark;
 }
 
@@ -44,6 +46,8 @@
     --sl-active-fg: #15171c;
     --sl-done: #1f3326;
     --sl-muted: #b3bac4;
+    --sl-hint: #ffb866;
+    --sl-hint-bg: #2d2416;
   }
   /* Quarto's default theme is light only; follow the system theme for the page too. */
   html body,
@@ -112,6 +116,21 @@
 .sl-cell.sl-box-right { border-right: 2px solid var(--sl-line-box); }
 .sl-cell.sl-box-bottom { border-bottom: 2px solid var(--sl-line-box); }
 
+/* Hints (F17): the area gets a tint and a dotted frame, the cells a double
+   frame and the move's cells a thick solid frame, so the level is never
+   shown by colour alone (N8). Peers, same digit and selection draw on top. */
+.sl-cell.sl-hint-area { background: var(--sl-hint-bg); }
+.sl-cell.sl-hint-area::before,
+.sl-cell.sl-hint-cell::before,
+.sl-cell.sl-hint-target::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border: 1px dotted var(--sl-hint);
+  pointer-events: none;
+}
+.sl-cell.sl-hint-cell::before { border: 4px double var(--sl-hint); }
+.sl-cell.sl-hint-target::before { border: 3px solid var(--sl-hint); }
 .sl-cell.sl-peer { background: var(--sl-peer); }
 /* Same digit: background plus an inner ring, so it is not colour alone (N8). */
 .sl-cell.sl-same { background: var(--sl-same); box-shadow: inset 0 0 0 2px var(--sl-sel-ring); }
@@ -224,8 +243,10 @@
 .sl-erase { grid-column: 4; grid-row: 1; }
 .sl-undo { grid-column: 4; grid-row: 2; }
 .sl-redo { grid-column: 4; grid-row: 3; }
-/* Udfyld kandidater (F10) spans the row under the keypad. */
-.sl-fill { grid-column: 1 / -1; grid-row: 4; }
+/* Udfyld kandidater (F10) spans the row under the keypad; Hint (F17) sits
+   under Gentag in the fourth column. */
+.sl-fill { grid-column: 1 / 4; grid-row: 4; }
+.sl-hint-btn { grid-column: 4; grid-row: 4; font-weight: 700; }
 .sl-pad .sl-btn { min-height: 52px; }
 .sl-digit { display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .sl-digit-num { font-size: 1.35rem; font-weight: 600; }
@@ -239,6 +260,16 @@
 .sl-settings input { width: 1.25rem; height: 1.25rem; }
 
 .sl-status { min-height: 1.5em; font-weight: 700; }
+
+/* Hint text (F17): one line per level, above the controls. */
+.sl-hint-text:empty { display: none; }
+.sl-hint-text {
+  border-left: 4px solid var(--sl-hint);
+  padding: 0.25rem 0.5rem;
+  background: var(--sl-hint-bg);
+  color: var(--sl-fg);
+}
+.sl-hint-line { margin: 0.15rem 0; }
 
 /* Landscape phones: board and controls side by side (N7). */
 @media (orientation: landscape) and (max-height: 520px) {
@@ -302,3 +333,54 @@
 /* Solved: a check mark and the word, plus a tinted background (N8). */
 .sl-puzzle.sl-is-solved { background: var(--sl-done); }
 .sl-puzzle-solved { font-weight: 700; }
+
+/* Review after solving (F19): a read-only board that pages through the
+   solver's moves. The move's cells get a thick frame, the pattern's cells a
+   dotted frame (N8). */
+.sl-review { max-width: 480px; margin: 0.5rem 0 1rem; }
+.sl-review[hidden] { display: none; }
+.sl-review-title { font-size: 1.25rem; margin: 0 0 0.5rem; }
+.sl-review-line { min-height: 3em; margin: 0 0 0.5rem; }
+.sl-review-navrow { display: grid; grid-template-columns: 1fr 1fr 1.4fr 1fr 1fr; gap: 0.25rem; align-items: center; margin-bottom: 0.5rem; }
+.sl-review-counter { text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; }
+.sl-review-nav { font-size: 1.35rem; }
+.sl-review-close { margin-top: 0.5rem; }
+.sl-review-wrap { container-type: inline-size; }
+.sl-review-grid {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  aspect-ratio: 1 / 1;
+  border: 3px solid var(--sl-line-box);
+  background: var(--sl-bg);
+}
+.sl-review-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  border-right: 1px solid var(--sl-line);
+  border-bottom: 1px solid var(--sl-line);
+  font-size: 6.4cqw;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--sl-fg);
+}
+.sl-review-cell:nth-child(9n) { border-right: 0; }
+.sl-review-cell:nth-child(n + 73) { border-bottom: 0; }
+.sl-review-cell.sl-box-right { border-right: 2px solid var(--sl-line-box); }
+.sl-review-cell.sl-box-bottom { border-bottom: 2px solid var(--sl-line-box); }
+.sl-review-cell.sl-given { font-weight: 700; }
+.sl-review-cell.sl-pen { color: var(--sl-pen); }
+.sl-review-cands { font-size: 2.4cqw; color: var(--sl-note); word-break: break-all; text-align: center; padding: 1px; }
+.sl-review-cell.sl-review-move { background: var(--sl-hint-bg); }
+.sl-review-cell.sl-review-move::before,
+.sl-review-cell.sl-review-pattern::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border: 3px solid var(--sl-hint);
+  pointer-events: none;
+}
+.sl-review-cell.sl-review-pattern::before { border: 2px dotted var(--sl-hint); }
