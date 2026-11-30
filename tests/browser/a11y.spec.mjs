@@ -88,6 +88,28 @@ for (const scheme of ["light", "dark"]) {
   });
 }
 
+// Build step 7: the update banner, the reminder and the import confirmation.
+for (const scheme of ["light", "dark"]) {
+  test(`N8: no axe violations with the banners and the import confirmation shown, ${scheme} theme`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.goto("./");
+    await expect(page.locator(".sl-cell")).toHaveCount(81);
+    await openReview(page); // a solve without an export shows the reminder (F21)
+    await expect(page.locator("#reminder")).toBeVisible();
+    await page.evaluate(() => (document.getElementById("update").hidden = false));
+    await expect(page.locator("#update .sl-update-btn")).toBeVisible();
+    const file = JSON.stringify({ schema_version: 1, app: "sudoku-ladder", exported_at: new Date().toISOString(), current: null, settings: {}, games: {}, results: {} });
+    await page.locator(".sl-import-file").setInputFiles({ name: "x.json", mimeType: "application/json", buffer: Buffer.from(file) });
+    await expect(page.locator(".sl-import-confirm")).toBeVisible();
+    await page.addScriptTag({ path: axePath });
+    const result = await page.evaluate(() =>
+      // eslint-disable-next-line no-undef
+      axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] } }),
+    );
+    expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+  });
+}
+
 // axe skips text it cannot resolve (the board digits sit in aria-hidden spans,
 // note digits are generated content), so contrast on the board is also
 // measured directly: every text colour against the cell or button behind it.

@@ -427,3 +427,34 @@
   pointer-events: none;
 }
 .sl-review-cell.sl-review-pattern::before { border: 2px dotted var(--sl-hint); }
+
+/* Saved progress: export and import (F21), the reminder and "Ny version" (N1). */
+.sl-backup { max-width: 480px; margin-top: 1.25rem; }
+.sl-backup-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0; }
+.sl-backup .sl-btn,
+.sl-banner .sl-btn { padding: 0.25rem 0.9rem; }
+.sl-backup-last,
+.sl-backup-status { color: var(--sl-muted); margin: 0.25rem 0; }
+.sl-import-confirm {
+  border: 2px solid var(--sl-hint);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  margin: 0.5rem 0;
+}
+.sl-import-confirm p { margin: 0 0 0.25rem; }
+.sl-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 480px;
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--sl-hint);
+  border-left-width: 6px;
+  border-radius: 8px;
+  background: var(--sl-hint-bg);
+  color: var(--sl-fg);
+}
+.sl-banner[hidden] { display: none; }
+.sl-banner p { margin: 0; flex: 1 1 14rem; }

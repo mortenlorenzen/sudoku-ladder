@@ -17,3 +17,4 @@
 - **Opfølgning, forsidens tekst (2026-11-30):** Teksten står nu i spillets rækkefølge: én sætning over brættet, noteformer under, så opgaver og en forklaring af filtrene; det svære var at gøre forklaringen kort nok uden at miste Snyder-reglen, så den lange version kom bag "Læs mere".
 - **Opfølgning 2, forsidens tekst (2026-11-30):** Hver teknikknap har fået en forklaring på én sætning, og footeren har kun copyright; det svære var at forklare X-Wing og stablede Snyder-par i én sætning, så X-Wing fik to.
 - **Opfølgning 3, forsidens tekst (2026-11-30):** Et "Om"-afsnit med privatliv og en sammenfoldet teknik-note; det svære var at love kun det, testene holder, så offline venter til trin 7.
+- **Trin 7 (2026-11-30):** Spil, historik og indstillinger gemmes nu, og appen virker offline med "Ny version – genindlæs"; overraskelsen var, at Quarto kopierede en `manifest.webmanifest` fra `node_modules` ind i sitet, indtil stien fik `/` foran.

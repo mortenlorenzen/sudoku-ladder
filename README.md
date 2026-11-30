@@ -2,7 +2,7 @@
 
 En sudoku-app i browseren, der træner progression i stedet for sværhedsgrad: fra rent bræt uden noter, over Snyder Notation, til fulde kandidater. Den kører offline på iPhone og Mac uden backend og uden konto.
 
-Status: byggetrin 6 af 8 (solver a–g, hints og gennemgang). Kravene står i [docs/sudoku-app-prd.md](docs/sudoku-app-prd.md), og fremdriften i [specs/roadmap.md](specs/roadmap.md).
+Status: byggetrin 7 af 8 (offline, gemt fremskridt, eksport og import). Kravene står i [docs/sudoku-app-prd.md](docs/sudoku-app-prd.md), og fremdriften i [specs/roadmap.md](specs/roadmap.md).
 
 | Dokument | Indhold |
 |---|---|
