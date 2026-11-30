@@ -130,5 +130,18 @@
   "filters.tag.naked-triple": "Tre felter i et område har tilsammen kun tre kandidater, så de tre tal kan slettes fra resten af området.",
   "filters.tag.hidden-pair": "To tal kan kun stå i de samme to felter i et område, så de felters andre kandidater kan slettes.",
   "filters.tag.hidden-triple": "Tre tal kan kun stå i de samme tre felter i et område, så de felters andre kandidater kan slettes.",
-  "filters.tag.x-wing": "Et tal har præcis to pladser i hver af to rækker, og de står i de samme to kolonner. Så kan tallet slettes fra resten af de to kolonner (og omvendt)."
+  "filters.tag.x-wing": "Et tal har præcis to pladser i hver af to rækker, og de står i de samme to kolonner. Så kan tallet slettes fra resten af de to kolonner (og omvendt).",
+  "about.title": "Om Sudoku Ladder",
+  "about.1": "100 % privat: ingen konto, ingen cookies, ingen reklamer og ingen dataopsamling.",
+  "about.2": "Kører helt i din browser. Siden henter kun sine egne filer og sender intet til andre servere.",
+  "about.3": "Dine indstillinger gemmes kun i din egen browser.",
+  "about.4": "Alle 900 opgaver har præcis én løsning og kan løses uden at gætte.",
+  "about.5": "Open source under MIT-licensen.",
+  "about.tech": "Teknikken bag",
+  "about.tech.1": "En statisk side bygget med Quarto og udgivet på GitHub Pages. Der er ingen server bag.",
+  "about.tech.2": "Spillet er skrevet i ren JavaScript uden eksterne biblioteker.",
+  "about.tech.3": "En egen solver løser opgaverne trin for trin, som et menneske ville, og giver hints og gennemgangen efter løsningen.",
+  "about.tech.4": "Opgavebanken er lavet på forhånd og tjekket, så hver opgave har én løsning og den rigtige fase.",
+  "about.tech.5": "Håndskriften Patrick Hand ligger på siden selv (SIL Open Font License).",
+  "about.tech.6": "Testet med Node og Playwright i WebKit, samme motor som Safari, og med axe for tilgængelighed og kontrast."
 }
