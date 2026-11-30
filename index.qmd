@@ -63,6 +63,7 @@ title: "Sudoku Ladder"
 <li data-i18n="about.3"></li>
 <li data-i18n="about.4"></li>
 <li data-i18n="about.5"></li>
+<li data-i18n="about.6"></li>
 </ul>
 <details class="sl-about-tech">
 <summary data-i18n="about.tech"></summary>

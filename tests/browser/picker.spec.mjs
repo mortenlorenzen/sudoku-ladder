@@ -160,6 +160,7 @@ test("1.3: the page text is ordered intro, board, note modes, puzzles, filter he
 
   // The about section states the privacy promise (N3, N4) and keeps the tech stack collapsed.
   await expect(page.locator("#about")).toContainText("ingen cookies");
+  await expect(page.locator("#about")).toContainText("Testet i Safari på iPhone og Mac");
   await expect(page.locator("#about")).toContainText(`Alle ${bank.length} opgaver`);
   await expect(page.locator(".sl-about-tech li").first()).toBeHidden();
   await page.locator(".sl-about-tech summary").click();

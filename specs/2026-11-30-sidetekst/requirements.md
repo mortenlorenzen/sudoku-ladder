@@ -8,3 +8,4 @@
 - Footeren viser kun copyright, uden link (ejerens ønske).
 - Kontrasten holder i begge temaer (N8), og al tekst står i sprogfilen (N10).
 - Et "Om"-afsnit før footeren lover kun det, testene holder: ingen cookies, ingen analytics og kun egne filer (N3, N4), indstillinger kun i browseren, antallet af opgaver som i banken, MIT (N9). Offline (N1) nævnes ikke, før byggetrin 7 er bygget. Teknikken bag ligger i et lukket `<details>`.
+- Om-afsnittet siger, hvilke browsere appen er testet i: Safari på iPhone og Mac (N7), version 16 eller nyere på grund af `cqw`-enhederne (se Decisions log). Chrome og Firefox nævnes ikke, fordi de ikke testes automatisk.
