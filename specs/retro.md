@@ -12,3 +12,4 @@
 - **Opfølgning, faser og metoder (2026-11-30):** Introen nævner nu Fase 1–3, og opgavevælgeren forklarer de tre metoder kort; det svære var at sige Snyder-reglen og skubbet i to sætninger uden fagord.
 - **Opfølgning 2 (2026-11-30):** Bogstaverne a–g blev fjernet fra metodeforklaringen, fordi spilleren ikke kender dem; i stedet nævner hver fase sin noteform.
 - **Opfølgning, håndskrift (2026-11-30):** Pen-tal kan vises med Patrick Hand fra sitets egen mappe; det svære var at holde N8, så givne tal stadig adskilles ved vægt og form, og at skriften kun hentes, når valget er slået til.
+- **Opfølgning, cache (2026-11-30):** En ny tekstnøgle viste sig som rå nøgle hos ejeren, fordi sprogfilen kom fra cachen; sprogfil og bank revalideres nu ved hver indlæsning.
