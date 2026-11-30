@@ -29,6 +29,7 @@
   "board.fill": "Udfyld kandidater",
   "board.settings.snyderCheck": "Snyder-tjek",
   "board.settings.showErrors": "Vis fejl",
+  "board.settings.handwriting": "Mine tal i håndskrift",
   "board.solved": "Løst! Godt gået.",
   "puzzle.current": "Opgave {id}",
   "picker.title": "Opgaver",

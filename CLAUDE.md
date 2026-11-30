@@ -22,10 +22,11 @@ Kræver Node 22+, Quarto 1.11.9 og `npx playwright install --with-deps webkit`.
 | Sti | Indhold |
 |---|---|
 | `index.qmd`, `_quarto.yml` | Quarto-sitet (standardtema, ingen eksterne skrifttyper) |
-| `js/` | ES-moduler uden afhængigheder. `i18n.js` henter sprogfilen, `board.js` er brættet (tilstand og noteregler i `board-model.js`, taster i `keys.js`). `sudoku.js` er solveren (fase 1–3, a–g), `rate()` og `countSolutions()`. `hints.js` er hint-motoren og gennemgangens trin (ren logik), `review.js` gennemgangen efter løsning (DOM) |
+| `js/` | ES-moduler uden afhængigheder. `i18n.js` henter sprogfilen, `board.js` er brættet (tilstand og noteregler i `board-model.js`, taster i `keys.js`). `sudoku.js` er solveren (fase 1–3, a–g), `rate()` og `countSolutions()`. `hints.js` er hint-motoren og gennemgangens trin (ren logik), `review.js` gennemgangen efter løsning (DOM). `settings.js` gemmer indstillinger i localStorage |
 | `js/bank.js`, `js/picker.js` | Opgavebankens filter og sortering (ren logik) og opgavevælgeren (DOM) |
 | `scripts/generate-puzzles.mjs` | Genererer `data/puzzles.json` med fast seed, 300 pr. fase: `node scripts/generate-puzzles.mjs` (tilføjer kun; `--fresh` starter forfra; ca. 3½ min.) |
 | `data/puzzles.json` | Opgavebanken (F1), committet. Banktesten i `tests/unit/bank.test.mjs` vurderer den igen |
+| `fonts/` | Håndskriften Patrick Hand til Pen-tal (SIL OFL 1.1, licens i mappen), selv-hostet |
 | `css/board.css` | Brættets stil, lyst og mørkt tema (N8) |
 | `i18n/da.json` | Al tekst i brugerfladen (N10). Ingen tekst direkte i koden: brug `data-i18n="nøgle"` eller `t("nøgle")` |
 | `tests/unit/` | `node --test` (ren logik, ingen browser) |

@@ -5,6 +5,7 @@
 // cleanup after a Pen digit. Hints follow F16-F18: each tap on Hint shows the
 // next of four levels for the same move, until the board changes.
 
+import { loadSetting, saveSetting, browserStorage } from "./settings.js";
 import {
   MODES,
   createGame,
@@ -45,6 +46,7 @@ function el(tag, attrs = {}, children = []) {
 export function createBoard(root, { puzzle, t, onSolved = () => {} }) {
   // Keys are written out literally, so the N10 test can find and check each one.
   const modeLabels = { pen: t("board.mode.pen"), snyder: t("board.mode.snyder"), candidates: t("board.mode.candidates") };
+  const storage = browserStorage();
   const state = {
     game: createGame(puzzle),
     selected: null,
@@ -52,6 +54,7 @@ export function createBoard(root, { puzzle, t, onSolved = () => {} }) {
     mode: "pen",
     showErrors: false, // F15: off by default
     snyderCheck: true, // F8: on by default
+    handwriting: loadSetting(storage, "handwriting", false), // owner's wish: own digits in handwriting
     solved: false,
     hint: null, // F17: { hint, level } until the board changes
   };
@@ -129,9 +132,11 @@ export function createBoard(root, { puzzle, t, onSolved = () => {} }) {
 
   const errorsToggle = el("input", { type: "checkbox", class: "sl-show-errors" });
   const snyderToggle = el("input", { type: "checkbox", class: "sl-snyder-check" });
+  const handwritingToggle = el("input", { type: "checkbox", class: "sl-handwriting-toggle" });
   const settings = el("div", { class: "sl-settings" }, [
     el("label", {}, [snyderToggle, " ", el("span", { text: t("board.settings.snyderCheck") })]),
     el("label", {}, [errorsToggle, " ", el("span", { text: t("board.settings.showErrors") })]),
+    el("label", {}, [handwritingToggle, " ", el("span", { text: t("board.settings.handwriting") })]),
   ]);
 
   const controls = el("div", { class: "sl-controls" }, [hintText, modes, pad, settings]);
@@ -250,6 +255,9 @@ export function createBoard(root, { puzzle, t, onSolved = () => {} }) {
     root.dataset.hintLevel = String(state.hint && !solved ? state.hint.level : 0);
     errorsToggle.checked = state.showErrors;
     snyderToggle.checked = state.snyderCheck;
+    handwritingToggle.checked = state.handwriting;
+    // On <html>, so the review's board (outside this root) follows too.
+    document.documentElement.classList.toggle("sl-handwriting", state.handwriting);
 
     root.dataset.mode = state.mode;
     root.dataset.solved = String(solved);
@@ -362,7 +370,13 @@ export function createBoard(root, { puzzle, t, onSolved = () => {} }) {
     render();
   });
 
-  const isToggle = (target) => target === errorsToggle || target === snyderToggle;
+  handwritingToggle.addEventListener("change", () => {
+    state.handwriting = handwritingToggle.checked;
+    saveSetting(storage, "handwriting", state.handwriting);
+    render();
+  });
+
+  const isToggle = (target) => target === errorsToggle || target === snyderToggle || target === handwritingToggle;
   board.addEventListener("keydown", (e) => {
     if (isToggle(e.target)) return; // let the checkboxes keep their own keys
     const cmd = keyCommand(e);
