@@ -26,3 +26,13 @@ Uafklarede ting og valg, som en thread selv har truffet, med begrundelse (PRD 11
 - **Hvilket mur-tag en single får:** de murtyper, der fjernede tallet fra de andre mulige felter i området, inklusive typerne bag de mure, en mur byggede på. Kræver en single både pointing og box-line, får den begge tags.
 - **Fase 2 og 3 findes ikke endnu.** Indtil trin 6 giver `rate()` `phase: null` for alt, fase 1 ikke kan løse. Fra trin 6 betyder `null` "uden for stigen" (F6).
 - **Brættet bruger stadig den faste løsning i `js/demo-puzzle.js`.** En unit-test sikrer, at `rate()` giver samme løsning. Brættet får løsningen fra solveren, når opgavebanken kommer i trin 4.
+
+## Byggetrin 4
+
+- **Opgavevælgeren er skrevet i almindelig JavaScript (`js/picker.js`), ikke i Observable JS.** PRD 6.1 nævner OJS til vælgeren. Vælgeren skal lægge opgaven på brættet, som er en JS-komponent med egen tilstand, og det er enklest uden OJS' reaktive celler. Det holder også N1/N4 sikre (6.2 advarer om OJS-runtimens CDN-kilde), og N5 lille. Statistik og indstillinger kan stadig bruge OJS senere.
+- **Flere tags betyder "alle valgte tags".** F5 siger "ét eller flere tags", men ikke om opgaven skal have et af dem eller dem alle. "Alle" passer til træning (U1): man kan vælge en kombination, fx `pointing` + `naked-single`. Flere faser betyder "en af dem". Intet valg viser alt.
+- **Løste opgaver huskes kun, mens siden er åben.** F5 kræver markering, men gemning i browseren hører til trin 7 (F20). Markeringen ("✓ løst") virker nu, og den gemmes fra trin 7.
+- **Eksemplet fra PRD 6.3 er `p0001`** i banken med samme id som i datamodellen. Resten er genereret. Brættet åbner `p0001` ved start, og `js/demo-puzzle.js` er fjernet.
+- **Antal givne tal:** generatoren sigter efter 22–34 givne tal (tilfældigt pr. opgave). Færre givne tal giver flere mure og Naked Singles, så tag-filteret har noget at vise: banken har 48 opgaver med `near-full-single`, 39 med `naked-single`, 30 med `pointing` og 27 med `box-line`. Alle har `hidden-single`.
+- **Generatoren nåede målet:** 300 fase 1-opgaver på ca. 6 sekunder, langt under tidsgrænsen på 30 minutter (6.1).
+- **Fase 1-opgaver har altid `phase_breaks: 0`,** så sorteringen i fase 1 falder tilbage på `id`.

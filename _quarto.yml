@@ -7,6 +7,7 @@ project:
   resources:
     - js/
     - i18n/
+    - data/
 
 lang: da
 

@@ -19,7 +19,8 @@ import {
   colOf,
   blockOf,
 } from "../../js/sudoku.js";
-import { DEMO_PUZZLE } from "../../js/demo-puzzle.js";
+// The first puzzle of the bank is the example from PRD 6.3.
+const DEMO_PUZZLE = JSON.parse(readFileSync("data/puzzles.json", "utf8"))[0];
 
 const fixtures = JSON.parse(readFileSync("tests/fixtures/phase1.json", "utf8"));
 
@@ -213,7 +214,7 @@ test("rate: the PRD 6.3 example matches the data model exactly", () => {
       steps: 51,
     },
   );
-  assert.equal(solution, DEMO_PUZZLE.solution, "the board's fixed solution agrees with the solver");
+  assert.equal(solution, DEMO_PUZZLE.solution, "the bank's p0001 agrees with the solver");
 });
 
 test("rate: every move is forced, so each placement agrees with the solution", () => {

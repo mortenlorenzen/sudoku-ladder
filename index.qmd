@@ -5,7 +5,9 @@ title: "Sudoku Ladder"
 <div id="app">
 <p data-i18n="app.tagline"></p>
 <p data-i18n="app.status"></p>
+<p id="puzzle-info" class="sl-puzzle-info"></p>
 <div id="board"></div>
+<section id="picker"></section>
 </div>
 
 <script type="module" src="js/app.js"></script>

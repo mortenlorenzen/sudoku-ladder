@@ -1,7 +1,10 @@
-// Build step 2 (PRD 7): the fixed puzzle can be played to the end with the
+// Build step 2 (PRD 7): the first puzzle can be played to the end with the
 // keyboard and with touch, plus F11-F15 and N6 in a real browser (WebKit).
 import { test, expect } from "@playwright/test";
-import { DEMO_PUZZLE } from "../../js/demo-puzzle.js";
+import { readFileSync } from "node:fs";
+
+// The board opens on the first puzzle of the bank: the example from PRD 6.3.
+const DEMO_PUZZLE = JSON.parse(readFileSync("data/puzzles.json", "utf8"))[0];
 
 const empties = [...DEMO_PUZZLE.givens].flatMap((c, i) => (c === "0" ? [i] : []));
 const cell = (page, i) => page.locator(`.sl-cell[data-index="${i}"]`);
