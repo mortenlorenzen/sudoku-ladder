@@ -221,7 +221,15 @@ export function createBoard(root, { puzzle, t, onSolved = () => {} }) {
       const done = left[d] === 0;
       btn.classList.toggle("sl-done", done);
       btn.classList.toggle("sl-digit-hl", d === hd);
-      count.dataset.n = done ? t("board.digit.doneMark") : String(left[d]);
+      const n = done ? t("board.digit.doneMark") : String(left[d]);
+      if (count.dataset.n !== n) {
+        // A new element, so the generated count is always drawn again (F12);
+        // iOS Safari may not repaint ::before when only data-n changes.
+        const fresh = count.cloneNode(false);
+        fresh.dataset.n = n;
+        count.replaceWith(fresh);
+        digitButtons[d].count = fresh;
+      }
       btn.setAttribute(
         "aria-label",
         done ? t("board.digit.done", { digit: d }) : t("board.digit.remaining", { digit: d, n: left[d] }),
