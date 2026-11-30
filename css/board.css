@@ -260,9 +260,17 @@
 .sl-erase { grid-column: 4; grid-row: 1; }
 .sl-undo { grid-column: 4; grid-row: 2; }
 .sl-redo { grid-column: 4; grid-row: 3; }
-/* Udfyld kandidater (F10) spans the row under the keypad; Hint (F17) sits
-   under Gentag in the fourth column. */
-.sl-fill { grid-column: 1 / 4; grid-row: 4; }
+/* Udfyld kandidater (F10) is a one-off aid for phase 3, not the default way
+   to play, so it is a small, quiet button under 9; Hint (F17) sits under
+   Gentag in the fourth column. */
+.sl-fill { grid-column: 3; grid-row: 4; }
+.sl-pad .sl-fill {
+  background: transparent;
+  border-style: dashed;
+  color: var(--sl-muted);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
 .sl-hint-btn { grid-column: 4; grid-row: 4; font-weight: 700; }
 .sl-pad .sl-btn { min-height: 52px; }
 .sl-digit { display: flex; flex-direction: column; align-items: center; justify-content: center; }

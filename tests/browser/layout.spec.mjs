@@ -68,14 +68,14 @@ test("F14: digits 1-9 form a 3x3 keypad with Slet, Fortryd, Gentag and Hint in a
     expect(near(b.y, d[row].y), `${name} on the row of ${row}`).toBe(true);
     expect(b.x).toBeGreaterThan(d[3].x);
   }
-  // Udfyld kandidater (F10) spans the digit columns of the row under the
-  // keypad, and Hint (F17) sits under Gentag in the fourth column.
+  // Udfyld kandidater (F10) is a small button under 9 (owner's wish: it is an
+  // aid, not the default), and Hint (F17) sits under Gentag in the fourth column.
   const fill = await box('[data-action="fill"]');
   const erase = await box('[data-action="erase"]');
   const hint = await box('[data-action="hint"]');
   expect(fill.y).toBeGreaterThan(d[7].y);
-  expect(near(fill.x, d[1].x)).toBe(true);
-  expect(near(fill.x + fill.width, d[3].x + d[3].width)).toBe(true);
+  expect(near(fill.x, d[9].x)).toBe(true);
+  expect(near(fill.width, d[9].width)).toBe(true);
   expect(near(hint.y, fill.y)).toBe(true);
   expect(near(hint.x, erase.x)).toBe(true);
   expect(near(hint.x + hint.width, erase.x + erase.width)).toBe(true);
