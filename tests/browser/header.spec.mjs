@@ -84,7 +84,7 @@ test("N8: no axe violations in the dark theme chosen with the switch", async ({ 
   expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
 });
 
-test("a random animal cheers a new solution, then leaves", async ({ page }) => {
+test("a random animal cheers a new solution and closes on a tap", async ({ page }) => {
   await open(page);
   const cheer = page.locator("#celebrate");
   await expect(cheer).toBeHidden();
@@ -97,12 +97,27 @@ test("a random animal cheers a new solution, then leaves", async ({ page }) => {
   const animal = await cheer.getAttribute("data-animal");
   await expect(cheer.locator(".sl-celebrate-animal")).toHaveText(da[`celebrate.${animal}.emoji`]);
   await expect(cheer.locator(".sl-celebrate-text")).toHaveText(da[`celebrate.${animal}.text`]);
-  // It never blocks the page.
-  expect(await cheer.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe("none");
-  await expect(cheer).toBeHidden({ timeout: 8000 });
+  // It stays for a while, and a tap on it closes it.
+  await page.waitForTimeout(5000);
+  await expect(cheer).toBeVisible();
+  await cheer.click();
+  await expect(cheer).toBeHidden();
 
   // Reopening the solved game does not cheer again.
   await page.reload();
   await expect(page.locator("#board")).toHaveAttribute("data-solved", "true");
+  await expect(cheer).toBeHidden();
+});
+
+test("the animal leaves by itself after 12 seconds", async ({ page }) => {
+  await page.clock.install();
+  await open(page);
+  const id = await page.locator("#puzzle-info").getAttribute("data-id");
+  await solve(page, bank.find((q) => q.id === id));
+  const cheer = page.locator("#celebrate");
+  await expect(cheer).toBeVisible();
+  await page.clock.runFor(11000);
+  await expect(cheer).toBeVisible();
+  await page.clock.runFor(2000);
   await expect(cheer).toBeHidden();
 });

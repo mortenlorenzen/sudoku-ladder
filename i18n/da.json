@@ -151,6 +151,8 @@
   "guide.candidates.fill": "Udfyld kandidater skriver med ét tryk alle tal, der ikke ses i feltets række, kolonne og blok, i hvert tomt felt. Dine Snyder-noter bliver, og ét tryk på Fortryd tager det hele tilbage.",
   "guide.keys": "Alle tre kan bruges når som helst. På tastaturet skifter Mellemrum noteform. Går du helt i stå, viser Hint næste træk.",
   "filters.title": "Faser og teknikker",
+  "filters.phases.more": "Hvad betyder faserne?",
+  "filters.tags.more": "Hvad betyder teknikkerne?",
   "filters.phase": "Fase-knapperne viser opgaver efter den mindste noteform, de kan løses med:",
   "filters.phase.1.name": "Fase 1 · Pen, ingen noter:",
   "filters.phase.1.text": "kan løses med tal alene.",
