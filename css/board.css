@@ -352,7 +352,7 @@ html[data-theme="dark"] body h1 {
 }
 
 /* A random animal cheers when a puzzle is solved: emoji only, no pointer
-   events, gone after a few seconds (js/celebrate.js). */
+   a tap on it closes it, otherwise it leaves after 12 seconds (js/celebrate.js). */
 .sl-celebrate {
   position: fixed;
   left: 1rem;
@@ -370,20 +370,19 @@ html[data-theme="dark"] body h1 {
   background: var(--sl-bg);
   color: var(--sl-fg);
   box-shadow: 0 4px 16px rgb(0 0 0 / 0.18);
-  pointer-events: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 .sl-celebrate[hidden] { display: none; }
 .sl-celebrate-animal { font-size: 2.5rem; line-height: 1; display: inline-block; }
 .sl-celebrate-text { font-weight: 600; }
 @media (prefers-reduced-motion: no-preference) {
-  .sl-celebrate-on { animation: sl-celebrate-in 4.5s ease-out both; }
+  .sl-celebrate-on { animation: sl-celebrate-in 0.45s ease-out both; }
   .sl-celebrate-on .sl-celebrate-animal { animation: sl-celebrate-hop 0.6s ease-in-out 0.3s 3; }
 }
 @keyframes sl-celebrate-in {
-  0% { opacity: 0; transform: translateY(120%); }
-  10% { opacity: 1; transform: translateY(0); }
-  85% { opacity: 1; transform: translateY(0); }
-  100% { opacity: 0; transform: translateY(0); }
+  from { opacity: 0; transform: translateY(120%); }
+  to { opacity: 1; transform: translateY(0); }
 }
 @keyframes sl-celebrate-hop {
   0%, 100% { transform: translateY(0) rotate(0); }

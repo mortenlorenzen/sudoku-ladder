@@ -9,7 +9,7 @@
 | N8 i valgt mørkt tema | axe uden fejl | `tests/browser/header.spec.mjs` |
 | Tilfældigt dyr, aldrig samme to gange | `pickAnimal()` med faste tal og en PRNG | `tests/unit/header.test.mjs` |
 | Hvert dyr har emoji og tekst | Nøglerne findes i `i18n/da.json` | `tests/unit/header.test.mjs` |
-| Fejring vises, blokerer ikke, forsvinder, gentages ikke ved genåbning | Løs opgave, tjek, genindlæs | `tests/browser/header.spec.mjs` |
+| Fejring vises, lukkes ved tryk, forsvinder efter 12 s, gentages ikke ved genåbning | Løs opgave, tryk, styret ur, genindlæs | `tests/browser/header.spec.mjs` |
 | N3/N4, N5 | Uændrede tests | `tests/browser/privacy.spec.mjs`, `tests/browser/offline.spec.mjs` |
 
 **Færdig når:** `./run-tests.sh` er grøn lokalt og i CI-checket `test`, og `build-site.yml` på `main` er grøn.

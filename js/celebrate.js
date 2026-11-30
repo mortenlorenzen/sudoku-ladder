@@ -15,13 +15,15 @@ export function pickAnimal(random = Math.random, last = null) {
   return pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))];
 }
 
-export const SHOW_MS = 4500;
+// Long enough to read and enjoy; a tap on the animal closes it sooner.
+export const SHOW_MS = 12000;
 
 export function createCelebration(el, { t, storage, random = Math.random }) {
   el.setAttribute("aria-hidden", "true");
   const emoji = Object.assign(document.createElement("span"), { className: "sl-celebrate-animal" });
   const text = Object.assign(document.createElement("span"), { className: "sl-celebrate-text" });
   el.replaceChildren(emoji, text);
+  el.addEventListener("click", () => hide());
   let timer = null;
 
   function hide() {
