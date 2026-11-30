@@ -2,6 +2,7 @@ import { pickLanguage, loadMessages, applyTranslations, translate } from "./i18n
 import { createBoard } from "./board.js";
 import { loadBank, pickerList } from "./bank.js";
 import { createPicker, phaseLabel, tagLabel } from "./picker.js";
+import { createReview } from "./review.js";
 
 const lang = pickLanguage(navigator.languages ?? [navigator.language]);
 document.documentElement.lang = lang;
@@ -22,12 +23,15 @@ const showInfo = (p) => {
 
 let current = pickerList(bank, {})[0];
 let picker = null;
+// F19: the review of the solver's solution appears once the puzzle is solved.
+const review = createReview(document.getElementById("review"), { t });
 const board = createBoard(document.getElementById("board"), {
   puzzle: current,
   t,
   onSolved: () => {
     solved.add(current.id);
     picker?.render();
+    review.show(current);
   },
 });
 showInfo(current);
@@ -40,6 +44,7 @@ picker = createPicker(document.getElementById("picker"), {
   onPick: (p) => {
     current = p;
     board.load(p);
+    review.hide();
     showInfo(p);
     document.getElementById("puzzle-info").scrollIntoView?.({ block: "start", behavior: "smooth" });
   },

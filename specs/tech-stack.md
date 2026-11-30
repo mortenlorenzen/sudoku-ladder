@@ -4,7 +4,7 @@ Uddrag af `docs/sudoku-app-prd.md` afsnit 6. PRD'en gælder, hvis de to er uenig
 
 | Lag | Valg |
 |---|---|
-| Sudoku-logik | `js/sudoku.js`: rene ES-modul-funktioner uden afhængigheder, brugt af både Node og browseren (byggetrin 3) |
+| Sudoku-logik | `js/sudoku.js`: rene ES-modul-funktioner uden afhængigheder, brugt af både Node og browseren (byggetrin 3 og 6). Hints og gennemgangens tekst i `js/hints.js`, gennemgangens DOM i `js/review.js` (byggetrin 6) |
 | Opgavebank | `scripts/generate-puzzles.mjs` med fast seed → `data/puzzles.json`, committet (byggetrin 4) |
 | Site | Quarto 1.11.9, standardtema, Observable JS til vælger, statistik og indstillinger |
 | Spillebræt | `js/board.js`, selvstændig DOM-komponent, med ren tilstand i `js/board-model.js` og tastatur i `js/keys.js` (byggetrin 2). Stil i `css/board.css` |
@@ -50,3 +50,11 @@ Uddrag af `docs/sudoku-app-prd.md` afsnit 6. PRD'en gælder, hvis de to er uenig
 | 2026-11-30 | `board-model.js` importerer `candidatesOf()` og `snyderPlaces()` fra `sudoku.js` | Udfyld kandidater (F10) og Snyder-tjekket regner som solveren, så de aldrig er uenige |
 | 2026-11-30 | Snyder-skubbet ligger i spillets tilstand (`game.push`), men ikke i historikken | Det er en midlertidig markering, ikke en ændring af brættet; fortryd og gentag fjerner det |
 | 2026-11-30 | Snyder-tjekket beregnes ved hver `render()`, kun når der står Snyder-noter | Fikspunktet over 81 felter tager under et millisekund, så tryk forbliver synkrone (N6) |
+| 2026-11-30 | Solveren husker fase 2-sletninger (`elim2`) og fase 3-kandidater (`cands`) i et `memory`-objekt; `findMove(grid, memory)` og `applyMove()` er fælles for `solve()`, hints og gennemgangen | Ét sted, der bestemmer trækkene (PRD 6.2), og hints kan starte med frisk hukommelse |
+| 2026-11-30 | `snyderPlaces()` og fase 2-trækkene deler fikspunktet `phase2Places()`; uden udledningerne springes den box-line-mur over, som stablede par viser | Snyder-tjek og solver kan ikke være uenige, og række 6 bliver et træk (se `questions.md`) |
+| 2026-11-30 | Et træk har `areas` og `cells` (hintets niveau 2 og 3), sletninger `eliminations` [{ cell, digits }], fase 2-træk `noteDigits` | Hint (F17) og gennemgang (F19) læser alt fra trækket |
+| 2026-11-30 | Fase 3-finderne er eksporteret hver for sig (`findCandidateSingle`, `findCandidateWalls`, `findNakedSubset`, `findHiddenSubset`, `findXWing`) | De kan testes på håndlavede kandidater, som PRD 6.1 beskriver |
+| 2026-11-30 | `js/hints.js` er ren logik (hint, tekster, markeringer, gennemgangens trin); `board.js` og `review.js` er DOM | Samme mønster som `board-model.js`/`board.js` |
+| 2026-11-30 | Hintets tilstand (`{ hint, level }`) ligger i brættets tilstand og nulstilles, når en handling ændrer brættet (tal, note, slet, udfyld, fortryd, gentag) | F17: "nulstilles, når brættet ændres"; at vælge et felt eller skifte noteform ændrer ikke brættet |
+| 2026-11-30 | Generatoren har en PRNG pr. fase (`seedOf()`), og fase 2 og 3 skæres helt ned | Fase 1 forbliver tegn for tegn som i trin 4, og fase 2/3 kræver få givne tal |
+| 2026-11-30 | Fixtures for trin 6 ligger i `tests/fixtures/ladder.json` med opgave, bræt, brugerens kandidater og forventet hinttekst på fire niveauer | Én fil viser "færdig når" for hver række i 4.1.2 |

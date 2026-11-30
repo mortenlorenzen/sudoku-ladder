@@ -132,7 +132,7 @@ test("a: walls are for one digit only and are never moves themselves", () => {
   findHiddenSingle(grid);
   assert.deepEqual(grid, before, "finding a move does not change the grid");
   const { moves } = solve(grid);
-  assert.ok(moves.every((m) => m.kind === "place"), "phase 1 has only placements");
+  assert.ok(moves.filter((m) => m.phase === 1).every((m) => m.kind === "place"), "phase 1 has only placements");
 });
 
 test("a comes before b: a single in a nearly full area is tagged hidden-single", () => {
@@ -179,7 +179,7 @@ test("c: Naked Singles do not use walls", () => {
   assert.equal(findNakedSingle(grid), null);
 });
 
-// --- rate() on the fixtures (F3 and F4 for phase 1) -------------------------
+// --- rate() on the fixtures (F3 and F4 for phase 1, and a puzzle outside the ladder)
 
 for (const f of fixtures) {
   test(`rate: fixture ${f.id} has phase ${f.phase}, its tags and ${f.steps} steps`, () => {
@@ -222,6 +222,7 @@ test("rate: every move is forced, so each placement agrees with the solution", (
     const { moves } = rate(f.givens);
     const solution = parseGrid(f.solution);
     for (const m of moves) assert.equal(m.digit, solution[m.cell], `${f.id}: move at cell ${m.cell}`);
+    assert.ok(moves.every((m) => m.phase === 1));
     assert.equal(moves.length, parseGrid(f.givens).filter((d) => d === 0).length, "phase 1: one step per empty cell");
   }
 });
@@ -289,5 +290,5 @@ test("countSolutions never feeds the solver: solve() stops instead of guessing",
   const { solved, grid } = solve(fixture.givens);
   assert.equal(solved, false);
   assert.ok(grid.includes(0));
-  assert.equal(findMove(grid), null);
+  assert.equal(rate(grid).solved, false, "a fresh solver from where it stopped gets stuck too");
 });

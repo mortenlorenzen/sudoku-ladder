@@ -4,9 +4,9 @@
 //
 // Each puzzle has exactly one solution (countSolutions, F2) and is rated with
 // the same js/sudoku.js the browser uses (rate(), PRD 4.1.1). Only puzzles of
-// the wanted phase are kept. Ids never change: when the bank grows (build
-// step 6), new puzzles are appended and existing ones are kept, so saved
-// progress still matches.
+// the wanted phase are kept, 300 per phase (PRD 11.1). Ids never change:
+// when the bank grows, new puzzles are appended and existing ones are kept,
+// so saved progress still matches.
 //
 // If the target is not reached within the time limit, the puzzles found so
 // far are written, and the count must be noted in specs/questions.md (6.1).
@@ -16,11 +16,19 @@ import { fileURLToPath } from "node:url";
 import { rate, countSolutions, gridToString } from "../js/sudoku.js";
 
 export const SEED = 20261130;
-export const TARGET = { 1: 300 };
+export const TARGET = { 1: 300, 2: 300, 3: 300 };
 export const TIME_LIMIT_MS = 30 * 60 * 1000;
-// Clue counts to aim for, drawn evenly per puzzle. Fewer clues make walls and
-// Naked Singles more likely, so the bank spans several tags (F5).
+// Clue counts to aim for in phase 1, drawn evenly per puzzle. Fewer clues
+// make walls and Naked Singles more likely, so the bank spans several tags
+// (F5). Phases 2 and 3 are carved as far as they go: a puzzle needs few clues
+// before phase 1 gets stuck.
 export const CLUES = { min: 22, max: 34 };
+
+/**
+ * Each phase has its own PRNG, so phase 1 stays as in build step 4, and a
+ * phase can be generated (or extended) without the others.
+ */
+export const seedOf = (seed, phase) => (phase === 1 ? seed : seed + phase);
 
 /** The example from PRD 6.3 is the first puzzle of the bank (id p0001). */
 export const PRD_EXAMPLE = "530070000600195000098000060800060003400803001700020006060000280000419005000080079";
@@ -74,8 +82,11 @@ export function randomSolution(rand) {
 
 /**
  * Removes clues from a full grid in random order. A removal is kept only if
- * the puzzle still has one solution and still has the wanted phase. Stops at
- * the clue target, or when no further clue can be removed.
+ * the puzzle still has one solution and the solver still finishes it in the
+ * wanted phase or a lower one. Stops at the clue target, or when no further
+ * clue can be removed. The caller keeps the puzzle only if it ends in the
+ * wanted phase. (For phase 1 this is the same rule as in build step 4, so
+ * the phase 1 puzzles stay the same.)
  */
 export function carve(solution, rand, phase, clues) {
   const grid = solution.slice();
@@ -85,7 +96,12 @@ export function carve(solution, rand, phase, clues) {
     const keep = grid[cell];
     grid[cell] = 0;
     const givens = gridToString(grid);
-    if (countSolutions(givens) === 1 && rate(givens).phase === phase) count--;
+    if (countSolutions(givens) !== 1) {
+      grid[cell] = keep;
+      continue;
+    }
+    const got = rate(givens).phase;
+    if (got !== null && got <= phase) count--;
     else grid[cell] = keep;
   }
   return gridToString(grid);
@@ -121,15 +137,15 @@ export function generate({ existing = [], target = TARGET, seed = SEED, timeLimi
     seen.add(givens);
   };
   if (!seen.has(PRD_EXAMPLE)) add(PRD_EXAMPLE);
-  const rand = prng(seed);
   for (const [phaseKey, want] of Object.entries(target)) {
     const phase = Number(phaseKey);
+    const rand = prng(seedOf(seed, phase));
     while (bank.filter((p) => p.phase === phase).length < want) {
       if (Date.now() - started > timeLimitMs) {
         log(`time limit reached: phase ${phase} has ${bank.filter((p) => p.phase === phase).length} of ${want}`);
         return { bank, complete: false };
       }
-      const clues = CLUES.min + Math.floor(rand() * (CLUES.max - CLUES.min + 1));
+      const clues = phase === 1 ? CLUES.min + Math.floor(rand() * (CLUES.max - CLUES.min + 1)) : 0;
       const givens = carve(randomSolution(rand), rand, phase, clues);
       if (seen.has(givens) || rate(givens).phase !== phase) continue;
       add(givens);

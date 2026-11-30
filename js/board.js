@@ -2,7 +2,8 @@
 // state. Every tap or key updates the state and the DOM synchronously in the
 // same event handler (N6). All text comes from the language file via t() (N10).
 // Notes follow F7-F10a: Snyder check, Snyder push, fill candidates and the
-// cleanup after a Pen digit.
+// cleanup after a Pen digit. Hints follow F16-F18: each tap on Hint shows the
+// next of four levels for the same move, until the board changes.
 
 import {
   MODES,
@@ -28,6 +29,7 @@ import {
   index,
 } from "./board-model.js";
 import { keyCommand } from "./keys.js";
+import { findHint, hintLines, hintMarks, HINT_LEVELS } from "./hints.js";
 
 function el(tag, attrs = {}, children = []) {
   const node = document.createElement(tag);
@@ -51,6 +53,7 @@ export function createBoard(root, { puzzle, t, onSolved = () => {} }) {
     showErrors: false, // F15: off by default
     snyderCheck: true, // F8: on by default
     solved: false,
+    hint: null, // F17: { hint, level } until the board changes
   };
 
   // --- build DOM -----------------------------------------------------------
@@ -115,7 +118,14 @@ export function createBoard(root, { puzzle, t, onSolved = () => {} }) {
     "data-action": "fill",
     text: t("board.fill"),
   });
-  pad.append(eraseBtn, undoBtn, redoBtn, fillBtn);
+  const hintBtn = el("button", {
+    type: "button",
+    class: "sl-btn sl-hint-btn",
+    "data-action": "hint",
+    text: t("board.hint"),
+  });
+  pad.append(eraseBtn, undoBtn, redoBtn, fillBtn, hintBtn);
+  const hintText = el("div", { class: "sl-hint-text", "aria-live": "polite", "aria-label": t("hint.title") });
 
   const errorsToggle = el("input", { type: "checkbox", class: "sl-show-errors" });
   const snyderToggle = el("input", { type: "checkbox", class: "sl-snyder-check" });
@@ -124,7 +134,7 @@ export function createBoard(root, { puzzle, t, onSolved = () => {} }) {
     el("label", {}, [errorsToggle, " ", el("span", { text: t("board.settings.showErrors") })]),
   ]);
 
-  const controls = el("div", { class: "sl-controls" }, [modes, pad, settings]);
+  const controls = el("div", { class: "sl-controls" }, [hintText, modes, pad, settings]);
   const board = el("div", { class: "sl-board" }, [el("div", { class: "sl-grid-wrap" }, [grid]), controls]);
   root.replaceChildren(board, status);
   root.classList.add("sl-root");
@@ -136,6 +146,7 @@ export function createBoard(root, { puzzle, t, onSolved = () => {} }) {
     const errors = state.showErrors ? errorCells(game) : new Set();
     const solved = isSolved(game);
     const marks = state.snyderCheck ? snyderMarks(game) : null;
+    const hm = state.hint ? hintMarks(state.hint.hint, state.hint.level) : null;
 
     cells.forEach((view, i) => {
       const cell = game.cells[i];
@@ -148,6 +159,12 @@ export function createBoard(root, { puzzle, t, onSolved = () => {} }) {
       btn.classList.toggle("sl-peer", selected != null && isPeer(i, selected));
       btn.classList.toggle("sl-same", hd !== 0 && cell.value === hd);
       btn.classList.toggle("sl-push", i === game.push);
+      const inArea = !!hm && hm.area.has(i);
+      const isHintCell = !!hm && hm.cells.has(i);
+      const isTarget = !!hm && hm.targets.has(i);
+      btn.classList.toggle("sl-hint-area", inArea);
+      btn.classList.toggle("sl-hint-cell", isHintCell);
+      btn.classList.toggle("sl-hint-target", isTarget);
       btn.tabIndex = i === (selected ?? 0) ? 0 : -1;
       if (i === selected) btn.setAttribute("aria-current", "true");
       else btn.removeAttribute("aria-current");
@@ -191,6 +208,9 @@ export function createBoard(root, { puzzle, t, onSolved = () => {} }) {
       if (bad) parts.push(t("board.cell.snyderBad", { digits: maskDigits(bad).join(" ") }));
       if (single) parts.push(t("board.cell.snyderSingle", { digits: maskDigits(single).join(" ") }));
       if (i === game.push) parts.push(t("board.cell.push"));
+      if (isTarget) parts.push(t("board.cell.hintTarget"));
+      else if (isHintCell) parts.push(t("board.cell.hintCell"));
+      else if (inArea) parts.push(t("board.cell.hintArea"));
       if (cDigits.length) parts.push(t("board.cell.candidates", { digits: cDigits.join(" ") }));
       btn.setAttribute("aria-label", parts.join(", "));
     });
@@ -216,6 +236,10 @@ export function createBoard(root, { puzzle, t, onSolved = () => {} }) {
     undoBtn.disabled = !canUndo(game);
     redoBtn.disabled = !canRedo(game);
     fillBtn.disabled = solved;
+    hintBtn.disabled = solved;
+    const lines = state.hint && !solved ? hintLines(t, state.hint.hint, state.hint.level) : [];
+    hintText.replaceChildren(...lines.map((line, k) => el("p", { class: `sl-hint-line sl-hint-level-${k + 1}`, text: line })));
+    root.dataset.hintLevel = String(state.hint && !solved ? state.hint.level : 0);
     errorsToggle.checked = state.showErrors;
     snyderToggle.checked = state.snyderCheck;
 
@@ -235,9 +259,32 @@ export function createBoard(root, { puzzle, t, onSolved = () => {} }) {
     if (focus) cells[i].btn.focus({ preventScroll: true });
   }
 
+  // F17: the hint is reset when the board changes.
+  function changed(done) {
+    if (done) state.hint = null;
+    return done;
+  }
+
+  // F17: a new hint starts at level 1; each further tap shows the next level.
+  function showHint() {
+    if (isSolved(state.game)) return render();
+    if (state.hint) {
+      state.hint.level = Math.min(HINT_LEVELS, state.hint.level + 1);
+    } else {
+      const { cells: c, solution } = state.game;
+      const hint = findHint({
+        grid: c.map((x) => x.value),
+        solution,
+        candidates: c.map((x) => (x.value ? 0 : x.candidates)),
+      });
+      state.hint = { hint, level: 1 };
+    }
+    render();
+  }
+
   function writeDigit(digit, mode) {
     state.activeDigit = digit;
-    if (state.selected != null) input(state.game, state.selected, digit, mode ?? state.mode);
+    if (state.selected != null) changed(input(state.game, state.selected, digit, mode ?? state.mode));
     render();
   }
 
@@ -252,17 +299,19 @@ export function createBoard(root, { puzzle, t, onSolved = () => {} }) {
       case "digit":
         return writeDigit(cmd.digit, cmd.mode);
       case "erase":
-        if (state.selected != null) erase(state.game, state.selected);
+        if (state.selected != null) changed(erase(state.game, state.selected));
         return render();
       case "undo":
-        undo(state.game);
+        changed(undo(state.game));
         return render();
       case "redo":
-        redo(state.game);
+        changed(redo(state.game));
         return render();
       case "fill":
-        fillCandidates(state.game);
+        changed(fillCandidates(state.game));
         return render();
+      case "hint":
+        return showHint();
       case "cycleMode":
         state.mode = nextMode(state.mode);
         return render();
@@ -324,6 +373,7 @@ export function createBoard(root, { puzzle, t, onSolved = () => {} }) {
     state.selected = null;
     state.activeDigit = 0;
     state.solved = false;
+    state.hint = null;
     render();
   }
 
