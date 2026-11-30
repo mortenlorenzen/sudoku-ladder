@@ -4,9 +4,10 @@
 
 import { TAG_ORDER } from "./sudoku.js";
 
-/** Fetches the bank relative to the page (all paths are relative, PRD 6.1). */
+/** Fetches the bank relative to the page (all paths are relative, PRD 6.1).
+ *  Revalidated like the language file, so a release never shows a stale bank. */
 export async function loadBank(base = document.baseURI) {
-  const res = await fetch(new URL("data/puzzles.json", base));
+  const res = await fetch(new URL("data/puzzles.json", base), { cache: "no-cache" });
   if (!res.ok) throw new Error(`Could not load the puzzle bank (${res.status})`);
   return res.json();
 }

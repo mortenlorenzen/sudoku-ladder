@@ -22,8 +22,10 @@ export function translate(messages, key, params) {
 }
 
 // Fetch the language file relative to the page, so it works under /sudoku-ladder/.
+// "no-cache" revalidates with the server (a cheap 304 when unchanged), so a new
+// release never pairs fresh code with a stale language file that lacks its keys.
 export async function loadMessages(lang, base = document.baseURI) {
-  const res = await fetch(new URL(`i18n/${lang}.json`, base));
+  const res = await fetch(new URL(`i18n/${lang}.json`, base), { cache: "no-cache" });
   if (!res.ok) throw new Error(`Could not load i18n/${lang}.json`);
   return res.json();
 }
