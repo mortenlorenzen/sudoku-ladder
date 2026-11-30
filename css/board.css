@@ -286,6 +286,7 @@
 .sl-picker-title { font-size: 1.25rem; margin: 0 0 0.5rem; }
 .sl-methods { margin: 0 0 0.75rem; }
 .sl-methods-title { font-size: 1rem; font-weight: 600; margin: 0 0 0.25rem; }
+.sl-methods-note { margin: 0 0 0.5rem; }
 .sl-methods-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.5rem; }
 .sl-methods-list strong { display: block; }
 .sl-methods-tool { display: block; margin-top: 0.25rem; }
