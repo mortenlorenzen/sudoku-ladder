@@ -38,3 +38,25 @@ for (const vp of viewports) {
     await checkLayout(page);
   });
 }
+
+test("F14: digits 1-9 form a 3x3 keypad with Slet, Fortryd, Gentag in a fourth column", async ({ page }) => {
+  await page.goto("./");
+  await expect(page.locator(".sl-cell")).toHaveCount(81);
+  const box = async (sel) => page.locator(sel).boundingBox();
+  const d = [];
+  for (let n = 1; n <= 9; n++) d[n] = await box(`.sl-digit[data-digit="${n}"]`);
+  const near = (a, b) => Math.abs(a - b) < 1;
+  for (const row of [[1, 2, 3], [4, 5, 6], [7, 8, 9]]) {
+    for (const n of row) expect(near(d[n].y, d[row[0]].y), `${n} on the row of ${row[0]}`).toBe(true);
+  }
+  for (const col of [[1, 4, 7], [2, 5, 8], [3, 6, 9]]) {
+    for (const n of col) expect(near(d[n].x, d[col[0]].x), `${n} in the column of ${col[0]}`).toBe(true);
+  }
+  expect(d[4].y).toBeGreaterThan(d[1].y);
+  expect(d[7].y).toBeGreaterThan(d[4].y);
+  for (const [name, row] of [["erase", 1], ["undo", 4], ["redo", 7]]) {
+    const b = await box(`[data-action="${name}"]`);
+    expect(near(b.y, d[row].y), `${name} on the row of ${row}`).toBe(true);
+    expect(b.x).toBeGreaterThan(d[3].x);
+  }
+});
