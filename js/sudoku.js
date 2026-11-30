@@ -304,6 +304,116 @@ export function rate(givens) {
   return { solved, solution: gridToString(grid), phase, phase_breaks, techniques, steps: moves.length, moves };
 }
 
+// ---------------------------------------------------------------------------
+// Phase 2 knowledge (PRD 4.1.1). Build step 5 needs the "possible places" of
+// phase 2 for the Snyder check (F8); the phase 2 moves themselves (rows 4–6
+// of 4.1.2) come in build step 6 and build on this.
+
+/**
+ * The possible places of every digit by phase 2 of the phase rule, from the
+ * placed digits alone: the placed digits, the walls for each digit (pointing
+ * and box-line, which includes a Snyder pair on one line) and the three
+ * derivations from the Snyder notes, repeated until nothing changes. A
+ * Snyder note for X is in a block where X has exactly 2 possible places.
+ * The derivations:
+ *   1. other digits are excluded from a cell outside X's pair (that is the
+ *      pair itself: X's places are the two cells);
+ *   2. Hidden Pair: two digits whose pairs in a block are the same two cells
+ *      take those cells, so no other digit can stand there;
+ *   3. stacked pairs: X's pairs in two blocks of one block column lie in the
+ *      same two columns, so X leaves those columns in the third block (and
+ *      the same for rows in one block row).
+ *
+ * Returns 81 masks (bit 0 = digit 1): the digits that can still stand in
+ * each empty cell. A filled cell has 0.
+ */
+export function snyderPlaces(givens) {
+  const grid = parseGrid(givens);
+  const poss = grid.map((_, c) => candidatesOf(grid, c));
+  let changed = true;
+  const drop = (cells, mask) => {
+    for (const c of cells) {
+      if (poss[c] & mask) {
+        poss[c] &= ~mask;
+        changed = true;
+      }
+    }
+  };
+  const placesIn = (cells, m) => cells.filter((c) => poss[c] & m);
+
+  while (changed) {
+    changed = false;
+    for (let digit = 1; digit <= 9; digit++) {
+      const m = bit(digit);
+      // Walls: pointing in each block, box-line on each row and column.
+      for (let b = 0; b < 9; b++) {
+        const places = placesIn(UNITS[b].cells, m);
+        if (places.length === 0) continue;
+        if (places.every((c) => rowOf(c) === rowOf(places[0]))) {
+          drop(ROW_UNIT(places[0]).cells.filter((c) => blockOf(c) !== b), m);
+        }
+        if (places.every((c) => colOf(c) === colOf(places[0]))) {
+          drop(COL_UNIT(places[0]).cells.filter((c) => blockOf(c) !== b), m);
+        }
+      }
+      for (let u = 9; u < 27; u++) {
+        const line = UNITS[u];
+        const places = placesIn(line.cells, m);
+        if (places.length === 0) continue;
+        const b = blockOf(places[0]);
+        if (places.every((c) => blockOf(c) === b)) drop(UNITS[b].cells.filter((c) => !line.cells.includes(c)), m);
+      }
+    }
+
+    // The Snyder notes: pairs[digit][block] = the two cells, or null.
+    const pairs = [null];
+    for (let digit = 1; digit <= 9; digit++) {
+      pairs.push(range9.map((b) => {
+        const places = placesIn(UNITS[b].cells, bit(digit));
+        return places.length === 2 ? places : null;
+      }));
+    }
+
+    // Derivation 2: Hidden Pair in a block.
+    for (let b = 0; b < 9; b++) {
+      for (let x = 1; x <= 9; x++) {
+        const px = pairs[x][b];
+        if (!px) continue;
+        for (let y = x + 1; y <= 9; y++) {
+          const py = pairs[y][b];
+          if (py && py[0] === px[0] && py[1] === px[1]) drop(px, ALL & ~(bit(x) | bit(y)));
+        }
+      }
+    }
+
+    // Derivation 3: stacked pairs, columns in a block column, rows in a block row.
+    for (let digit = 1; digit <= 9; digit++) {
+      const m = bit(digit);
+      for (const [stackOf, lineOf, firstLine] of [
+        [(k) => [k, k + 3, k + 6], colOf, 18],
+        [(k) => [3 * k, 3 * k + 1, 3 * k + 2], rowOf, 9],
+      ]) {
+        for (let k = 0; k < 3; k++) {
+          const blocks = stackOf(k);
+          for (let i = 0; i < 3; i++) {
+            for (let j = i + 1; j < 3; j++) {
+              const p = pairs[digit][blocks[i]];
+              const q = pairs[digit][blocks[j]];
+              if (!p || !q) continue;
+              const lp = p.map(lineOf).sort((a, b) => a - b);
+              const lq = q.map(lineOf).sort((a, b) => a - b);
+              if (lp[0] === lp[1] || lp[0] !== lq[0] || lp[1] !== lq[1]) continue;
+              const third = blocks[3 - i - j];
+              drop(lp.flatMap((l) => UNITS[firstLine + l].cells).filter((c) => blockOf(c) === third), m);
+            }
+          }
+        }
+      }
+    }
+  }
+  return poss;
+}
+
 /**
  * Counts the solutions of the givens by brute force, stopping at `limit`
  * (F2). Givens that already repeat a digit in a unit have 0 solutions.

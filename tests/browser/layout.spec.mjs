@@ -16,7 +16,7 @@ async function checkLayout(page) {
   const sizes = await page.locator(".sl-btn").evaluateAll((els) =>
     els.map((e) => ({ label: e.getAttribute("aria-label") ?? e.textContent, ...e.getBoundingClientRect().toJSON() })),
   );
-  expect(sizes.length).toBe(15); // 3 modes + 9 digits + erase, undo, redo
+  expect(sizes.length).toBe(16); // 3 modes + 9 digits + erase, undo, redo, fill candidates
   for (const s of sizes) {
     expect(s.width, `${s.label} width`).toBeGreaterThanOrEqual(44);
     expect(s.height, `${s.label} height`).toBeGreaterThanOrEqual(44);
@@ -68,4 +68,10 @@ test("F14: digits 1-9 form a 3x3 keypad with Slet, Fortryd, Gentag in a fourth c
     expect(near(b.y, d[row].y), `${name} on the row of ${row}`).toBe(true);
     expect(b.x).toBeGreaterThan(d[3].x);
   }
+  // Udfyld kandidater (F10) spans the row under the keypad.
+  const fill = await box('[data-action="fill"]');
+  const erase = await box('[data-action="erase"]');
+  expect(fill.y).toBeGreaterThan(d[7].y);
+  expect(near(fill.x, d[1].x)).toBe(true);
+  expect(near(fill.x + fill.width, erase.x + erase.width)).toBe(true);
 });

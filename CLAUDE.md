@@ -22,7 +22,7 @@ Kræver Node 22+, Quarto 1.11.9 og `npx playwright install --with-deps webkit`.
 | Sti | Indhold |
 |---|---|
 | `index.qmd`, `_quarto.yml` | Quarto-sitet (standardtema, ingen eksterne skrifttyper) |
-| `js/` | ES-moduler uden afhængigheder. `i18n.js` henter sprogfilen, `board.js` er brættet (tilstand i `board-model.js`, taster i `keys.js`). `sudoku.js` er solveren (fase 1 fra trin 3), `rate()` og `countSolutions()` |
+| `js/` | ES-moduler uden afhængigheder. `i18n.js` henter sprogfilen, `board.js` er brættet (tilstand og noteregler i `board-model.js`, taster i `keys.js`). `sudoku.js` er solveren (fase 1 fra trin 3, fase 2-pladser til Snyder-tjekket fra trin 5), `rate()` og `countSolutions()` |
 | `js/bank.js`, `js/picker.js` | Opgavebankens filter og sortering (ren logik) og opgavevælgeren (DOM) |
 | `scripts/generate-puzzles.mjs` | Genererer `data/puzzles.json` med fast seed: `node scripts/generate-puzzles.mjs` (tilføjer kun; `--fresh` starter forfra) |
 | `data/puzzles.json` | Opgavebanken (F1), committet. Banktesten i `tests/unit/bank.test.mjs` vurderer den igen |

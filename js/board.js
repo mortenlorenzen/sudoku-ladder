@@ -1,12 +1,16 @@
 // The board component (PRD 6.1 "Spillebræt"): one DOM element with its own
 // state. Every tap or key updates the state and the DOM synchronously in the
 // same event handler (N6). All text comes from the language file via t() (N10).
+// Notes follow F7-F10a: Snyder check, Snyder push, fill candidates and the
+// cleanup after a Pen digit.
 
 import {
   MODES,
   createGame,
   input,
   erase,
+  fillCandidates,
+  snyderMarks,
   undo,
   redo,
   canUndo,
@@ -45,6 +49,7 @@ export function createBoard(root, { puzzle, t, onSolved = () => {} }) {
     activeDigit: 0,
     mode: "pen",
     showErrors: false, // F15: off by default
+    snyderCheck: true, // F8: on by default
     solved: false,
   };
 
@@ -104,10 +109,18 @@ export function createBoard(root, { puzzle, t, onSolved = () => {} }) {
   const eraseBtn = action("erase", t("board.erase.symbol"), t("board.erase"));
   const undoBtn = action("undo", t("board.undo.symbol"), t("board.undo"));
   const redoBtn = action("redo", t("board.redo.symbol"), t("board.redo"));
-  pad.append(eraseBtn, undoBtn, redoBtn);
+  const fillBtn = el("button", {
+    type: "button",
+    class: "sl-btn sl-fill",
+    "data-action": "fill",
+    text: t("board.fill"),
+  });
+  pad.append(eraseBtn, undoBtn, redoBtn, fillBtn);
 
   const errorsToggle = el("input", { type: "checkbox", class: "sl-show-errors" });
+  const snyderToggle = el("input", { type: "checkbox", class: "sl-snyder-check" });
   const settings = el("div", { class: "sl-settings" }, [
+    el("label", {}, [snyderToggle, " ", el("span", { text: t("board.settings.snyderCheck") })]),
     el("label", {}, [errorsToggle, " ", el("span", { text: t("board.settings.showErrors") })]),
   ]);
 
@@ -122,6 +135,7 @@ export function createBoard(root, { puzzle, t, onSolved = () => {} }) {
     const hd = highlightDigit(game, selected, state.activeDigit);
     const errors = state.showErrors ? errorCells(game) : new Set();
     const solved = isSolved(game);
+    const marks = state.snyderCheck ? snyderMarks(game) : null;
 
     cells.forEach((view, i) => {
       const cell = game.cells[i];
@@ -133,6 +147,7 @@ export function createBoard(root, { puzzle, t, onSolved = () => {} }) {
       btn.classList.toggle("sl-selected", i === selected);
       btn.classList.toggle("sl-peer", selected != null && isPeer(i, selected));
       btn.classList.toggle("sl-same", hd !== 0 && cell.value === hd);
+      btn.classList.toggle("sl-push", i === game.push);
       btn.tabIndex = i === (selected ?? 0) ? 0 : -1;
       if (i === selected) btn.setAttribute("aria-current", "true");
       else btn.removeAttribute("aria-current");
@@ -141,10 +156,16 @@ export function createBoard(root, { puzzle, t, onSolved = () => {} }) {
 
       const showNotes = cell.value === 0;
       const sDigits = showNotes ? maskDigits(cell.snyder) : [];
+      const bad = marks ? marks[i].bad : 0;
+      const single = marks ? marks[i].single : 0;
       view.snyder.replaceChildren(
-        ...sDigits.map((d, k) =>
-          el("span", { class: `sl-note sl-slot-${k}${d === hd ? " sl-note-hl" : ""}`, "data-n": String(d) }),
-        ),
+        ...sDigits.map((d, k) => {
+          const cls = [`sl-note sl-slot-${k}`];
+          if (d === hd) cls.push("sl-note-hl");
+          if (maskHas(bad, d)) cls.push("sl-note-bad");
+          if (maskHas(single, d)) cls.push("sl-note-single");
+          return el("span", { class: cls.join(" "), "data-n": String(d) });
+        }),
       );
       for (let d = 1; d <= 9; d++) {
         const span = view.cands.children[d - 1];
@@ -157,6 +178,8 @@ export function createBoard(root, { puzzle, t, onSolved = () => {} }) {
       const cDigits = showNotes ? maskDigits(cell.candidates) : [];
       btn.dataset.snyder = sDigits.join("");
       btn.dataset.candidates = cDigits.join("");
+      btn.dataset.snyderBad = maskDigits(bad).join("");
+      btn.dataset.snyderSingle = maskDigits(single).join("");
 
       // Accessible name: position, then content (N8: meaning never by colour alone).
       const parts = [t("board.cell", { row: rowOf(i) + 1, col: colOf(i) + 1 })];
@@ -165,6 +188,9 @@ export function createBoard(root, { puzzle, t, onSolved = () => {} }) {
       else parts.push(t("board.cell.empty"));
       if (isErr) parts.push(t("board.cell.error"));
       if (sDigits.length) parts.push(t("board.cell.snyder", { digits: sDigits.join(" ") }));
+      if (bad) parts.push(t("board.cell.snyderBad", { digits: maskDigits(bad).join(" ") }));
+      if (single) parts.push(t("board.cell.snyderSingle", { digits: maskDigits(single).join(" ") }));
+      if (i === game.push) parts.push(t("board.cell.push"));
       if (cDigits.length) parts.push(t("board.cell.candidates", { digits: cDigits.join(" ") }));
       btn.setAttribute("aria-label", parts.join(", "));
     });
@@ -189,7 +215,9 @@ export function createBoard(root, { puzzle, t, onSolved = () => {} }) {
     }
     undoBtn.disabled = !canUndo(game);
     redoBtn.disabled = !canRedo(game);
+    fillBtn.disabled = solved;
     errorsToggle.checked = state.showErrors;
+    snyderToggle.checked = state.snyderCheck;
 
     root.dataset.mode = state.mode;
     root.dataset.solved = String(solved);
@@ -232,6 +260,9 @@ export function createBoard(root, { puzzle, t, onSolved = () => {} }) {
       case "redo":
         redo(state.game);
         return render();
+      case "fill":
+        fillCandidates(state.game);
+        return render();
       case "cycleMode":
         state.mode = nextMode(state.mode);
         return render();
@@ -269,9 +300,14 @@ export function createBoard(root, { puzzle, t, onSolved = () => {} }) {
     state.showErrors = errorsToggle.checked;
     render();
   });
+  snyderToggle.addEventListener("change", () => {
+    state.snyderCheck = snyderToggle.checked;
+    render();
+  });
 
+  const isToggle = (target) => target === errorsToggle || target === snyderToggle;
   board.addEventListener("keydown", (e) => {
-    if (e.target === errorsToggle) return; // let the checkbox keep its own keys
+    if (isToggle(e.target)) return; // let the checkboxes keep their own keys
     const cmd = keyCommand(e);
     if (!cmd) return;
     e.preventDefault();
@@ -279,7 +315,7 @@ export function createBoard(root, { puzzle, t, onSolved = () => {} }) {
   });
   // Space on a focused control would otherwise also "click" it on keyup.
   board.addEventListener("keyup", (e) => {
-    if (e.code === "Space" && e.target !== errorsToggle) e.preventDefault();
+    if (e.code === "Space" && !isToggle(e.target)) e.preventDefault();
   });
 
   // Start a new game on another puzzle (the picker, F5). Settings stay.

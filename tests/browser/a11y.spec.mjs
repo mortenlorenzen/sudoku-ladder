@@ -19,6 +19,20 @@ async function decorate(page) {
   await page.locator('.sl-mode[data-mode="candidates"]').click();
   await page.locator('.sl-digit[data-digit="6"]').click();
   await page.locator('.sl-digit[data-digit="2"]').click();
+  // Fill (F10), Snyder check (F8: singles in r1c4 and r7c1, a bad note in r6c3)
+  // and a Snyder push (F9).
+  await page.locator('[data-action="fill"]').click();
+  await page.locator('.sl-mode[data-mode="snyder"]').click();
+  for (const [i, d] of [[54, 9], [47, 5], [28, 1], [46, 1]]) {
+    await page.locator(`.sl-cell[data-index="${i}"]`).click();
+    await page.locator(`.sl-digit[data-digit="${d}"]`).click();
+  }
+  await page.locator('.sl-mode[data-mode="pen"]').click();
+  await page.locator('.sl-cell[data-index="28"]').click();
+  await page.locator('.sl-digit[data-digit="1"]').click(); // pushes to r6c2
+  await expect(page.locator(".sl-note-bad")).not.toHaveCount(0);
+  await expect(page.locator(".sl-note-single")).not.toHaveCount(0);
+  await expect(page.locator(".sl-push")).toHaveCount(1);
   await page.locator('.sl-cell[data-index="1"]').click(); // given 3: peers + same digit
 }
 
