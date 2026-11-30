@@ -49,24 +49,7 @@ export function createPicker(root, { bank, t, onPick, isSolved = () => false, cu
   const count = el("p", { class: "sl-picker-count", role: "status", "aria-live": "polite" });
   const list = el("ol", { class: "sl-puzzle-list", "aria-label": t("picker.list") });
   const heading = el("h2", { class: "sl-picker-title", text: t("picker.title") });
-  // One short explanation per phase, so each phase is tied to its method (1.3).
-  const methods = el("section", { class: "sl-methods", "aria-labelledby": "sl-methods-title" }, [
-    el("h3", { id: "sl-methods-title", class: "sl-methods-title", text: t("picker.methods") }),
-    el("p", { class: "sl-methods-note", text: t("picker.methods.note") }),
-    el(
-      "ol",
-      { class: "sl-methods-list" },
-      [1, 2, 3].map((n) =>
-        el("li", { "data-phase": String(n) }, [
-          el("strong", { text: t(`picker.method.${n}.name`) }),
-          el("span", { text: ` ${t(`picker.method.${n}.text`)}` }),
-          // Phases 2 and 3 each have a button of their own on the board (F8, F10).
-          ...(n > 1 ? [el("span", { class: "sl-methods-tool", text: t(`picker.method.${n}.tool`) })] : []),
-        ]),
-      ),
-    ),
-  ]);
-  root.replaceChildren(heading, methods, phaseGroup, tagGroup, count, list);
+  root.replaceChildren(heading, phaseGroup, tagGroup, count, list);
   root.classList.add("sl-picker");
 
   function render() {
