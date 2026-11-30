@@ -34,3 +34,4 @@ Uddrag af `docs/sudoku-app-prd.md` afsnit 6. PRD'en gælder, hvis de to er uenig
 | 2026-11-29 | Skriftstørrelser i brættet bruger container-enheder (`cqw`) | Cifre skalerer med brættet fra 320 px og op; understøttet i Safari 16+ |
 | 2026-11-29 | `axe-core` er udviklingsafhængighed og indsættes af testen med `addScriptTag` | Det kommer aldrig med i `_site` (N3/N4) |
 | 2026-11-29 | Brættets kontrast måles også direkte i en browsertest | axe springer tekst i `aria-hidden` og genereret indhold over, så brættets tal ellers ikke blev tjekket |
+| 2026-11-30 | Talknapperne står som en 3×3-blok (1–3, 4–6, 7–9) med Slet, Fortryd og Gentag i en fjerde kolonne | Ejerens ønske efter trin 2. PRD F14 fastlægger ikke placeringen. Knapperne bliver bredere end i den tidligere række på seks, og alle er stadig ≥ 44×44 |
