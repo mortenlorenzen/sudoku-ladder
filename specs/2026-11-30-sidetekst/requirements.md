@@ -7,3 +7,4 @@
 - Hver teknikknap har en forklaring på én sætning (to for X-Wing) i samme rækkefølge som knapperne (4.1.2), med teknikkens faste navn (N10).
 - Footeren viser kun copyright, uden link (ejerens ønske).
 - Kontrasten holder i begge temaer (N8), og al tekst står i sprogfilen (N10).
+- Et "Om"-afsnit før footeren lover kun det, testene holder: ingen cookies, ingen analytics og kun egne filer (N3, N4), indstillinger kun i browseren, antallet af opgaver som i banken, MIT (N9). Offline (N1) nævnes ikke, før byggetrin 7 er bygget. Teknikken bag ligger i et lukket `<details>`.

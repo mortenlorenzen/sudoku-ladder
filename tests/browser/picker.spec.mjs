@@ -158,6 +158,13 @@ test("1.3: the page text is ordered intro, board, note modes, puzzles, filter he
   await expect(page.locator(".sl-footer")).toContainText("© 2026 Morten Lorenzen");
   await expect(page.locator(".sl-footer a")).toHaveCount(0);
 
+  // The about section states the privacy promise (N3, N4) and keeps the tech stack collapsed.
+  await expect(page.locator("#about")).toContainText("ingen cookies");
+  await expect(page.locator("#about")).toContainText(`Alle ${bank.length} opgaver`);
+  await expect(page.locator(".sl-about-tech li").first()).toBeHidden();
+  await page.locator(".sl-about-tech summary").click();
+  await expect(page.locator(".sl-about-tech li").first()).toContainText("Quarto");
+
   // Every technique button has a short explanation, in the same order.
   const chipTags = await page.locator(".sl-chip[data-tag]").evaluateAll((els) => els.map((e) => e.dataset.tag));
   const helpTags = await page.locator(".sl-tag-list li").evaluateAll((els) => els.map((e) => e.dataset.tag));
@@ -168,9 +175,9 @@ test("1.3: the page text is ordered intro, board, note modes, puzzles, filter he
     expect(((await li.locator("span").textContent()) ?? "").length).toBeGreaterThan(20);
   }
 
-  // Document order: board, guide, picker (heading before filters), filter help, footer.
+  // Document order: board, guide, picker (heading before filters), filter help, about, footer.
   const order = await page.evaluate(() =>
-    ["#board", "#guide", "#picker", "#filters-help", ".sl-footer"].map((s) => document.querySelector(s).getBoundingClientRect().top + window.scrollY),
+    ["#board", "#guide", "#picker", "#filters-help", "#about", ".sl-footer"].map((s) => document.querySelector(s).getBoundingClientRect().top + window.scrollY),
   );
   expect([...order].sort((a, b) => a - b)).toEqual(order);
   const picker = await page.locator(".sl-picker > *").evaluateAll((els) => els.map((e) => e.className));

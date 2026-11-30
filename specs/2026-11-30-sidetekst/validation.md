@@ -7,6 +7,7 @@
 | Rækkefølge | Bræt, noteformer, opgaver, filterforklaring og footer står i den rækkefølge; vælgerens overskrift står før fasefilteret | `tests/browser/picker.spec.mjs` |
 | Filterforklaring uden bogstaver | Tre fasepunkter med navne, teknikknapperne nævnt, ingen "(a"–"(g" | `tests/browser/picker.spec.mjs` |
 | Teknikknapper | Hver knap har en forklaring med samme navn, i samme rækkefølge |  `tests/browser/picker.spec.mjs` |
+| Om-afsnit | Står før footeren, nævner "ingen cookies" og bankens antal opgaver; teknikken er lukket fra start | `tests/browser/picker.spec.mjs` |
 | Footer | Copyright, intet link | `tests/browser/picker.spec.mjs` |
 | N3/N4 | Ingen forespørgsler til andre værter | `tests/browser/privacy.spec.mjs` |
 | N8 | axe-tjekket i begge temaer | `tests/browser/a11y.spec.mjs` |

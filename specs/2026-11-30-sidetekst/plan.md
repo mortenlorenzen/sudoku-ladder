@@ -10,3 +10,4 @@ Ejeren ønskede teksten omstruktureret: så lidt som muligt over spillet, de tre
 6. Al tekst ligger i `i18n/da.json` (N10); den statiske tekst står i `index.qmd` med `data-i18n`.
 
 7. Ejeren bad bagefter om en kort forklaring til hver teknikknap og om at fjerne linket til kildekoden fra footeren.
+8. Ejeren bad om et "Om"-afsnit nederst med privatliv i fokus og teknikken bag i en sammenfoldet note.
