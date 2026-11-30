@@ -15,3 +15,4 @@
 - **Opfølgning, cache (2026-11-30):** En ny tekstnøgle viste sig som rå nøgle hos ejeren, fordi sprogfilen kom fra cachen; sprogfil og bank revalideres nu ved hver indlæsning.
 - **Opfølgning, Udfyld kandidater (2026-11-30):** Knappen blev en lille, stille knap under 9 i stedet for en bred række; PRD'en gjorde det let at sige nej til en til/fra-tilstand, fordi F10 er en engangshandling.
 - **Opfølgning, forsidens tekst (2026-11-30):** Teksten står nu i spillets rækkefølge: én sætning over brættet, noteformer under, så opgaver og en forklaring af filtrene; det svære var at gøre forklaringen kort nok uden at miste Snyder-reglen, så den lange version kom bag "Læs mere".
+- **Opfølgning 2, forsidens tekst (2026-11-30):** Hver teknikknap har fået en forklaring på én sætning, og footeren har kun copyright; det svære var at forklare X-Wing og stablede Snyder-par i én sætning, så X-Wing fik to.

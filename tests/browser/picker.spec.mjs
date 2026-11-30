@@ -153,10 +153,20 @@ test("1.3: the page text is ordered intro, board, note modes, puzzles, filter he
   await expect(phases.nth(1)).toContainText("Fase 2 · Snyder-noter");
   await expect(phases.nth(2)).toContainText("Fase 3 · Kandidater");
   await expect(page.locator("#filters-help")).toContainText("Teknik-knapperne");
-  for (const sel of ["#guide", "#filters-help"]) await expect(page.locator(sel)).not.toContainText(/\([a-g]/);
+  for (const sel of ["#guide", "#filters-help"]) await expect(page.locator(sel)).not.toContainText(/\([a-g](\)|[–,-])/);
 
   await expect(page.locator(".sl-footer")).toContainText("© 2026 Morten Lorenzen");
-  await expect(page.locator(".sl-footer a")).toHaveAttribute("href", "https://github.com/mortenlorenzen/sudoku-ladder");
+  await expect(page.locator(".sl-footer a")).toHaveCount(0);
+
+  // Every technique button has a short explanation, in the same order.
+  const chipTags = await page.locator(".sl-chip[data-tag]").evaluateAll((els) => els.map((e) => e.dataset.tag));
+  const helpTags = await page.locator(".sl-tag-list li").evaluateAll((els) => els.map((e) => e.dataset.tag));
+  expect(helpTags.filter((t) => chipTags.includes(t))).toEqual(chipTags);
+  for (const tag of chipTags) {
+    const li = page.locator(`.sl-tag-list li[data-tag="${tag}"]`);
+    await expect(li.locator("strong")).toHaveText(await page.locator(`.sl-chip[data-tag="${tag}"]`).innerText());
+    expect(((await li.locator("span").textContent()) ?? "").length).toBeGreaterThan(20);
+  }
 
   // Document order: board, guide, picker (heading before filters), filter help, footer.
   const order = await page.evaluate(() =>

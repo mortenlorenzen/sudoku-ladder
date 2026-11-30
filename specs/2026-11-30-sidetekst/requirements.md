@@ -4,5 +4,6 @@
 - Under brættet forklares Pen, Snyder og Kandidater med én linje hver. Den længere forklaring, inkl. Snyder-tjek (F8) og Udfyld kandidater (F10), er skjult bag et `<details>`, der er lukket fra start.
 - Rækkefølgen på siden er: bræt, noteformer, opgaver, forklaring af filtrene, footer.
 - Forklaringen af filtrene nævner Fase 1 · Pen, ingen noter, Fase 2 · Snyder-noter og Fase 3 · Kandidater, gennembrud (4.1.1) og at flere teknikker kræver dem alle (F5). Ingen metodebogstaver (a–g) i spillerens tekst.
-- Footeren viser copyright og et link til repoet. Linket er et almindeligt link og henter intet fra andre værter (N3, N4).
+- Hver teknikknap har en forklaring på én sætning (to for X-Wing) i samme rækkefølge som knapperne (4.1.2), med teknikkens faste navn (N10).
+- Footeren viser kun copyright, uden link (ejerens ønske).
 - Kontrasten holder i begge temaer (N8), og al tekst står i sprogfilen (N10).

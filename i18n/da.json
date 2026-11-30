@@ -115,7 +115,20 @@
   "filters.phase.3.name": "Fase 3 · Kandidater:",
   "filters.phase.3.text": "kræver fulde kandidater undervejs.",
   "filters.breaks": "Gennembrud tæller, hvor mange gange opgaven kræver sin fase. Opgaver med færre gennembrud står først.",
-  "filters.tags": "Teknik-knapperne viser opgaver, der bruger alle de valgte teknikker. Uden valg ser du alle opgaver.",
+  "filters.tags": "Teknik-knapperne viser opgaver, der bruger alle de valgte teknikker. Uden valg ser du alle opgaver. Teknikkerne betyder:",
   "footer.copyright": "© 2026 Morten Lorenzen",
-  "footer.source": "Kildekode på GitHub"
+  "filters.tag.hidden-single": "Et tal kan kun stå ét sted i en blok, række eller kolonne.",
+  "filters.tag.near-full-single": "En blok, række eller kolonne mangler kun 1–3 tal, så de sidste tal falder på plads.",
+  "filters.tag.naked-single": "Et felt ser 8 forskellige tal i sin række, kolonne og blok, så kun det 9. kan stå der.",
+  "filters.tag.snyder-single": "Snyder-noterne optager pladser, så et tal kun har ét felt tilbage.",
+  "filters.tag.snyder-hidden-pair": "To felter i en blok har de samme to Snyder-noter, så intet andet tal kan stå i dem.",
+  "filters.tag.snyder-stacked-pairs": "Et tal står som Snyder-par i de samme to kolonner (eller rækker) i to blokke, så det kan slettes fra de linjer i den tredje blok.",
+  "filters.tag.candidate-single": "Et felt har kun én kandidat tilbage, eller et tal har kun ét felt i en blok, række eller kolonne.",
+  "filters.tag.pointing": "Et tals pladser i en blok ligger alle på én linje, så tallet kan slettes fra resten af linjen.",
+  "filters.tag.box-line": "Et tals pladser på en linje ligger alle i én blok, så tallet kan slettes fra resten af blokken.",
+  "filters.tag.naked-pair": "To felter i et område har kun de samme to kandidater, så de to tal kan slettes fra resten af området.",
+  "filters.tag.naked-triple": "Tre felter i et område har tilsammen kun tre kandidater, så de tre tal kan slettes fra resten af området.",
+  "filters.tag.hidden-pair": "To tal kan kun stå i de samme to felter i et område, så de felters andre kandidater kan slettes.",
+  "filters.tag.hidden-triple": "Tre tal kan kun stå i de samme tre felter i et område, så de felters andre kandidater kan slettes.",
+  "filters.tag.x-wing": "Et tal har præcis to pladser i hver af to rækker, og de står i de samme to kolonner. Så kan tallet slettes fra resten af de to kolonner (og omvendt)."
 }
