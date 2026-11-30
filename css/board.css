@@ -168,9 +168,11 @@
 /* Note digits and counts are drawn with generated content: the cell's and
    button's aria-label already says them, so visible text and accessible name
    do not disagree (WCAG 2.5.3, checked by axe). */
-.sl-note::before,
-.sl-cand::before,
-.sl-count::before { content: attr(data-n); }
+/* The [data-n] in the selector makes Safari restyle when the attribute
+   changes; without it, iOS Safari can keep showing the old count. */
+.sl-note[data-n]::before,
+.sl-cand[data-n]::before,
+.sl-count[data-n]::before { content: attr(data-n); }
 .sl-note { position: absolute; }
 .sl-slot-0 { top: 6%; left: 8%; }
 .sl-slot-1 { top: 6%; right: 8%; }

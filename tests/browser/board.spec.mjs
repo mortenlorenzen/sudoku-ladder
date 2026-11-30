@@ -136,6 +136,20 @@ test("F12: the number buttons count down and show a finished digit", async ({ pa
   await expect(digitBtn(page, 5)).toHaveAttribute("aria-label", "5, færdig");
 });
 
+test("F12: the drawn count goes down when a digit is written, by tap and by key", async ({ page }) => {
+  const drawn = (d) =>
+    digitBtn(page, d).locator(".sl-count").evaluate((e) => getComputedStyle(e, "::before").content.replaceAll('"', ""));
+  const before = Number(await drawn(4));
+  await cell(page, 2).click();
+  await digitBtn(page, 4).click();
+  expect(Number(await drawn(4))).toBe(before - 1);
+  await cell(page, 3).click();
+  await page.keyboard.press("Digit4");
+  expect(Number(await drawn(4))).toBe(before - 2);
+  await page.keyboard.press("Control+KeyZ");
+  expect(Number(await drawn(4))).toBe(before - 1);
+});
+
 test("F15: errors are off by default and, when on, marked by colour and underline", async ({ page }) => {
   const toggle = page.locator(".sl-show-errors");
   await expect(toggle).not.toBeChecked();
