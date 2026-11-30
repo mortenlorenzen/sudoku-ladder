@@ -146,7 +146,14 @@ test("1.3: the page text is ordered intro, board, note modes, puzzles, filter he
   await expect(more.locator(".sl-guide-tool").nth(0)).toContainText("Snyder-tjek");
   await expect(more.locator(".sl-guide-tool").nth(1)).toContainText("Udfyld kandidater");
 
-  // After the puzzles: the phase and technique filters are explained, without method letters.
+  // After the puzzles: the phase and technique filters are explained, without
+  // method letters, each folded away until opened.
+  for (const part of [".sl-filters-phases", ".sl-filters-tags"]) {
+    const list = page.locator(`${part} li`).first();
+    await expect(list).toBeHidden();
+    await page.locator(`${part} summary`).click();
+    await expect(list).toBeVisible();
+  }
   const phases = page.locator(".sl-phase-list li");
   await expect(phases).toHaveCount(3);
   await expect(phases.nth(0)).toContainText("Fase 1 · Pen, ingen noter");

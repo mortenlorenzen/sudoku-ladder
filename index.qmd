@@ -39,6 +39,8 @@ title: "Sudoku Ladder"
 
 <section id="filters-help" class="sl-filters-help" aria-labelledby="sl-filters-title">
 <h2 id="sl-filters-title" class="sl-section-title" data-i18n="filters.title"></h2>
+<details class="sl-filters-more sl-filters-phases">
+<summary data-i18n="filters.phases.more"></summary>
 <p data-i18n="filters.phase"></p>
 <ul class="sl-phase-list">
 <li data-phase="1"><strong data-i18n="filters.phase.1.name"></strong> <span data-i18n="filters.phase.1.text"></span></li>
@@ -46,6 +48,9 @@ title: "Sudoku Ladder"
 <li data-phase="3"><strong data-i18n="filters.phase.3.name"></strong> <span data-i18n="filters.phase.3.text"></span></li>
 </ul>
 <p data-i18n="filters.breaks"></p>
+</details>
+<details class="sl-filters-more sl-filters-tags">
+<summary data-i18n="filters.tags.more"></summary>
 <p data-i18n="filters.tags"></p>
 <ul class="sl-tag-list">
 <li data-tag="hidden-single"><strong data-i18n="technique.hidden-single"></strong> <span data-i18n="filters.tag.hidden-single"></span></li>
@@ -63,6 +68,7 @@ title: "Sudoku Ladder"
 <li data-tag="hidden-triple"><strong data-i18n="technique.hidden-triple"></strong> <span data-i18n="filters.tag.hidden-triple"></span></li>
 <li data-tag="x-wing"><strong data-i18n="technique.x-wing"></strong> <span data-i18n="filters.tag.x-wing"></span></li>
 </ul>
+</details>
 </section>
 <section id="backup" aria-labelledby="sl-backup-title"></section>
 

@@ -19,4 +19,4 @@
 - **Opfølgning 3, forsidens tekst (2026-11-30):** Et "Om"-afsnit med privatliv og en sammenfoldet teknik-note; det svære var at love kun det, testene holder, så offline venter til trin 7.
 - **Trin 7 (2026-11-30):** Spil, historik og indstillinger gemmes nu, og appen virker offline med "Ny version – genindlæs"; overraskelsen var, at Quarto kopierede en `manifest.webmanifest` fra `node_modules` ind i sitet, indtil stien fik `/` foran.
 - **Opfølgning, forsidens top (2026-11-30):** Logo, kort værdisætning, temakontakt og et tilfældigt dyr ved løsning; overraskelsen var, at Quarto flytter den første `<h1>` op i sin egen titelblok, så titelblokken skjules nu med CSS.
-- **Opfølgning, fejringen (2026-11-30):** Dyret står nu 12 sekunder og lukkes med et tryk; ejeren syntes, 4,5 sekunder var for hurtigt.
+- **Opfølgning, fejringen (2026-11-30):** Dyret står nu 12 sekunder og lukkes med et tryk; ejeren syntes, 4,5 sekunder var for hurtigt. Samtidig er forklaringen af faser og teknikker foldet sammen, så forsiden er kortere.
