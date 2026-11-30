@@ -44,6 +44,8 @@ export function createGame(puzzle) {
     history: [],
     future: [],
     push: null, // F9: the cell the last Pen digit "pushed" to, until the next action
+    notation: 0, // F23: highest notation written: 0 none, 1 Snyder, 2 candidates
+    hints: [], // F23: the highest level each hint reached, in order
   };
 }
 
@@ -119,7 +121,21 @@ export function input(game, i, digit, mode = "pen") {
   } else {
     throw new Error(`unknown mode ${mode}`);
   }
-  return commit(game, [{ i, before, after }]);
+  const done = commit(game, [{ i, before, after }]);
+  // F23: a level counts as used as soon as a note is written, even if it is
+  // erased again later.
+  if (done && after[mode] & bitOf(digit)) noteLevel(game, mode === "snyder" ? 1 : 2);
+  return done;
+}
+
+function noteLevel(game, level) {
+  game.notation = Math.max(game.notation ?? 0, level);
+}
+
+// F23: a new hint starts at level 1; showing a further level raises it.
+export function recordHint(game, level) {
+  if (level <= 1 || game.hints.length === 0) game.hints.push(level);
+  else game.hints[game.hints.length - 1] = Math.max(game.hints[game.hints.length - 1], level);
 }
 
 // F10: every empty cell gets the candidates its row, column and block do not
@@ -133,7 +149,9 @@ export function fillCandidates(game) {
     if (c.value !== 0) return;
     changes.push({ i, before: snapshot(c), after: { ...snapshot(c), candidates: candidatesOf(grid, i) } });
   });
-  return commit(game, changes);
+  const done = commit(game, changes);
+  if (done) noteLevel(game, 2); // F23: Fill candidates counts as candidates
+  return done;
 }
 
 // F8: the Snyder check. A Snyder note for X is marked when X does not have

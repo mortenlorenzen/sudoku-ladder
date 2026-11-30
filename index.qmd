@@ -3,6 +3,8 @@ title: "Sudoku Ladder"
 ---
 
 <div id="app">
+<div id="update" class="sl-banner" role="status" hidden></div>
+<div id="reminder" class="sl-banner" hidden></div>
 <p class="sl-tagline" data-i18n="app.tagline"></p>
 <p id="puzzle-info" class="sl-puzzle-info"></p>
 <div id="board"></div>
@@ -55,12 +57,15 @@ title: "Sudoku Ladder"
 <li data-tag="x-wing"><strong data-i18n="technique.x-wing"></strong> <span data-i18n="filters.tag.x-wing"></span></li>
 </ul>
 </section>
+<section id="backup" aria-labelledby="sl-backup-title"></section>
+
 <section id="about" class="sl-about" aria-labelledby="sl-about-title">
 <h2 id="sl-about-title" class="sl-section-title" data-i18n="about.title"></h2>
 <ul class="sl-about-list">
 <li data-i18n="about.1"></li>
 <li data-i18n="about.2"></li>
 <li data-i18n="about.3"></li>
+<li data-i18n="about.offline"></li>
 <li data-i18n="about.4"></li>
 <li data-i18n="about.5"></li>
 <li data-i18n="about.6"></li>

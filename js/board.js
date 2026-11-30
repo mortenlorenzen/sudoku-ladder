@@ -6,9 +6,11 @@
 // next of four levels for the same move, until the board changes.
 
 import { loadSetting, saveSetting, browserStorage } from "./settings.js";
+import { createClock, startClock, stopClock, readClock, encodeGame } from "./progress.js";
 import {
   MODES,
   createGame,
+  recordHint,
   input,
   erase,
   fillCandidates,
@@ -43,20 +45,24 @@ function el(tag, attrs = {}, children = []) {
   return node;
 }
 
-export function createBoard(root, { puzzle, t, onSolved = () => {} }) {
+// `saved` is a decoded saved game (progress.js decodeGame) to continue, or null.
+// `onChange` runs after every action that changes what is saved (F20).
+export function createBoard(root, { puzzle, saved = null, t, onSolved = () => {}, onChange = () => {} }) {
   // Keys are written out literally, so the N10 test can find and check each one.
   const modeLabels = { pen: t("board.mode.pen"), snyder: t("board.mode.snyder"), candidates: t("board.mode.candidates") };
   const storage = browserStorage();
   const state = {
-    game: createGame(puzzle),
+    puzzle,
+    game: null,
     selected: null,
     activeDigit: 0,
     mode: "pen",
-    showErrors: false, // F15: off by default
-    snyderCheck: true, // F8: on by default
+    showErrors: loadSetting(storage, "showErrors", false), // F15: off by default
+    snyderCheck: loadSetting(storage, "snyderCheck", true), // F8: on by default
     handwriting: loadSetting(storage, "handwriting", false), // owner's wish: own digits in handwriting
     solved: false,
     hint: null, // F17: { hint, level } until the board changes
+    clock: createClock(), // F20: time only runs while the page is visible and unsolved
   };
 
   // --- build DOM -----------------------------------------------------------
@@ -264,9 +270,22 @@ export function createBoard(root, { puzzle, t, onSolved = () => {} }) {
     status.textContent = solved ? t("board.solved") : "";
     if (solved && !state.solved) {
       state.solved = true;
+      tick();
       onSolved(state.game);
     }
   }
+
+  // --- time (F20) ------------------------------------------------------------
+  const visible = () => typeof document === "undefined" || document.visibilityState !== "hidden";
+  function tick() {
+    if (visible() && !isSolved(state.game)) startClock(state.clock, Date.now());
+    else stopClock(state.clock, Date.now());
+  }
+  const elapsed = () => readClock(state.clock, Date.now());
+  document.addEventListener("visibilitychange", () => {
+    tick();
+    if (!visible()) onChange(); // save the time when the page is left
+  });
 
   // --- actions ---------------------------------------------------------------
   function select(i, focus) {
@@ -282,19 +301,23 @@ export function createBoard(root, { puzzle, t, onSolved = () => {} }) {
   }
 
   // F17: a new hint starts at level 1; each further tap shows the next level.
+  function currentHint() {
+    const { cells: c, solution } = state.game;
+    return findHint({
+      grid: c.map((x) => x.value),
+      solution,
+      candidates: c.map((x) => (x.value ? 0 : x.candidates)),
+    });
+  }
+
   function showHint() {
     if (isSolved(state.game)) return render();
     if (state.hint) {
       state.hint.level = Math.min(HINT_LEVELS, state.hint.level + 1);
     } else {
-      const { cells: c, solution } = state.game;
-      const hint = findHint({
-        grid: c.map((x) => x.value),
-        solution,
-        candidates: c.map((x) => (x.value ? 0 : x.candidates)),
-      });
-      state.hint = { hint, level: 1 };
+      state.hint = { hint: currentHint(), level: 1 };
     }
+    recordHint(state.game, state.hint.level); // F23
     render();
   }
 
@@ -304,7 +327,13 @@ export function createBoard(root, { puzzle, t, onSolved = () => {} }) {
     render();
   }
 
+  // Every command but moving the selection changes what is saved (F20).
   function run(cmd) {
+    exec(cmd);
+    if (cmd.type !== "move") onChange();
+  }
+
+  function exec(cmd) {
     switch (cmd.type) {
       case "move": {
         if (state.selected == null) return select(0, true);
@@ -363,10 +392,12 @@ export function createBoard(root, { puzzle, t, onSolved = () => {} }) {
   });
   errorsToggle.addEventListener("change", () => {
     state.showErrors = errorsToggle.checked;
+    saveSetting(storage, "showErrors", state.showErrors);
     render();
   });
   snyderToggle.addEventListener("change", () => {
     state.snyderCheck = snyderToggle.checked;
+    saveSetting(storage, "snyderCheck", state.snyderCheck);
     render();
   });
 
@@ -389,16 +420,34 @@ export function createBoard(root, { puzzle, t, onSolved = () => {} }) {
     if (e.code === "Space" && !isToggle(e.target)) e.preventDefault();
   });
 
-  // Start a new game on another puzzle (the picker, F5). Settings stay.
-  function load(next) {
-    state.game = createGame(next);
+  // Open a puzzle (the picker, F5): a new game, or a saved one to continue
+  // (F20). Settings stay.
+  function load(next, savedGame = null) {
+    state.puzzle = next;
+    state.game = savedGame ? savedGame.game : createGame(next);
+    state.mode = savedGame?.mode ?? "pen";
+    state.clock = createClock(savedGame?.elapsed ?? 0);
     state.selected = null;
     state.activeDigit = 0;
-    state.solved = false;
+    // A game saved as solved is shown solved without solving it again.
+    state.solved = isSolved(state.game);
     state.hint = null;
+    if (savedGame?.hintLevel && !state.solved) {
+      state.hint = { hint: currentHint(), level: savedGame.hintLevel };
+    }
+    tick();
     render();
   }
 
-  render();
-  return { state, render, run, load };
+  /** The game as saved in the browser (F20). */
+  function snapshot() {
+    return encodeGame(state.game, state.puzzle.givens, {
+      mode: state.mode,
+      elapsed: elapsed(),
+      hintLevel: state.hint && !isSolved(state.game) ? state.hint.level : 0,
+    });
+  }
+
+  load(puzzle, saved);
+  return { state, render, run, load, snapshot, elapsed };
 }

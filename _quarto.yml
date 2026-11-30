@@ -9,6 +9,12 @@ project:
     - i18n/
     - data/
     - fonts/
+    - icons/
+    - /sw.js
+    - /manifest.webmanifest
+  # Writes the file list and version into _site/sw.js (PRD 6.1, N1).
+  post-render:
+    - node scripts/post-render.mjs
 
 lang: da
 
@@ -25,3 +31,5 @@ format:
     css: css/board.css
     toc: false
     anchor-sections: false
+    # Manifest and icons for the home screen (N2).
+    include-in-header: head.html

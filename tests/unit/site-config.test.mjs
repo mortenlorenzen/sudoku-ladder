@@ -22,3 +22,11 @@ test("_quarto.yml copies js/ and i18n/ into the site", () => {
 test("_quarto.yml loads the board stylesheet", () => {
   assert.match(yml, /^\s*css:\s*css\/board\.css\s*$/m);
 });
+
+test("_quarto.yml copies the service worker, manifest and icons, and runs post-render (N1, N2)", () => {
+  assert.match(yml, /-\s*\/sw\.js/);
+  assert.match(yml, /-\s*\/manifest\.webmanifest/);
+  assert.match(yml, /-\s*icons\//);
+  assert.match(yml, /post-render:\s*\n\s*-\s*node scripts\/post-render\.mjs/);
+  assert.match(yml, /include-in-header:\s*head\.html/);
+});

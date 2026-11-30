@@ -3,6 +3,10 @@ import { createBoard } from "./board.js";
 import { loadBank, pickerList } from "./bank.js";
 import { createPicker, phaseLabel, tagLabel } from "./picker.js";
 import { createReview } from "./review.js";
+import { browserStorage } from "./settings.js";
+import { createStore, decodeGame, resultOf } from "./progress.js";
+import { createBackup } from "./backup.js";
+import { registerServiceWorker } from "./offline.js";
 
 const lang = pickLanguage(navigator.languages ?? [navigator.language]);
 document.documentElement.lang = lang;
@@ -11,9 +15,22 @@ applyTranslations(document, messages);
 
 const t = (key, params) => translate(messages, key, params);
 
-// Solved puzzles are remembered for this visit. Saving them in the browser
-// comes with the rest of the progress in build step 7 (F20).
-const solved = new Set();
+// F20: progress is saved in the browser after every action.
+const store = createStore(browserStorage());
+const byId = new Map(bank.map((p) => [p.id, p]));
+
+// A saved game for the puzzle, or null when there is none or it cannot be read.
+function savedGame(puzzle, { unsolvedOnly = false } = {}) {
+  const data = store.game(puzzle.id);
+  if (!data) return null;
+  try {
+    const saved = decodeGame(data, puzzle);
+    if (unsolvedOnly && saved.game.cells.every((c, i) => c.value === saved.game.solution[i])) return null;
+    return saved;
+  } catch {
+    return null;
+  }
+}
 
 const info = document.getElementById("puzzle-info");
 const showInfo = (p) => {
@@ -21,33 +38,67 @@ const showInfo = (p) => {
   info.textContent = [t("puzzle.current", { id: p.id }), phaseLabel(t, p), p.techniques.map((tag) => tagLabel(t, tag)).join(", ")].join(" · ");
 };
 
-let current = pickerList(bank, {})[0];
+// The last puzzle played comes back as it was left, solved or not.
+let current = byId.get(store.current()) ?? pickerList(bank, {})[0];
 let picker = null;
+let backup = null;
 // F19: the review of the solver's solution appears once the puzzle is solved.
 const review = createReview(document.getElementById("review"), { t });
+// Off after an import, so the reload does not write the old game back.
+let saving = true;
+const save = () => saving && store.saveGame(current.id, board.snapshot());
 const board = createBoard(document.getElementById("board"), {
   puzzle: current,
+  saved: savedGame(current),
   t,
-  onSolved: () => {
-    solved.add(current.id);
+  onChange: save,
+  onSolved: (game) => {
+    store.addResult(current.id, resultOf(game, board.elapsed(), new Date().toISOString()));
+    save();
     picker?.render();
+    backup?.render();
     review.show(current);
   },
 });
+store.setCurrent(current.id);
+if (board.state.solved) review.show(current);
 showInfo(current);
+// The time is saved when the page is closed or hidden (F20).
+addEventListener("pagehide", save);
 
 picker = createPicker(document.getElementById("picker"), {
   bank,
   t,
   current: current.id,
-  isSolved: (id) => solved.has(id),
+  isSolved: (id) => store.isSolved(id),
   onPick: (p) => {
+    save();
     current = p;
-    board.load(p);
+    store.setCurrent(p.id);
+    // An unsolved game continues; a solved puzzle starts again (its result stays).
+    board.load(p, savedGame(p, { unsolvedOnly: true }));
+    save();
     review.hide();
     showInfo(p);
     document.getElementById("puzzle-info").scrollIntoView?.({ block: "start", behavior: "smooth" });
   },
 });
+
+// F21: export and import of all progress, and the reminder to export.
+backup = createBackup(
+  { section: document.getElementById("backup"), reminder: document.getElementById("reminder") },
+  {
+    store,
+    t,
+    beforeExport: save,
+    afterImport: () => {
+      saving = false;
+      location.reload();
+    },
+  },
+);
+
+// N1: the service worker keeps the app working offline and announces new versions.
+registerServiceWorker(document.getElementById("update"), { t });
 
 document.documentElement.dataset.i18nReady = "true";
