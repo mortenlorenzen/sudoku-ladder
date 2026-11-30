@@ -1,0 +1,90 @@
+[
+  {
+    "id": "prd-6.3",
+    "note": "The example from PRD 6.3: 51 Hidden Singles from 30 givens, no walls, no Naked Singles",
+    "givens": "530070000600195000098000060800060003400803001700020006060000280000419005000080079",
+    "solution": "534678912672195348198342567859761423426853791713924856961537284287419635345286179",
+    "phase": 1,
+    "phase_breaks": 0,
+    "techniques": ["hidden-single"],
+    "steps": 51,
+    "moves_by_tags": { "hidden-single": 51 }
+  },
+  {
+    "id": "near-full",
+    "note": "One Naked Single in a nearly full area (b)",
+    "givens": "096810700000300080001040000800000400042000165000600009050403000010000506000900000",
+    "solution": "396812754524379681781546392867195423942738165135624879258463917419287536673951248",
+    "phase": 1,
+    "phase_breaks": 0,
+    "techniques": ["hidden-single", "near-full-single"],
+    "steps": 56,
+    "moves_by_tags": { "hidden-single": 55, "near-full-single": 1 }
+  },
+  {
+    "id": "naked",
+    "note": "Needs both b and c",
+    "givens": "000000065082000000000005140409051008007000510000002000700000091005000400340020007",
+    "solution": "914273865582416379673895142439651728827349516156782934768534291295167483341928657",
+    "phase": 1,
+    "phase_breaks": 0,
+    "techniques": ["hidden-single", "near-full-single", "naked-single"],
+    "steps": 56,
+    "moves_by_tags": { "hidden-single": 54, "near-full-single": 1, "naked-single": 1 }
+  },
+  {
+    "id": "naked-pointing",
+    "note": "Two Naked Singles (c) and one Hidden Single behind a pointing wall",
+    "givens": "850034000700000000100078009000000000005200400000009802010090083062001500000400600",
+    "solution": "859134726743962158126578349231847965985216437674359812417695283362781594598423671",
+    "phase": 1,
+    "phase_breaks": 0,
+    "techniques": ["hidden-single", "naked-single", "pointing"],
+    "steps": 56,
+    "moves_by_tags": { "hidden-single": 53, "hidden-single+pointing": 1, "naked-single": 2 }
+  },
+  {
+    "id": "pointing",
+    "note": "Counting from 1: 7 lands in block 2 at row 1, column 5 only after two pointing walls. Block 8 keeps 7 in column 6, and block 1 keeps 7 in row 2",
+    "givens": "935200004000600003000090072100056800006400050002000000000000000600910005200040700",
+    "solution": "935271684721684593468395172143756829876429351592138467317562948684917235259843716",
+    "phase": 1,
+    "phase_breaks": 0,
+    "techniques": ["hidden-single", "pointing"],
+    "steps": 56,
+    "moves_by_tags": { "hidden-single": 55, "hidden-single+pointing": 1 }
+  },
+  {
+    "id": "box-line",
+    "note": "One Hidden Single behind box-line walls",
+    "givens": "500800060009006070200000000600030019000009826000500000008070002000004900070205600",
+    "solution": "537891264489326175216457398642738519753149826891562743168973452325614987974285631",
+    "phase": 1,
+    "phase_breaks": 0,
+    "techniques": ["hidden-single", "box-line"],
+    "steps": 56,
+    "moves_by_tags": { "hidden-single": 55, "hidden-single+box-line": 1 }
+  },
+  {
+    "id": "pointing-box-line",
+    "note": "Three wall singles, one of them needs both kinds of wall",
+    "givens": "030002060051080004040100800000010700000053046000400000974000000000000005016007000",
+    "solution": "839742561751386294642195837493618752187253946265479318974521683328964175516837429",
+    "phase": 1,
+    "phase_breaks": 0,
+    "techniques": ["hidden-single", "pointing", "box-line"],
+    "steps": 57,
+    "moves_by_tags": { "hidden-single": 54, "hidden-single+pointing+box-line": 1, "hidden-single+pointing": 2 }
+  },
+  {
+    "id": "not-phase-1",
+    "note": "One solution, but phase 1 gets stuck after 13 Hidden Singles. Its phase comes with the solver for d-g (build step 6)",
+    "givens": "020009708000406010650000009000000000408000200000070195005900000000580004000063000",
+    "solution": null,
+    "phase": null,
+    "phase_breaks": null,
+    "techniques": ["hidden-single"],
+    "steps": 13,
+    "moves_by_tags": { "hidden-single": 13 }
+  }
+]

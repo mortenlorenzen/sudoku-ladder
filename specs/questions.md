@@ -18,3 +18,11 @@ Uafklarede ting og valg, som en thread selv har truffet, med begrundelse (PRD 11
 - **Den faste opgave** er eksemplet fra PRD 6.3 i `js/demo-puzzle.js`, indtil opgavebanken kommer i trin 4. Løsningen til fejlvisning (F15) kommer fra opgaven; fra trin 3 kan `sudoku.js` regne den.
 - **"Vis fejl" og noteformen gemmes ikke endnu.** Indstillinger og spil gemmes i trin 7 (F20).
 - **Fortryd/Gentag og Slet vises som symboler** (↶ ↷ ⌫) med navnet som `aria-label` og `title`, så seks knapper kan stå på én række ved 320 px. Symbolerne ligger også i `i18n/da.json`.
+
+## Byggetrin 3
+
+- **Hidden Singles uden mure kommer før dem med mure.** 4.1.1 siger, at solveren scanner ét tal ad gangen og må bruge mure for tallet, men ikke, om en single uden mure for et senere tal går forud for en single med mure for et tidligere tal. Solveren leder først efter singler uden mure for alle tal (1–9) og bruger kun mure, når der ingen er. Det er mindst mulig hovedregning først, og det giver eksemplet i 6.3 præcis `["hidden-single"]`.
+- **Scanningsrækkefølge:** tal 1–9, og for hvert tal blokke, rækker og kolonner (som i 4.1.1: "i blokke, rækker og kolonner"). b ser først på områder med 1 tomt felt, så 2, så 3. c tager felterne i læserækkefølge. Rækkefølgen afgør kun, hvilket træk der vælges, når flere af samme teknik findes; fase og tags afhænger kun lidt af den.
+- **Hvilket mur-tag en single får:** de murtyper, der fjernede tallet fra de andre mulige felter i området, inklusive typerne bag de mure, en mur byggede på. Kræver en single både pointing og box-line, får den begge tags.
+- **Fase 2 og 3 findes ikke endnu.** Indtil trin 6 giver `rate()` `phase: null` for alt, fase 1 ikke kan løse. Fra trin 6 betyder `null` "uden for stigen" (F6).
+- **Brættet bruger stadig den faste løsning i `js/demo-puzzle.js`.** En unit-test sikrer, at `rate()` giver samme løsning. Brættet får løsningen fra solveren, når opgavebanken kommer i trin 4.

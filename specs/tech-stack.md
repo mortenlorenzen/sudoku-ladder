@@ -35,3 +35,8 @@ Uddrag af `docs/sudoku-app-prd.md` afsnit 6. PRD'en gælder, hvis de to er uenig
 | 2026-11-29 | `axe-core` er udviklingsafhængighed og indsættes af testen med `addScriptTag` | Det kommer aldrig med i `_site` (N3/N4) |
 | 2026-11-29 | Brættets kontrast måles også direkte i en browsertest | axe springer tekst i `aria-hidden` og genereret indhold over, så brættets tal ellers ikke blev tjekket |
 | 2026-11-30 | Talknapperne står som en 3×3-blok (1–3, 4–6, 7–9) med Slet, Fortryd og Gentag i en fjerde kolonne | Ejerens ønske efter trin 2. PRD F14 fastlægger ikke placeringen. Knapperne bliver bredere end i den tidligere række på seks, og alle er stadig ≥ 44×44 |
+| 2026-11-30 | Bræt i `sudoku.js` er et array med 81 tal (0 = tomt), og kandidater er 9-bit masker | Samme form som `board-model.js`, og hurtigt nok til N6 uden særlige datastrukturer |
+| 2026-11-30 | Teknik-tabellen fra 4.1.2 ligger som data i `sudoku.js` (`TECHNIQUES`), også de rækker, der først bygges i trin 6 | Én tabel for solver, tags, hints og gennemgang (4.1.2) |
+| 2026-11-30 | Et træk er et objekt med `kind`, `technique`, `letter`, `phase`, `cell`, `digit`, `unit` og `tags` | Hints (F17: område, felter, placering) og gennemgangen (F19) kan bygges på samme træk i trin 6 |
+| 2026-11-30 | `countSolutions()` bruger backtracking med bitmasker og feltet med færrest muligheder først | Simpelt og hurtigt nok til generatoren i trin 4 |
+| 2026-11-30 | Fixtures ligger i `tests/fixtures/phase1.json` med forventet vurdering og fordeling af træk på tags | Testen fanger også ændringer i, hvilke teknikker solveren vælger |

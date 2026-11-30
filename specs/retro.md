@@ -5,3 +5,4 @@
 - **Trin 1 (2026-11-29):** Skelettet kom på plads uden overraskelser; Quartos standardtema henter intet eksternt, og browsertesten for N3/N4 fanger både fremmede forespørgsler og cookies.
 - **Trin 2 (2026-11-29):** Brættet blev bygget som ren model + tynd DOM-komponent; axe-core fandt et misforhold mellem synlig tekst og `aria-label`, men overså brættets tal, så kontrasten måles nu også direkte.
 - **Trin 2, opfølgning (2026-11-30):** Talknapperne blev lavet om til en 3×3-blok efter ejerens første brug; PRD'en lod placeringen være åben.
+- **Trin 3 (2026-11-30):** Fase 1-solveren gav eksemplet fra 6.3 præcis (51 Hidden Singles); den svære del var at give mur-singler de rigtige tags, og håndlavede stillinger fangede, at to box-line-mure kan virke i samme blok.
