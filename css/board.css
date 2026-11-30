@@ -148,6 +148,21 @@
 /* Givens and Pen digits differ by weight as well as colour (N8). */
 .sl-given .sl-value { font-weight: 700; color: var(--sl-fg); }
 .sl-pen .sl-value { font-weight: 400; color: var(--sl-pen); }
+/* Optional handwriting for the player's own digits. Patrick Hand (SIL OFL 1.1,
+   fonts/OFL-patrick-hand.txt) is served from the site itself (N1, N4) and is
+   only fetched once the setting is on. Givens keep the system font and bold
+   weight, so the two still differ by shape and weight, not colour alone (N8). */
+@font-face {
+  font-family: "SL Hand";
+  src: url("../fonts/patrick-hand-latin-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.sl-handwriting .sl-pen .sl-value,
+.sl-handwriting .sl-review-cell.sl-pen { font-family: "SL Hand", cursive; }
+/* The hand's digits are a little smaller than the system font's. */
+.sl-handwriting .sl-pen .sl-value { font-size: 1.3em; }
 /* Errors (F15): colour plus a wavy underline (N8). */
 .sl-error .sl-value {
   color: var(--sl-error);

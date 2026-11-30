@@ -11,3 +11,4 @@
 - **Trin 6 (2026-11-30):** Fase 2 og 3 blev nye trin i samme `findMove()`, og hints og gennemgang læser de samme træk; overraskelsen var, at stablede par altid dækkes af en box-line-mur, så den mur måtte overlades til stablede par, før række 6 kunne blive et træk.
 - **Opfølgning, faser og metoder (2026-11-30):** Introen nævner nu Fase 1–3, og opgavevælgeren forklarer de tre metoder kort; det svære var at sige Snyder-reglen og skubbet i to sætninger uden fagord.
 - **Opfølgning 2 (2026-11-30):** Bogstaverne a–g blev fjernet fra metodeforklaringen, fordi spilleren ikke kender dem; i stedet nævner hver fase sin noteform.
+- **Opfølgning, håndskrift (2026-11-30):** Pen-tal kan vises med Patrick Hand fra sitets egen mappe; det svære var at holde N8, så givne tal stadig adskilles ved vægt og form, og at skriften kun hentes, når valget er slået til.

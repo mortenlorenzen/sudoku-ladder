@@ -8,6 +8,7 @@ project:
     - js/
     - i18n/
     - data/
+    - fonts/
 
 lang: da
 
