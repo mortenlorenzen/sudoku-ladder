@@ -312,13 +312,13 @@
 .sl-filters-help { max-width: 480px; margin-top: 1.25rem; }
 .sl-section-title { font-size: 1.25rem; margin: 0 0 0.5rem; }
 .sl-guide-list,
-.sl-phase-list { list-style: none; padding: 0; margin: 0 0 0.5rem; display: flex; flex-direction: column; gap: 0.25rem; }
+.sl-phase-list,
+.sl-tag-list { list-style: none; padding: 0; margin: 0 0 0.5rem; display: flex; flex-direction: column; gap: 0.25rem; }
 .sl-guide-more summary { color: var(--sl-fg); cursor: pointer; padding: 0.6rem 0; }
 .sl-guide-more p { margin: 0 0 0.5rem; }
 .sl-guide-tool { padding-left: 0.75rem; border-left: 3px solid var(--sl-btn-border); }
 .sl-filters-help p { margin: 0 0 0.5rem; }
 .sl-footer { max-width: 480px; margin: 2rem 0 1rem; padding-top: 0.5rem; border-top: 1px solid var(--sl-btn-border); font-size: 0.875rem; color: var(--sl-muted); }
-.sl-footer a { color: inherit; }
 .sl-picker { max-width: 480px; margin-top: 1rem; }
 .sl-picker-title { font-size: 1.25rem; margin: 0 0 0.5rem; }
 .sl-filter { border: 0; padding: 0; margin: 0 0 0.5rem; min-width: 0; }

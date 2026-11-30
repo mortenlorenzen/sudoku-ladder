@@ -38,11 +38,27 @@ title: "Sudoku Ladder"
 </ul>
 <p data-i18n="filters.breaks"></p>
 <p data-i18n="filters.tags"></p>
+<ul class="sl-tag-list">
+<li data-tag="hidden-single"><strong data-i18n="technique.hidden-single"></strong> <span data-i18n="filters.tag.hidden-single"></span></li>
+<li data-tag="near-full-single"><strong data-i18n="technique.near-full-single"></strong> <span data-i18n="filters.tag.near-full-single"></span></li>
+<li data-tag="naked-single"><strong data-i18n="technique.naked-single"></strong> <span data-i18n="filters.tag.naked-single"></span></li>
+<li data-tag="snyder-single"><strong data-i18n="technique.snyder-single"></strong> <span data-i18n="filters.tag.snyder-single"></span></li>
+<li data-tag="snyder-hidden-pair"><strong data-i18n="technique.snyder-hidden-pair"></strong> <span data-i18n="filters.tag.snyder-hidden-pair"></span></li>
+<li data-tag="snyder-stacked-pairs"><strong data-i18n="technique.snyder-stacked-pairs"></strong> <span data-i18n="filters.tag.snyder-stacked-pairs"></span></li>
+<li data-tag="candidate-single"><strong data-i18n="technique.candidate-single"></strong> <span data-i18n="filters.tag.candidate-single"></span></li>
+<li data-tag="pointing"><strong data-i18n="technique.pointing"></strong> <span data-i18n="filters.tag.pointing"></span></li>
+<li data-tag="box-line"><strong data-i18n="technique.box-line"></strong> <span data-i18n="filters.tag.box-line"></span></li>
+<li data-tag="naked-pair"><strong data-i18n="technique.naked-pair"></strong> <span data-i18n="filters.tag.naked-pair"></span></li>
+<li data-tag="naked-triple"><strong data-i18n="technique.naked-triple"></strong> <span data-i18n="filters.tag.naked-triple"></span></li>
+<li data-tag="hidden-pair"><strong data-i18n="technique.hidden-pair"></strong> <span data-i18n="filters.tag.hidden-pair"></span></li>
+<li data-tag="hidden-triple"><strong data-i18n="technique.hidden-triple"></strong> <span data-i18n="filters.tag.hidden-triple"></span></li>
+<li data-tag="x-wing"><strong data-i18n="technique.x-wing"></strong> <span data-i18n="filters.tag.x-wing"></span></li>
+</ul>
 </section>
 </div>
 
 <footer class="sl-footer">
-<span data-i18n="footer.copyright"></span> · <a href="https://github.com/mortenlorenzen/sudoku-ladder" data-i18n="footer.source"></a>
+<span data-i18n="footer.copyright"></span>
 </footer>
 
 <script type="module" src="js/app.js"></script>
