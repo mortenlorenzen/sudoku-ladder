@@ -9,3 +9,4 @@
 - **Trin 4 (2026-11-30):** Generatoren nåede 300 fase 1-opgaver på seks sekunder ved kun at beholde fjernelser, der bevarer entydighed og fase 1; at sigte efter færre givne tal var det, der gav tag-filteret noget at vise.
 - **Trin 5 (2026-11-30):** Reglerne for noter blev ren logik i `board-model.js`; det svære var Snyder-tjekket, som skulle bruge fase 2-pladserne, så den del af fase 2 (`snyderPlaces()`) blev bygget nu og testet med Hidden Pair og stablede par fra rigtige og håndlavede stillinger.
 - **Trin 6 (2026-11-30):** Fase 2 og 3 blev nye trin i samme `findMove()`, og hints og gennemgang læser de samme træk; overraskelsen var, at stablede par altid dækkes af en box-line-mur, så den mur måtte overlades til stablede par, før række 6 kunne blive et træk.
+- **Opfølgning, faser og metoder (2026-11-30):** Introen nævner nu Fase 1–3, og opgavevælgeren forklarer de tre metoder kort; det svære var at sige Snyder-reglen og skubbet i to sætninger uden fagord.

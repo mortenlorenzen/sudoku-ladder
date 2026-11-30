@@ -127,3 +127,19 @@ test("F5: choosing a puzzle opens it on the board; solving it marks it in the li
   await expect(page.locator(".sl-status")).toHaveText("");
   await expect(page.locator('[data-action="undo"]')).toBeDisabled();
 });
+
+test("1.3: the intro names the three phases, and the picker explains each method", async ({ page }) => {
+  const tagline = page.locator('[data-i18n="app.tagline"]');
+  for (const p of ["Fase 1", "Fase 2", "Fase 3"]) await expect(tagline).toContainText(p);
+  const methods = page.locator(".sl-methods-list li");
+  await expect(methods).toHaveCount(3);
+  await expect(methods.nth(0)).toContainText("Fase 1 · Uden noter");
+  await expect(methods.nth(1)).toContainText("Fase 2 · Snyder-noter");
+  await expect(methods.nth(2)).toContainText("Fase 3 · Fulde kandidater");
+  // The two note buttons are explained with their phase (F8, F10).
+  await expect(methods.nth(1).locator(".sl-methods-tool")).toContainText("Snyder-tjek");
+  await expect(methods.nth(2).locator(".sl-methods-tool")).toContainText("Udfyld kandidater");
+  // The explanation sits under the picker heading, before the filters.
+  const order = await page.locator(".sl-picker > *").evaluateAll((els) => els.map((e) => e.className));
+  expect(order.slice(0, 3)).toEqual(["sl-picker-title", "sl-methods", "sl-filter sl-filter-phase"]);
+});

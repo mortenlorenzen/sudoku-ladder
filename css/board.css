@@ -284,6 +284,11 @@
 .sl-puzzle-info { font-weight: 600; margin: 0.25rem 0 0; }
 .sl-picker { max-width: 480px; margin-top: 1rem; }
 .sl-picker-title { font-size: 1.25rem; margin: 0 0 0.5rem; }
+.sl-methods { margin: 0 0 0.75rem; }
+.sl-methods-title { font-size: 1rem; font-weight: 600; margin: 0 0 0.25rem; }
+.sl-methods-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.sl-methods-list strong { display: block; }
+.sl-methods-tool { display: block; margin-top: 0.25rem; }
 .sl-filter { border: 0; padding: 0; margin: 0 0 0.5rem; min-width: 0; }
 .sl-filter legend { font-size: 1rem; font-weight: 600; margin-bottom: 0.25rem; float: none; width: auto; }
 .sl-chips { display: flex; flex-wrap: wrap; gap: 0.25rem; }
