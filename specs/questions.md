@@ -36,3 +36,14 @@ Uafklarede ting og valg, som en thread selv har truffet, med begrundelse (PRD 11
 - **Antal givne tal:** generatoren sigter efter 22–34 givne tal (tilfældigt pr. opgave). Færre givne tal giver flere mure og Naked Singles, så tag-filteret har noget at vise: banken har 48 opgaver med `near-full-single`, 39 med `naked-single`, 30 med `pointing` og 27 med `box-line`. Alle har `hidden-single`.
 - **Generatoren nåede målet:** 300 fase 1-opgaver på ca. 6 sekunder, langt under tidsgrænsen på 30 minutter (6.1).
 - **Fase 1-opgaver har altid `phase_breaks: 0`,** så sorteringen i fase 1 falder tilbage på `id`.
+
+## Byggetrin 5
+
+- **Snyder-tjekkets "mulige pladser" bruger hele fase 2** (F8 henviser til 4.1.1): de placerede tal, mure (pointing og box-line) og de tre udledninger, gentaget. Derfor kan en note være rigtig, selv om tallet har tre pladser ved ren scanning, og en note kan være forkert, selv om tallet ser ud til at have to. Udledningerne bruger solverens egne Snyder-noter (alle tal med præcis to pladser i en blok), aldrig brugerens.
+- **Forkerte Pen-tal tæller som placerede tal** i Snyder-tjekket. F8 siger "de placerede tal", og tjekket må ikke afsløre løsningen.
+- **Brud og påmindelse vises forskelligt:** brud med fejlfarven og stiplet ramme, påmindelsen (eneste plads, F8) med Pen-farven og fuld ramme, og begge med tekst i feltets navn. PRD'en kræver kun en markering.
+- **Snyder-skub: "egne Snyder-par"** er præcis to tomme felter i blokken med Snyder-noten for tallet. Skubbet læses, før oprydningen (F10a) fjerner noten i det andet felt.
+- **"Næste handling" for skubbet** er en ændring af brættet (tal, note, slet, udfyld), fortryd eller gentag. At vælge et felt eller skifte noteform er ikke en handling, så man kan trykke på det skubbede felt uden at miste markeringen.
+- **Oprydningen (F10a) sker kun, når et tal sættes,** også når et Pen-tal erstatter et andet. At fjerne et Pen-tal giver ikke noter tilbage (det gør fortryd).
+- **Udfyld kandidater** bruger alle placerede tal, også forkerte Pen-tal, og fylder kun tomme felter. Er intet ændret, er det ingen handling i fortryd.
+- **Snyder-tjek-indstillingen gemmes ikke endnu,** ligesom "Vis fejl". Indstillinger gemmes i trin 7 (F20).

@@ -1,7 +1,9 @@
-// Pure game state for the board (PRD 4.2, F11-F15). No DOM, so Node tests can
+// Pure game state for the board (PRD 4.2, F7-F15). No DOM, so Node tests can
 // import it. Cells are indexed 0..80, row by row. Notes are stored as 9-bit
 // masks (bit d-1 set = digit d noted), which keeps history entries small and
 // serialisable for F20 later.
+
+import { candidatesOf, snyderPlaces } from "./sudoku.js";
 
 export const MODES = ["pen", "snyder", "candidates"];
 
@@ -41,8 +43,11 @@ export function createGame(puzzle) {
     cells: givens.map((v) => ({ given: v !== 0, value: v, snyder: 0, candidates: 0 })),
     history: [],
     future: [],
+    push: null, // F9: the cell the last Pen digit "pushed" to, until the next action
   };
 }
+
+const bitOf = (digit) => 1 << (digit - 1);
 
 const snapshot = (c) => ({ value: c.value, snyder: c.snyder, candidates: c.candidates });
 
@@ -58,7 +63,37 @@ function commit(game, changes) {
   for (const ch of real) Object.assign(game.cells[ch.i], ch.after);
   game.history.push(real);
   game.future = [];
+  game.push = null;
   return true;
+}
+
+// The cells in the block of cell i, i included.
+const boxCells = (i) => {
+  const r0 = rowOf(i) - (rowOf(i) % 3);
+  const c0 = colOf(i) - (colOf(i) % 3);
+  return [0, 1, 2].flatMap((dr) => [0, 1, 2].map((dc) => index(r0 + dr, c0 + dc)));
+};
+
+// F9: if cell i is one of the user's own Snyder pair for the digit (exactly
+// two empty cells in the block hold that Snyder note), the other cell.
+function pushTarget(game, i, digit) {
+  const noted = boxCells(i).filter((j) => game.cells[j].value === 0 && maskHas(game.cells[j].snyder, digit));
+  return noted.length === 2 && noted.includes(i) ? noted.find((j) => j !== i) : null;
+}
+
+// F10a: placing X with Pen removes X from the candidates in the same row,
+// column and block and from the Snyder notes in the same block.
+function cleanupChanges(game, i, digit) {
+  const bit = bitOf(digit);
+  const out = [];
+  game.cells.forEach((c, j) => {
+    if (!isPeer(i, j) || c.given) return;
+    const after = snapshot(c);
+    after.candidates &= ~bit;
+    if (boxOf(j) === boxOf(i)) after.snyder &= ~bit;
+    out.push({ i: j, before: snapshot(c), after });
+  });
+  return out;
 }
 
 // Write a digit in the given mode (F14). Writing a digit that is already there
@@ -70,16 +105,56 @@ export function input(game, i, digit, mode = "pen") {
   if (!cell || cell.given || !(digit >= 1 && digit <= 9)) return false;
   const before = snapshot(cell);
   const after = { ...before };
-  const bit = 1 << (digit - 1);
   if (mode === "pen") {
     after.value = cell.value === digit ? 0 : digit;
+    if (after.value === 0) return commit(game, [{ i, before, after }]);
+    // F9 is read before the cleanup (F10a) removes the pair's other note.
+    const push = pushTarget(game, i, digit);
+    const done = commit(game, [{ i, before, after }, ...cleanupChanges(game, i, digit)]);
+    if (done) game.push = push;
+    return done;
   } else if (mode === "snyder" || mode === "candidates") {
     if (cell.value !== 0) return false;
-    after[mode] = cell[mode] ^ bit;
+    after[mode] = cell[mode] ^ bitOf(digit);
   } else {
     throw new Error(`unknown mode ${mode}`);
   }
   return commit(game, [{ i, before, after }]);
+}
+
+// F10: every empty cell gets the candidates its row, column and block do not
+// exclude (from the placed digits). Existing candidates are replaced, Snyder
+// notes are kept, and the whole fill is one undo step.
+export function fillCandidates(game) {
+  if (isSolved(game)) return false;
+  const grid = game.cells.map((c) => c.value);
+  const changes = [];
+  game.cells.forEach((c, i) => {
+    if (c.value !== 0) return;
+    changes.push({ i, before: snapshot(c), after: { ...snapshot(c), candidates: candidatesOf(grid, i) } });
+  });
+  return commit(game, changes);
+}
+
+// F8: the Snyder check. A Snyder note for X is marked when X does not have
+// exactly 2 possible places in the block, or when the cell is not one of
+// them. Possible places come from phase 2 of the solver (PRD 4.1.1) on the
+// placed digits alone, so the user's own notes never affect the check.
+// Returns, per cell, the masks `bad` (breaks the rule) and `single` (X has
+// only this one place: a Hidden Single that can be placed).
+export function snyderMarks(game) {
+  const marks = game.cells.map(() => ({ bad: 0, single: 0 }));
+  if (!game.cells.some((c) => c.value === 0 && c.snyder)) return marks;
+  const poss = snyderPlaces(game.cells.map((c) => c.value));
+  game.cells.forEach((c, i) => {
+    if (c.value !== 0) return;
+    for (const d of maskDigits(c.snyder)) {
+      const places = boxCells(i).filter((j) => poss[j] & bitOf(d));
+      if (places.length === 1 && places[0] === i) marks[i].single |= bitOf(d);
+      else if (places.length !== 2 || !places.includes(i)) marks[i].bad |= bitOf(d);
+    }
+  });
+  return marks;
 }
 
 // Delete: removes the Pen digit, or, in an empty cell, all its notes (F13, F14).
@@ -98,6 +173,7 @@ export const canRedo = (game) => game.future.length > 0;
 export function undo(game) {
   const action = game.history.pop();
   if (!action) return false;
+  game.push = null;
   for (const ch of action) Object.assign(game.cells[ch.i], ch.before);
   game.future.push(action);
   return true;
@@ -106,6 +182,7 @@ export function undo(game) {
 export function redo(game) {
   const action = game.future.pop();
   if (!action) return false;
+  game.push = null;
   for (const ch of action) Object.assign(game.cells[ch.i], ch.after);
   game.history.push(action);
   return true;

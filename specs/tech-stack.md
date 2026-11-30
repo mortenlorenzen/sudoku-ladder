@@ -46,3 +46,7 @@ Uddrag af `docs/sudoku-app-prd.md` afsnit 6. PRD'en gælder, hvis de to er uenig
 | 2026-11-30 | Filter og sortering ligger i `js/bank.js` uden DOM, og vælgerens DOM i `js/picker.js` | Samme mønster som `board-model.js`/`board.js`: logikken testes med `node --test` |
 | 2026-11-30 | Browsertesten for et tomt filterresultat leverer en lille bank med `page.route` | Alle opgaver i den rigtige bank har `hidden-single`, så intet filter giver 0 opgaver med den |
 | 2026-11-30 | `createBoard()` får `load(puzzle)` og `onSolved` | Vælgeren kan skifte opgave uden at genskabe brættet, og app.js kan markere løste opgaver |
+| 2026-11-30 | `snyderPlaces()` i `sudoku.js` beregner fase 2-pladserne (mure + tre udledninger) som et fikspunkt over 81 kandidatmasker | Snyder-tjekket (F8) skal bruge solverens fase 2, og samme funktion kan bære fase 2-trækkene i trin 6 (én solver, PRD 6.2) |
+| 2026-11-30 | `board-model.js` importerer `candidatesOf()` og `snyderPlaces()` fra `sudoku.js` | Udfyld kandidater (F10) og Snyder-tjekket regner som solveren, så de aldrig er uenige |
+| 2026-11-30 | Snyder-skubbet ligger i spillets tilstand (`game.push`), men ikke i historikken | Det er en midlertidig markering, ikke en ændring af brættet; fortryd og gentag fjerner det |
+| 2026-11-30 | Snyder-tjekket beregnes ved hver `render()`, kun når der står Snyder-noter | Fikspunktet over 81 felter tager under et millisekund, så tryk forbliver synkrone (N6) |
