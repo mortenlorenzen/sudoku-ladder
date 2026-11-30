@@ -3,12 +3,46 @@ title: "Sudoku Ladder"
 ---
 
 <div id="app">
-<p data-i18n="app.tagline"></p>
-<p data-i18n="app.status"></p>
+<p class="sl-tagline" data-i18n="app.tagline"></p>
 <p id="puzzle-info" class="sl-puzzle-info"></p>
 <div id="board"></div>
 <section id="review"></section>
+
+<section id="guide" class="sl-guide" aria-labelledby="sl-guide-title">
+<h2 id="sl-guide-title" class="sl-section-title" data-i18n="guide.title"></h2>
+<ul class="sl-guide-list">
+<li data-mode="pen"><strong data-i18n="board.mode.pen"></strong> <span data-i18n="guide.pen.short"></span></li>
+<li data-mode="snyder"><strong data-i18n="board.mode.snyder"></strong> <span data-i18n="guide.snyder.short"></span></li>
+<li data-mode="candidates"><strong data-i18n="board.mode.candidates"></strong> <span data-i18n="guide.candidates.short"></span></li>
+</ul>
+<details class="sl-guide-more">
+<summary data-i18n="guide.more"></summary>
+<p><strong data-i18n="board.mode.pen"></strong> <span data-i18n="guide.pen.long"></span></p>
+<p><strong data-i18n="board.mode.snyder"></strong> <span data-i18n="guide.snyder.long"></span></p>
+<p class="sl-guide-tool" data-i18n="guide.snyder.check"></p>
+<p><strong data-i18n="board.mode.candidates"></strong> <span data-i18n="guide.candidates.long"></span></p>
+<p class="sl-guide-tool" data-i18n="guide.candidates.fill"></p>
+<p data-i18n="guide.keys"></p>
+</details>
+</section>
+
 <section id="picker"></section>
+
+<section id="filters-help" class="sl-filters-help" aria-labelledby="sl-filters-title">
+<h2 id="sl-filters-title" class="sl-section-title" data-i18n="filters.title"></h2>
+<p data-i18n="filters.phase"></p>
+<ul class="sl-phase-list">
+<li data-phase="1"><strong data-i18n="filters.phase.1.name"></strong> <span data-i18n="filters.phase.1.text"></span></li>
+<li data-phase="2"><strong data-i18n="filters.phase.2.name"></strong> <span data-i18n="filters.phase.2.text"></span></li>
+<li data-phase="3"><strong data-i18n="filters.phase.3.name"></strong> <span data-i18n="filters.phase.3.text"></span></li>
+</ul>
+<p data-i18n="filters.breaks"></p>
+<p data-i18n="filters.tags"></p>
+</section>
 </div>
+
+<footer class="sl-footer">
+<span data-i18n="footer.copyright"></span> · <a href="https://github.com/mortenlorenzen/sudoku-ladder" data-i18n="footer.source"></a>
+</footer>
 
 <script type="module" src="js/app.js"></script>

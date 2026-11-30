@@ -128,21 +128,41 @@ test("F5: choosing a puzzle opens it on the board; solving it marks it in the li
   await expect(page.locator('[data-action="undo"]')).toBeDisabled();
 });
 
-test("1.3: the intro names the three phases, and the picker explains each method", async ({ page }) => {
+test("1.3: the page text is ordered intro, board, note modes, puzzles, filter help, footer", async ({ page }) => {
+  // Above the board: one short core message.
   const tagline = page.locator('[data-i18n="app.tagline"]');
-  for (const p of ["Fase 1", "Fase 2", "Fase 3"]) await expect(tagline).toContainText(p);
-  const methods = page.locator(".sl-methods-list li");
-  await expect(methods).toHaveCount(3);
-  await expect(methods.nth(0)).toContainText("Fase 1 · Pen, ingen noter");
-  await expect(methods.nth(1)).toContainText("Fase 2 · Snyder-noter");
-  await expect(methods.nth(2)).toContainText("Fase 3 · Kandidater");
-  // Each phase names its note mode, and no method letters (a-g) are shown.
-  await expect(page.locator(".sl-methods-note")).toContainText("Pen, Snyder eller Kandidater");
-  await expect(page.locator(".sl-methods")).not.toContainText(/\([a-g]/);
-  // The two note buttons are explained with their phase (F8, F10).
-  await expect(methods.nth(1).locator(".sl-methods-tool")).toContainText("Snyder-tjek");
-  await expect(methods.nth(2).locator(".sl-methods-tool")).toContainText("Udfyld kandidater");
-  // The explanation sits under the picker heading, before the filters.
-  const order = await page.locator(".sl-picker > *").evaluateAll((els) => els.map((e) => e.className));
-  expect(order.slice(0, 3)).toEqual(["sl-picker-title", "sl-methods", "sl-filter sl-filter-phase"]);
+  await expect(tagline).toContainText("et trin op");
+  expect(((await tagline.textContent()) ?? "").length).toBeLessThan(140);
+
+  // Below the board: one line per note mode, the longer text behind "Læs mere".
+  const modes = page.locator(".sl-guide-list li");
+  await expect(modes).toHaveCount(3);
+  await expect(modes.nth(0)).toContainText("Pen");
+  await expect(modes.nth(1)).toContainText("Snyder");
+  await expect(modes.nth(2)).toContainText("Kandidater");
+  const more = page.locator(".sl-guide-more");
+  await expect(more.locator(".sl-guide-tool").nth(0)).toBeHidden();
+  await more.locator("summary").click();
+  await expect(more.locator(".sl-guide-tool").nth(0)).toContainText("Snyder-tjek");
+  await expect(more.locator(".sl-guide-tool").nth(1)).toContainText("Udfyld kandidater");
+
+  // After the puzzles: the phase and technique filters are explained, without method letters.
+  const phases = page.locator(".sl-phase-list li");
+  await expect(phases).toHaveCount(3);
+  await expect(phases.nth(0)).toContainText("Fase 1 · Pen, ingen noter");
+  await expect(phases.nth(1)).toContainText("Fase 2 · Snyder-noter");
+  await expect(phases.nth(2)).toContainText("Fase 3 · Kandidater");
+  await expect(page.locator("#filters-help")).toContainText("Teknik-knapperne");
+  for (const sel of ["#guide", "#filters-help"]) await expect(page.locator(sel)).not.toContainText(/\([a-g]/);
+
+  await expect(page.locator(".sl-footer")).toContainText("© 2026 Morten Lorenzen");
+  await expect(page.locator(".sl-footer a")).toHaveAttribute("href", "https://github.com/mortenlorenzen/sudoku-ladder");
+
+  // Document order: board, guide, picker (heading before filters), filter help, footer.
+  const order = await page.evaluate(() =>
+    ["#board", "#guide", "#picker", "#filters-help", ".sl-footer"].map((s) => document.querySelector(s).getBoundingClientRect().top + window.scrollY),
+  );
+  expect([...order].sort((a, b) => a - b)).toEqual(order);
+  const picker = await page.locator(".sl-picker > *").evaluateAll((els) => els.map((e) => e.className));
+  expect(picker.slice(0, 2)).toEqual(["sl-picker-title", "sl-filter sl-filter-phase"]);
 });
