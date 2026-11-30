@@ -1,5 +1,6 @@
 // Draws the app icons (PRD N2) as PNG files without dependencies: a 3x3 block
 // whose filled cells form a staircase, the "ladder" of the three phases.
+// The same drawing is written as icons/logo.svg for the page header.
 // Run once after changing the design: node scripts/make-icons.mjs
 import { writeFileSync } from "node:fs";
 import { deflateSync } from "node:zlib";
@@ -69,6 +70,34 @@ export function iconPng(size) {
   ]);
 }
 
+const hex = (rgb) => "#" + rgb.map((v) => v.toString(16).padStart(2, "0")).join("");
+
+// The icon as SVG on a 100x100 grid with the same margin, gap and colours as
+// the PNG, with rounded corners because it stands on the page, not on a home screen.
+export function iconSvg() {
+  const size = 100;
+  const margin = 16;
+  const gap = 3.5;
+  const cell = (size - 2 * margin - 2 * gap) / 3;
+  const r = (v) => Math.round(v * 100) / 100;
+  const cells = [];
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 3; col++) {
+      const x = r(margin + col * (cell + gap));
+      const y = r(margin + row * (cell + gap));
+      const fill = hex(STEPS[row][col] ? STEP : CELL);
+      cells.push(`<rect x="${x}" y="${y}" width="${r(cell)}" height="${r(cell)}" rx="2" fill="${fill}"/>`);
+    }
+  }
+  return [
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}">`,
+    `<rect width="${size}" height="${size}" rx="20" fill="${hex(BG)}"/>`,
+    ...cells,
+    "</svg>",
+    "",
+  ].join("\n");
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   for (const [name, size] of [
     ["apple-touch-icon.png", 180],
@@ -78,4 +107,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     writeFileSync(`icons/${name}`, iconPng(size));
     console.log(`icons/${name} (${size}x${size})`);
   }
+  writeFileSync("icons/logo.svg", iconSvg());
+  console.log("icons/logo.svg");
 }

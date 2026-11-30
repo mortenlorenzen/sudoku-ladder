@@ -7,6 +7,8 @@ import { browserStorage } from "./settings.js";
 import { createStore, decodeGame, resultOf } from "./progress.js";
 import { createBackup } from "./backup.js";
 import { registerServiceWorker } from "./offline.js";
+import { createThemeSwitch } from "./theme.js";
+import { createCelebration } from "./celebrate.js";
 
 const lang = pickLanguage(navigator.languages ?? [navigator.language]);
 document.documentElement.lang = lang;
@@ -14,6 +16,8 @@ const [messages, bank] = await Promise.all([loadMessages(lang), loadBank()]);
 applyTranslations(document, messages);
 
 const t = (key, params) => translate(messages, key, params);
+
+createThemeSwitch(document.getElementById("theme-switch"), { t, storage: browserStorage() });
 
 // F20: progress is saved in the browser after every action.
 const store = createStore(browserStorage());
@@ -44,6 +48,8 @@ let picker = null;
 let backup = null;
 // F19: the review of the solver's solution appears once the puzzle is solved.
 const review = createReview(document.getElementById("review"), { t });
+// A random animal cheers each new solution (not when a solved game is reopened).
+const celebration = createCelebration(document.getElementById("celebrate"), { t, storage: browserStorage() });
 // Off after an import, so the reload does not write the old game back.
 let saving = true;
 const save = () => saving && store.saveGame(current.id, board.snapshot());
@@ -58,6 +64,7 @@ const board = createBoard(document.getElementById("board"), {
     picker?.render();
     backup?.render();
     review.show(current);
+    celebration.show();
   },
 });
 store.setCurrent(current.id);
@@ -79,6 +86,7 @@ picker = createPicker(document.getElementById("picker"), {
     board.load(p, savedGame(p, { unsolvedOnly: true }));
     save();
     review.hide();
+    celebration.hide();
     showInfo(p);
     document.getElementById("puzzle-info").scrollIntoView?.({ block: "start", behavior: "smooth" });
   },
