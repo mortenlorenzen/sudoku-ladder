@@ -36,7 +36,7 @@ function el(tag, attrs = {}, children = []) {
   return node;
 }
 
-export function createBoard(root, { puzzle, t }) {
+export function createBoard(root, { puzzle, t, onSolved = () => {} }) {
   // Keys are written out literally, so the N10 test can find and check each one.
   const modeLabels = { pen: t("board.mode.pen"), snyder: t("board.mode.snyder"), candidates: t("board.mode.candidates") };
   const state = {
@@ -45,6 +45,7 @@ export function createBoard(root, { puzzle, t }) {
     activeDigit: 0,
     mode: "pen",
     showErrors: false, // F15: off by default
+    solved: false,
   };
 
   // --- build DOM -----------------------------------------------------------
@@ -193,6 +194,10 @@ export function createBoard(root, { puzzle, t }) {
     root.dataset.mode = state.mode;
     root.dataset.solved = String(solved);
     status.textContent = solved ? t("board.solved") : "";
+    if (solved && !state.solved) {
+      state.solved = true;
+      onSolved(state.game);
+    }
   }
 
   // --- actions ---------------------------------------------------------------
@@ -277,6 +282,15 @@ export function createBoard(root, { puzzle, t }) {
     if (e.code === "Space" && e.target !== errorsToggle) e.preventDefault();
   });
 
+  // Start a new game on another puzzle (the picker, F5). Settings stay.
+  function load(next) {
+    state.game = createGame(next);
+    state.selected = null;
+    state.activeDigit = 0;
+    state.solved = false;
+    render();
+  }
+
   render();
-  return { state, render, run };
+  return { state, render, run, load };
 }

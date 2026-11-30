@@ -2,6 +2,7 @@
 // error detection, solved state and highlighting. Pure logic, no browser.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   createGame,
   input,
@@ -19,7 +20,8 @@ import {
   maskDigits,
   index,
 } from "../../js/board-model.js";
-import { DEMO_PUZZLE } from "../../js/demo-puzzle.js";
+// The first puzzle of the bank is the example from PRD 6.3.
+const DEMO_PUZZLE = JSON.parse(readFileSync("data/puzzles.json", "utf8"))[0];
 
 const EMPTY = 2; // r1c3 is empty in the demo puzzle (solution 4)
 const GIVEN = 0; // r1c1 is a given 5

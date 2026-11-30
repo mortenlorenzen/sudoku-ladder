@@ -21,6 +21,15 @@ async function checkLayout(page) {
     expect(s.width, `${s.label} width`).toBeGreaterThanOrEqual(44);
     expect(s.height, `${s.label} height`).toBeGreaterThanOrEqual(44);
   }
+  // The picker's chips and the first list items (F5) are touch targets too.
+  const picker = await page.locator(".sl-chip, .sl-puzzle-list li:nth-child(-n+3) .sl-puzzle").evaluateAll((els) =>
+    els.map((e) => ({ label: e.dataset.id ?? e.textContent, ...e.getBoundingClientRect().toJSON() })),
+  );
+  expect(picker.length).toBeGreaterThan(3);
+  for (const s of picker) {
+    expect(s.width, `${s.label} width`).toBeGreaterThanOrEqual(44);
+    expect(s.height, `${s.label} height`).toBeGreaterThanOrEqual(44);
+  }
   const grid = await page.locator(".sl-grid").boundingBox();
   expect(grid.x).toBeGreaterThanOrEqual(0);
   expect(grid.x + grid.width).toBeLessThanOrEqual(page.viewportSize().width);

@@ -224,3 +224,59 @@
   .sl-grid-wrap { width: min(70vh, 420px); flex: none; }
   .sl-controls { flex: 1; min-width: 0; max-width: 360px; }
 }
+
+/* Puzzle picker (F5). Chips and list items are at least 44x44 CSS px (F14). */
+.sl-puzzle-info { font-weight: 600; margin: 0.25rem 0 0; }
+.sl-picker { max-width: 480px; margin-top: 1rem; }
+.sl-picker-title { font-size: 1.25rem; margin: 0 0 0.5rem; }
+.sl-filter { border: 0; padding: 0; margin: 0 0 0.5rem; min-width: 0; }
+.sl-filter legend { font-size: 1rem; font-weight: 600; margin-bottom: 0.25rem; float: none; width: auto; }
+.sl-chips { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.sl-chip,
+.sl-puzzle {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--sl-btn-border);
+  border-radius: 8px;
+  background: var(--sl-btn);
+  color: var(--sl-fg);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.sl-chip:focus-visible,
+.sl-puzzle:focus-visible { outline: 3px solid var(--sl-sel-ring); outline-offset: 1px; }
+/* A chosen filter is shown by fill, weight and a border (N8). */
+.sl-chip[aria-pressed="true"] {
+  background: var(--sl-active-bg);
+  color: var(--sl-active-fg);
+  border: 2px solid var(--sl-fg);
+  font-weight: 700;
+}
+.sl-picker-count { margin: 0.25rem 0; color: var(--sl-muted); }
+.sl-puzzle-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 22rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.sl-puzzle {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.5rem;
+  text-align: left;
+}
+.sl-puzzle-id { font-weight: 700; font-variant-numeric: tabular-nums; }
+.sl-puzzle-tags { flex-basis: 100%; font-size: 0.85rem; color: var(--sl-muted); }
+.sl-puzzle[aria-current="true"] { border: 2px solid var(--sl-sel-ring); box-shadow: inset 4px 0 0 var(--sl-sel-ring); }
+/* Solved: a check mark and the word, plus a tinted background (N8). */
+.sl-puzzle.sl-is-solved { background: var(--sl-done); }
+.sl-puzzle-solved { font-weight: 700; }

@@ -40,3 +40,9 @@ Uddrag af `docs/sudoku-app-prd.md` afsnit 6. PRD'en gælder, hvis de to er uenig
 | 2026-11-30 | Et træk er et objekt med `kind`, `technique`, `letter`, `phase`, `cell`, `digit`, `unit` og `tags` | Hints (F17: område, felter, placering) og gennemgangen (F19) kan bygges på samme træk i trin 6 |
 | 2026-11-30 | `countSolutions()` bruger backtracking med bitmasker og feltet med færrest muligheder først | Simpelt og hurtigt nok til generatoren i trin 4 |
 | 2026-11-30 | Fixtures ligger i `tests/fixtures/phase1.json` med forventet vurdering og fordeling af træk på tags | Testen fanger også ændringer i, hvilke teknikker solveren vælger |
+| 2026-11-30 | Generatoren bruger PRNG'en mulberry32 med `SEED = 20261130` og kalder kun `js/sudoku.js` | Samme seed giver tegn for tegn samme fil, hvilket en test tjekker. Ingen afhængigheder |
+| 2026-11-30 | Generatoren fjerner tal ét ad gangen og beholder kun fjernelser, der bevarer én løsning og fase 1 | Hver opgave har den ønskede fase uden at kassere hele bræt, og det er hurtigt (ca. 6 s for 300) |
+| 2026-11-30 | `data/puzzles.json` skrives med én opgave pr. linje | Læsbare diffs, når banken udvides i trin 6 |
+| 2026-11-30 | Filter og sortering ligger i `js/bank.js` uden DOM, og vælgerens DOM i `js/picker.js` | Samme mønster som `board-model.js`/`board.js`: logikken testes med `node --test` |
+| 2026-11-30 | Browsertesten for et tomt filterresultat leverer en lille bank med `page.route` | Alle opgaver i den rigtige bank har `hidden-single`, så intet filter giver 0 opgaver med den |
+| 2026-11-30 | `createBoard()` får `load(puzzle)` og `onSolved` | Vælgeren kan skifte opgave uden at genskabe brættet, og app.js kan markere løste opgaver |

@@ -1,0 +1,109 @@
+// Build step 4 (PRD F1, F5): the board opens a puzzle from the bank, the
+// picker filters by phase and tags, sorts by phase and phase_breaks, opens
+// the chosen puzzle and marks solved puzzles.
+import { test, expect } from "@playwright/test";
+import { readFileSync } from "node:fs";
+
+const bank = JSON.parse(readFileSync("data/puzzles.json", "utf8"));
+const byId = Object.fromEntries(bank.map((p) => [p.id, p]));
+const withAll = (...tags) => bank.filter((p) => tags.every((t) => p.techniques.includes(t)));
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("./");
+  await expect(page.locator("html")).toHaveAttribute("data-i18n-ready", "true");
+  await expect(page.locator(".sl-cell")).toHaveCount(81);
+});
+
+const boardGivens = (page) =>
+  page.locator(".sl-cell").evaluateAll((els) =>
+    els.map((e) => (e.classList.contains("sl-given") ? e.querySelector(".sl-value").textContent : "0")).join(""),
+  );
+
+test("F1: the site serves the bank, and the board opens its first puzzle", async ({ page }) => {
+  const res = await page.request.get("data/puzzles.json");
+  expect(res.ok()).toBe(true);
+  expect((await res.json()).length).toBe(300);
+  expect(await boardGivens(page)).toBe(bank[0].givens);
+  await expect(page.locator("#puzzle-info")).toHaveText("Opgave p0001 · Fase 1 · Hidden Single");
+});
+
+test("F5: the picker lists the whole bank, sorted by phase and phase_breaks", async ({ page }) => {
+  await expect(page.locator(".sl-picker-count")).toHaveText("300 opgaver");
+  const ids = await page.locator(".sl-puzzle").evaluateAll((els) => els.map((e) => e.dataset.id));
+  expect(ids.length).toBe(300);
+  const keys = ids.map((id) => [byId[id].phase, byId[id].phase_breaks, id]);
+  const sorted = [...keys].sort((a, b) => a[0] - b[0] || a[1] - b[1] || (a[2] < b[2] ? -1 : 1));
+  expect(keys).toEqual(sorted);
+  await expect(page.locator(".sl-puzzle").first()).toHaveAttribute("aria-current", "true");
+});
+
+test("F5: filter by phase and by one or more tags", async ({ page }) => {
+  const phase1 = page.locator('.sl-chip[data-phase="1"]');
+  await phase1.click();
+  await expect(phase1).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".sl-puzzle")).toHaveCount(300);
+
+  await page.locator('.sl-chip[data-tag="pointing"]').click();
+  await expect(page.locator(".sl-puzzle")).toHaveCount(withAll("pointing").length);
+  await expect(page.locator(".sl-picker-count")).toHaveText(`${withAll("pointing").length} opgaver`);
+  for (const id of await page.locator(".sl-puzzle").evaluateAll((els) => els.map((e) => e.dataset.id))) {
+    expect(byId[id].techniques).toContain("pointing");
+  }
+
+  await page.locator('.sl-chip[data-tag="naked-single"]').click();
+  await expect(page.locator(".sl-puzzle")).toHaveCount(withAll("pointing", "naked-single").length);
+
+  // Deselecting a tag widens the list again.
+  await page.locator('.sl-chip[data-tag="pointing"]').click();
+  await page.locator('.sl-chip[data-tag="naked-single"]').click();
+  await expect(page.locator(".sl-puzzle")).toHaveCount(300);
+});
+
+test("F5: a filter with no match says so", async ({ page }) => {
+  // Every puzzle in the real bank has hidden-single, so serve a small bank
+  // where no puzzle has both tags.
+  const small = [bank.find((p) => p.techniques.includes("pointing") && !p.techniques.includes("box-line")),
+    bank.find((p) => p.techniques.includes("box-line") && !p.techniques.includes("pointing"))];
+  await page.route("**/data/puzzles.json", (route) => route.fulfill({ json: small }));
+  await page.reload();
+  await expect(page.locator(".sl-puzzle")).toHaveCount(2);
+  await page.locator('.sl-chip[data-tag="pointing"]').click();
+  await expect(page.locator(".sl-puzzle")).toHaveCount(1);
+  await page.locator('.sl-chip[data-tag="box-line"]').click();
+  await expect(page.locator(".sl-puzzle")).toHaveCount(0);
+  await expect(page.locator(".sl-picker-count")).toHaveText("Ingen opgaver passer til filteret.");
+});
+
+test("F5: choosing a puzzle opens it on the board; solving it marks it in the list", async ({ page }) => {
+  const target = withAll("box-line")[0];
+  await page.locator('.sl-chip[data-tag="box-line"]').click();
+  await page.locator(`.sl-puzzle[data-id="${target.id}"]`).click();
+  expect(await boardGivens(page)).toBe(target.givens);
+  await expect(page.locator("#puzzle-info")).toContainText(`Opgave ${target.id} · Fase 1`);
+  await expect(page.locator("#puzzle-info")).toContainText("Box-Line");
+  await expect(page.locator(`.sl-puzzle[data-id="${target.id}"]`)).toHaveAttribute("aria-current", "true");
+  await expect(page.locator("#board")).toHaveAttribute("data-solved", "false");
+
+  // Play it to the end through the real controls, synchronously in the page.
+  await page.evaluate((p) => {
+    for (let i = 0; i < 81; i++) {
+      if (p.givens[i] !== "0") continue;
+      document.querySelector(`.sl-cell[data-index="${i}"]`).click();
+      document.querySelector(`.sl-digit[data-digit="${p.solution[i]}"]`).click();
+    }
+  }, target);
+  await expect(page.locator("#board")).toHaveAttribute("data-solved", "true");
+  const item = page.locator(`.sl-puzzle[data-id="${target.id}"]`);
+  await expect(item).toHaveClass(/sl-is-solved/);
+  await expect(item.locator(".sl-puzzle-solved")).toHaveText("✓ løst");
+  await expect(page.locator(".sl-puzzle-solved")).toHaveCount(1);
+
+  // Opening another puzzle gives a fresh, unsolved board.
+  const other = bank[1];
+  await page.locator('.sl-chip[data-tag="box-line"]').click();
+  await page.locator(`.sl-puzzle[data-id="${other.id}"]`).click();
+  expect(await boardGivens(page)).toBe(other.givens);
+  await expect(page.locator("#board")).toHaveAttribute("data-solved", "false");
+  await expect(page.locator(".sl-status")).toHaveText("");
+  await expect(page.locator('[data-action="undo"]')).toBeDisabled();
+});
