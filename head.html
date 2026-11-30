@@ -1,3 +1,14 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/logo.svg" type="image/svg+xml">
 <meta name="theme-color" content="#1f3a5f">
+<script>
+// Set the theme before the page paints, so a saved dark theme never flashes
+// light (N8). js/theme.js keeps it up to date afterwards.
+(function () {
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem("sudoku-ladder.settings.theme")); } catch (e) {}
+  var dark = saved === "dark" || (saved !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+})();
+</script>

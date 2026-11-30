@@ -34,5 +34,5 @@ test("N10: the front page shows Danish text from i18n/da.json", async ({ page })
   await expect(page.locator("html")).toHaveAttribute("data-i18n-ready", "true");
   await expect(page.locator("html")).toHaveAttribute("lang", "da");
   const tagline = page.locator('[data-i18n="app.tagline"]');
-  await expect(tagline).toContainText("progression");
+  await expect(tagline).toContainText("så få noter som muligt");
 });

@@ -18,3 +18,4 @@
 - **Opfølgning 2, forsidens tekst (2026-11-30):** Hver teknikknap har fået en forklaring på én sætning, og footeren har kun copyright; det svære var at forklare X-Wing og stablede Snyder-par i én sætning, så X-Wing fik to.
 - **Opfølgning 3, forsidens tekst (2026-11-30):** Et "Om"-afsnit med privatliv og en sammenfoldet teknik-note; det svære var at love kun det, testene holder, så offline venter til trin 7.
 - **Trin 7 (2026-11-30):** Spil, historik og indstillinger gemmes nu, og appen virker offline med "Ny version – genindlæs"; overraskelsen var, at Quarto kopierede en `manifest.webmanifest` fra `node_modules` ind i sitet, indtil stien fik `/` foran.
+- **Opfølgning, forsidens top (2026-11-30):** Logo, kort værdisætning, temakontakt og et tilfældigt dyr ved løsning; overraskelsen var, at Quarto flytter den første `<h1>` op i sin egen titelblok, så titelblokken skjules nu med CSS.
