@@ -22,3 +22,4 @@
 - **Opfølgning, fejringen (2026-11-30):** Dyret står nu 12 sekunder og lukkes med et tryk; ejeren syntes, 4,5 sekunder var for hurtigt. Samtidig er forklaringen af faser og teknikker foldet sammen, så forsiden er kortere.
 - **Opfølgning, teknik-tekster (2026-12-01):** Faser og teknikker forklares nu i hele sætninger med små eksempler, og Udfyld kandidater siger, hvornår den bruges, og hvordan den fortrydes; det svære var at gøre Pointing og Box-Line konkrete uden et billede.
 - **Opfølgning, Om Sudoku (2026-12-01):** Tre lukkede bokse forklarer spillet, og noteformernes tekst er kortere; det svære var at holde reglerne på tre sætninger.
+- **Opfølgning, færre gentagelser (2026-12-01):** Noteformer og faser forklares nu ét sted, og "Om Sudoku" er mere levende; det svære var at holde de tre korte linjer forståelige, når de skulle bære både fase og noteform.
