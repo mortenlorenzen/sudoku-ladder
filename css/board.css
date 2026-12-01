@@ -395,7 +395,6 @@ html[data-theme="dark"] body h1 {
 .sl-about { max-width: 480px; margin-top: 1.25rem; }
 .sl-section-title { font-size: 1.25rem; margin: 0 0 0.5rem; }
 .sl-guide-list,
-.sl-phase-list,
 .sl-tag-list { list-style: none; padding: 0; margin: 0 0 0.5rem; display: flex; flex-direction: column; gap: 0.25rem; }
 .sl-about-tech summary,
 .sl-filters-more summary,

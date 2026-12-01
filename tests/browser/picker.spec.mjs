@@ -134,12 +134,14 @@ test("1.3: the page text is ordered intro, board, note modes, puzzles, filter he
   await expect(tagline).toContainText("et trin op");
   expect(((await tagline.textContent()) ?? "").length).toBeLessThan(140);
 
-  // Below the board: one line per note mode, the longer text behind "Læs mere".
+  // Below the board: note modes and phases are explained once, one line per
+  // phase with its note mode, the details behind "Læs mere".
   const modes = page.locator(".sl-guide-list li");
   await expect(modes).toHaveCount(3);
-  await expect(modes.nth(0)).toContainText("Pen");
-  await expect(modes.nth(1)).toContainText("Snyder");
-  await expect(modes.nth(2)).toContainText("Kandidater");
+  await expect(modes.nth(0)).toContainText("Fase 1 · Pen");
+  await expect(modes.nth(1)).toContainText("Fase 2 · Snyder");
+  await expect(modes.nth(2)).toContainText("Fase 3 · Kandidater");
+  await expect(modes.nth(0)).toContainText("uden noter");
   const more = page.locator(".sl-guide-more");
   await expect(more.locator(".sl-guide-tool").nth(0)).toBeHidden();
   await more.locator("summary").click();
@@ -148,21 +150,15 @@ test("1.3: the page text is ordered intro, board, note modes, puzzles, filter he
   // Fill candidates says when to use it (phase 3) and how to take it back (F10, F13).
   await expect(more.locator(".sl-guide-tool").nth(1)).toContainText("fase 3");
   await expect(more.locator(".sl-guide-tool").nth(1)).toContainText("Fortryd");
+  await expect(more).toContainText("Gennembrud");
 
-  // After the puzzles: the phase and technique filters are explained, without
-  // method letters, each folded away until opened.
-  for (const part of [".sl-filters-phases", ".sl-filters-tags"]) {
-    const list = page.locator(`${part} li`).first();
-    await expect(list).toBeHidden();
-    await page.locator(`${part} summary`).click();
-    await expect(list).toBeVisible();
-  }
-  const phases = page.locator(".sl-phase-list li");
-  await expect(phases).toHaveCount(3);
-  await expect(phases.nth(0)).toContainText("Fase 1 · Pen, ingen noter");
-  await expect(phases.nth(1)).toContainText("Fase 2 · Snyder-noter");
-  await expect(phases.nth(2)).toContainText("Fase 3 · Kandidater");
-  await expect(phases.nth(0)).toContainText("uden noter og kandidater");
+  // After the puzzles: only the techniques are explained (phases are not
+  // repeated), without method letters, folded away until opened.
+  await expect(page.locator("#filters-help details")).toHaveCount(1);
+  const tagItem = page.locator(".sl-filters-tags li").first();
+  await expect(tagItem).toBeHidden();
+  await page.locator(".sl-filters-tags summary").click();
+  await expect(tagItem).toBeVisible();
   // Pointing and Box-Line are explained with a worked example.
   for (const tag of ["pointing", "box-line"]) {
     await expect(page.locator(`.sl-tag-list li[data-tag="${tag}"]`)).toContainText("Eksempel: i en");
@@ -179,6 +175,7 @@ test("1.3: the page text is ordered intro, board, note modes, puzzles, filter he
   await expect(sudoku.nth(2).locator("p")).toBeHidden();
   await sudoku.nth(2).locator("summary").click();
   await expect(sudoku.nth(2).locator("p")).toContainText("hver række, hver kolonne og hver 3 × 3-blok");
+  await expect(sudoku.nth(0).locator("p")).toContainText("logisk puslespil");
 
   await expect(page.locator(".sl-footer")).toContainText("© 2026 Morten Lorenzen");
   await expect(page.locator(".sl-footer a")).toHaveCount(0);
