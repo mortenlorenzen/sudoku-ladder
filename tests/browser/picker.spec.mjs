@@ -170,12 +170,23 @@ test("1.3: the page text is ordered intro, board, note modes, puzzles, filter he
   await expect(page.locator("#filters-help")).toContainText("Teknik-knapperne");
   for (const sel of ["#guide", "#filters-help"]) await expect(page.locator(sel)).not.toContainText(/\([a-g](\)|[–,-])/);
 
+  // About Sudoku: three short sections, each folded away until opened.
+  const sudoku = page.locator("#sudoku details");
+  await expect(sudoku).toHaveCount(3);
+  await expect(sudoku.nth(0).locator("summary")).toHaveText("Hvad er Sudoku?");
+  await expect(sudoku.nth(1).locator("summary")).toHaveText("Hvorfor er Sudoku fascinerende?");
+  await expect(sudoku.nth(2).locator("summary")).toHaveText("Hvad er spillereglerne?");
+  await expect(sudoku.nth(2).locator("p")).toBeHidden();
+  await sudoku.nth(2).locator("summary").click();
+  await expect(sudoku.nth(2).locator("p")).toContainText("hver række, hver kolonne og hver 3 × 3-blok");
+
   await expect(page.locator(".sl-footer")).toContainText("© 2026 Morten Lorenzen");
   await expect(page.locator(".sl-footer a")).toHaveCount(0);
 
   // The about section states the privacy promise (N3, N4) and keeps the tech stack collapsed.
   await expect(page.locator("#about")).toContainText("ingen cookies");
   await expect(page.locator("#about")).toContainText("Testet i Safari på iPhone og Mac");
+  await expect(page.locator("#about")).toContainText("statisk HTML-side");
   await expect(page.locator("#about")).toContainText(`Alle ${bank.length} opgaver`);
   await expect(page.locator(".sl-about-tech li").first()).toBeHidden();
   await page.locator(".sl-about-tech summary").click();
@@ -193,7 +204,7 @@ test("1.3: the page text is ordered intro, board, note modes, puzzles, filter he
 
   // Document order: board, guide, picker (heading before filters), filter help, about, footer.
   const order = await page.evaluate(() =>
-    ["#board", "#guide", "#picker", "#filters-help", "#about", ".sl-footer"].map((s) => document.querySelector(s).getBoundingClientRect().top + window.scrollY),
+    ["#board", "#guide", "#picker", "#filters-help", "#sudoku", "#about", ".sl-footer"].map((s) => document.querySelector(s).getBoundingClientRect().top + window.scrollY),
   );
   expect([...order].sort((a, b) => a - b)).toEqual(order);
   const picker = await page.locator(".sl-picker > *").evaluateAll((els) => els.map((e) => e.className));

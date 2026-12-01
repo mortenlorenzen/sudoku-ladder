@@ -70,6 +70,21 @@ title: "Sudoku Ladder"
 </ul>
 </details>
 </section>
+<section id="sudoku" class="sl-sudoku" aria-labelledby="sl-sudoku-title">
+<h2 id="sl-sudoku-title" class="sl-section-title" data-i18n="sudoku.title"></h2>
+<details class="sl-sudoku-more">
+<summary data-i18n="sudoku.what.title"></summary>
+<p data-i18n="sudoku.what"></p>
+</details>
+<details class="sl-sudoku-more">
+<summary data-i18n="sudoku.why.title"></summary>
+<p data-i18n="sudoku.why"></p>
+</details>
+<details class="sl-sudoku-more">
+<summary data-i18n="sudoku.rules.title"></summary>
+<p data-i18n="sudoku.rules"></p>
+</details>
+</section>
 <section id="backup" aria-labelledby="sl-backup-title"></section>
 
 <section id="about" class="sl-about" aria-labelledby="sl-about-title">
