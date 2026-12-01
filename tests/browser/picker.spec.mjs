@@ -145,6 +145,9 @@ test("1.3: the page text is ordered intro, board, note modes, puzzles, filter he
   await more.locator("summary").click();
   await expect(more.locator(".sl-guide-tool").nth(0)).toContainText("Snyder-tjek");
   await expect(more.locator(".sl-guide-tool").nth(1)).toContainText("Udfyld kandidater");
+  // Fill candidates says when to use it (phase 3) and how to take it back (F10, F13).
+  await expect(more.locator(".sl-guide-tool").nth(1)).toContainText("fase 3");
+  await expect(more.locator(".sl-guide-tool").nth(1)).toContainText("Fortryd");
 
   // After the puzzles: the phase and technique filters are explained, without
   // method letters, each folded away until opened.
@@ -159,6 +162,11 @@ test("1.3: the page text is ordered intro, board, note modes, puzzles, filter he
   await expect(phases.nth(0)).toContainText("Fase 1 · Pen, ingen noter");
   await expect(phases.nth(1)).toContainText("Fase 2 · Snyder-noter");
   await expect(phases.nth(2)).toContainText("Fase 3 · Kandidater");
+  await expect(phases.nth(0)).toContainText("uden noter og kandidater");
+  // Pointing and Box-Line are explained with a worked example.
+  for (const tag of ["pointing", "box-line"]) {
+    await expect(page.locator(`.sl-tag-list li[data-tag="${tag}"]`)).toContainText("Eksempel: i en");
+  }
   await expect(page.locator("#filters-help")).toContainText("Teknik-knapperne");
   for (const sel of ["#guide", "#filters-help"]) await expect(page.locator(sel)).not.toContainText(/\([a-g](\)|[–,-])/);
 
