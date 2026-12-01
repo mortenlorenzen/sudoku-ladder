@@ -21,3 +21,4 @@
 - **Opfølgning, forsidens top (2026-11-30):** Logo, kort værdisætning, temakontakt og et tilfældigt dyr ved løsning; overraskelsen var, at Quarto flytter den første `<h1>` op i sin egen titelblok, så titelblokken skjules nu med CSS.
 - **Opfølgning, fejringen (2026-11-30):** Dyret står nu 12 sekunder og lukkes med et tryk; ejeren syntes, 4,5 sekunder var for hurtigt. Samtidig er forklaringen af faser og teknikker foldet sammen, så forsiden er kortere.
 - **Opfølgning, teknik-tekster (2026-12-01):** Faser og teknikker forklares nu i hele sætninger med små eksempler, og Udfyld kandidater siger, hvornår den bruges, og hvordan den fortrydes; det svære var at gøre Pointing og Box-Line konkrete uden et billede.
+- **Opfølgning, Om Sudoku (2026-12-01):** Tre lukkede bokse forklarer spillet, og noteformernes tekst er kortere; det svære var at holde reglerne på tre sætninger.
