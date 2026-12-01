@@ -20,3 +20,4 @@
 - **Trin 7 (2026-11-30):** Spil, historik og indstillinger gemmes nu, og appen virker offline med "Ny version – genindlæs"; overraskelsen var, at Quarto kopierede en `manifest.webmanifest` fra `node_modules` ind i sitet, indtil stien fik `/` foran.
 - **Opfølgning, forsidens top (2026-11-30):** Logo, kort værdisætning, temakontakt og et tilfældigt dyr ved løsning; overraskelsen var, at Quarto flytter den første `<h1>` op i sin egen titelblok, så titelblokken skjules nu med CSS.
 - **Opfølgning, fejringen (2026-11-30):** Dyret står nu 12 sekunder og lukkes med et tryk; ejeren syntes, 4,5 sekunder var for hurtigt. Samtidig er forklaringen af faser og teknikker foldet sammen, så forsiden er kortere.
+- **Opfølgning, teknik-tekster (2026-12-01):** Faser og teknikker forklares nu i hele sætninger med små eksempler, og Udfyld kandidater siger, hvornår den bruges, og hvordan den fortrydes; det svære var at gøre Pointing og Box-Line konkrete uden et billede.
