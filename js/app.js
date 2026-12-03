@@ -9,6 +9,7 @@ import { createBackup } from "./backup.js";
 import { registerServiceWorker } from "./offline.js";
 import { createThemeSwitch } from "./theme.js";
 import { createCelebration } from "./celebrate.js";
+import { createTechniques } from "./techniques.js";
 
 const lang = pickLanguage(navigator.languages ?? [navigator.language]);
 document.documentElement.lang = lang;
@@ -18,6 +19,8 @@ applyTranslations(document, messages);
 const t = (key, params) => translate(messages, key, params);
 
 createThemeSwitch(document.getElementById("theme-switch"), { t, storage: browserStorage() });
+// Pictures of each technique in the filter help, one phase tab at a time.
+createTechniques(document.getElementById("techniques"), { t });
 
 // F20: progress is saved in the browser after every action.
 const store = createStore(browserStorage());

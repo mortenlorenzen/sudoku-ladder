@@ -155,14 +155,29 @@ test("1.3: the page text is ordered intro, board, note modes, puzzles, filter he
   // After the puzzles: only the techniques are explained (phases are not
   // repeated), without method letters, folded away until opened.
   await expect(page.locator("#filters-help details")).toHaveCount(1);
-  const tagItem = page.locator(".sl-filters-tags li").first();
-  await expect(tagItem).toBeHidden();
+  const tabs = page.locator('.sl-tech-tabs [role="tab"]');
+  await expect(tabs.first()).toBeHidden();
   await page.locator(".sl-filters-tags summary").click();
-  await expect(tagItem).toBeVisible();
-  // Pointing and Box-Line are explained with a worked example.
-  for (const tag of ["pointing", "box-line"]) {
-    await expect(page.locator(`.sl-tag-list li[data-tag="${tag}"]`)).toContainText("Eksempel: i en");
-  }
+  // One tab per phase; phase 1 opens on its first technique with pictures.
+  await expect(tabs).toHaveText(["Fase 1", "Fase 2", "Fase 3"]);
+  await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator(".sl-tech-figs")).toHaveAttribute("data-tag", "hidden-single");
+  await expect(page.locator(".sl-tech-fig figcaption")).toHaveText(["Let at se", "Sværere at se"]);
+  await expect(page.locator(".sl-tech-fig svg")).toHaveCount(2);
+  // Arrow keys move between tabs (WAI-ARIA tabs); a technique button shows its pictures.
+  await tabs.first().focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+  await expect(tabs.nth(1)).toBeFocused();
+  await tabs.nth(2).click();
+  await page.locator('.sl-tech-pick[data-tag="pointing"]').click();
+  await expect(page.locator('.sl-tech-pick[data-tag="pointing"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".sl-tech-figs")).toHaveAttribute("data-tag", "pointing");
+  await expect(page.locator(".sl-tech-fig .sl-fig-struck")).not.toHaveCount(0);
+  await expect(page.locator(".sl-tech-text")).toContainText("usynlige mur");
+  // The pictures fit an iPhone-wide screen without sideways scrolling.
+  const overflow = await page.locator(".sl-tech-figs").evaluate((n) => n.scrollWidth - n.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
   await expect(page.locator("#filters-help")).toContainText("Teknik-knapperne");
   for (const sel of ["#guide", "#filters-help"]) await expect(page.locator(sel)).not.toContainText(/\([a-g](\)|[–,-])/);
 
@@ -189,15 +204,25 @@ test("1.3: the page text is ordered intro, board, note modes, puzzles, filter he
   await page.locator(".sl-about-tech summary").click();
   await expect(page.locator(".sl-about-tech li").first()).toContainText("Quarto");
 
-  // Every technique button has a short explanation, in the same order.
+  // Every technique button in the filter has 1–3 pictures and a short text, in the same order.
   const chipTags = await page.locator(".sl-chip[data-tag]").evaluateAll((els) => els.map((e) => e.dataset.tag));
-  const helpTags = await page.locator(".sl-tag-list li").evaluateAll((els) => els.map((e) => e.dataset.tag));
-  expect(helpTags.filter((t) => chipTags.includes(t))).toEqual(chipTags);
-  for (const tag of chipTags) {
-    const li = page.locator(`.sl-tag-list li[data-tag="${tag}"]`);
-    await expect(li.locator("strong")).toHaveText(await page.locator(`.sl-chip[data-tag="${tag}"]`).innerText());
-    expect(((await li.locator("span").textContent()) ?? "").length).toBeGreaterThan(20);
+  const helpTags = [];
+  for (let i = 0; i < 3; i++) {
+    await tabs.nth(i).click();
+    for (const pick of await page.locator(".sl-tech-pick").all()) {
+      const tag = await pick.getAttribute("data-tag");
+      helpTags.push(tag);
+      await pick.click();
+      await expect(page.locator(".sl-tech-figs")).toHaveAttribute("data-tag", tag);
+      const n = await page.locator(".sl-tech-fig svg").count();
+      expect(n >= 1 && n <= 3, tag).toBe(true);
+      const text = (await page.locator(".sl-tech-text").textContent()) ?? "";
+      expect(text.length, tag).toBeGreaterThan(20);
+      expect(text.length, tag).toBeLessThan(160);
+      if (chipTags.includes(tag)) await expect(pick).toHaveText(await page.locator(`.sl-chip[data-tag="${tag}"]`).innerText());
+    }
   }
+  expect(helpTags.filter((t) => chipTags.includes(t))).toEqual(chipTags);
 
   // Document order: board, guide, picker (heading before filters), filter help, about, footer.
   const order = await page.evaluate(() =>

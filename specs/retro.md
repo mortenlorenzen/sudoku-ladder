@@ -23,3 +23,4 @@
 - **Opfølgning, teknik-tekster (2026-12-01):** Faser og teknikker forklares nu i hele sætninger med små eksempler, og Udfyld kandidater siger, hvornår den bruges, og hvordan den fortrydes; det svære var at gøre Pointing og Box-Line konkrete uden et billede.
 - **Opfølgning, Om Sudoku (2026-12-01):** Tre lukkede bokse forklarer spillet, og noteformernes tekst er kortere; det svære var at holde reglerne på tre sætninger.
 - **Opfølgning, færre gentagelser (2026-12-01):** Noteformer og faser forklares nu ét sted, og "Om Sudoku" er mere levende; det svære var at holde de tre korte linjer forståelige, når de skulle bære både fase og noteform.
+- **Opfølgning, teknikker som billeder (2026-12-03):** Hver teknik vises nu med 1–3 små SVG-brætter under faner pr. fase; det svære var at finde eksempler, der er rigtige og samtidig små nok til en telefon, og det løste en test, der efterregner hvert billede.

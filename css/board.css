@@ -394,8 +394,7 @@ html[data-theme="dark"] body h1 {
 .sl-sudoku,
 .sl-about { max-width: 480px; margin-top: 1.25rem; }
 .sl-section-title { font-size: 1.25rem; margin: 0 0 0.5rem; }
-.sl-guide-list,
-.sl-tag-list { list-style: none; padding: 0; margin: 0 0 0.5rem; display: flex; flex-direction: column; gap: 0.25rem; }
+.sl-guide-list { list-style: none; padding: 0; margin: 0 0 0.5rem; display: flex; flex-direction: column; gap: 0.25rem; }
 .sl-about-tech summary,
 .sl-filters-more summary,
 .sl-sudoku-more summary,
@@ -543,3 +542,63 @@ html[data-theme="dark"] body h1 {
 }
 .sl-banner[hidden] { display: none; }
 .sl-banner p { margin: 0; flex: 1 1 14rem; }
+
+/* Technique pictures in the filter help: phase tabs, technique buttons and
+   small SVG boards drawn by js/techniques.js. All colours are theme variables. */
+.sl-tech-tabs { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--sl-btn-border); margin: 0.25rem 0 0.5rem; }
+.sl-tech-tab {
+  min-height: 40px;
+  padding: 0.25rem 0.9rem;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 0.4rem 0.4rem 0 0;
+  margin-bottom: -1px;
+  background: transparent;
+  color: var(--sl-fg);
+  font: inherit;
+  cursor: pointer;
+}
+.sl-tech-tab[aria-selected="true"] {
+  border-color: var(--sl-btn-border);
+  background: var(--sl-bg);
+  font-weight: 600;
+}
+.sl-tech-mode { font-size: 0.875rem; color: var(--sl-muted); margin: 0 0 0.4rem; }
+.sl-tech-picks { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-bottom: 0.6rem; }
+.sl-tech-pick {
+  min-height: 32px;
+  padding: 0.1rem 0.6rem;
+  border: 1px solid var(--sl-btn-border);
+  border-radius: 1rem;
+  background: var(--sl-btn);
+  color: var(--sl-fg);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.sl-tech-pick[aria-pressed="true"] { background: var(--sl-active-bg); border-color: var(--sl-active-bg); color: var(--sl-active-fg); }
+.sl-tech-tab:focus-visible,
+.sl-tech-pick:focus-visible { outline: 2px solid var(--sl-sel-ring); outline-offset: 2px; }
+.sl-tech-figs { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: flex-end; }
+.sl-tech-fig { margin: 0; max-width: 100%; }
+.sl-tech-fig figcaption { font-size: 0.8rem; color: var(--sl-muted); margin-bottom: 0.2rem; }
+.sl-fig { display: block; max-width: 100%; height: auto; }
+.sl-tech-text { margin: 0.75rem 0 0.25rem; }
+.sl-tech-legend { font-size: 0.8rem; color: var(--sl-muted); }
+.sl-fig text { text-anchor: middle; dominant-baseline: central; font-family: inherit; }
+.sl-fig-bg { fill: var(--sl-bg); }
+.sl-fig-area { fill: var(--sl-peer); }
+.sl-fig-blocked { fill: var(--sl-peer); }
+.sl-fig-hatch { stroke: var(--sl-line); stroke-width: 1.2; }
+.sl-fig-target { fill: var(--sl-done); }
+.sl-fig-line { stroke: var(--sl-line); stroke-width: 0.6; }
+.sl-fig-box { stroke: var(--sl-line-box); stroke-width: 1.6; stroke-linecap: square; }
+.sl-fig-scan { stroke: var(--sl-accent); stroke-width: 2.5; stroke-linecap: round; opacity: 0.85; }
+.sl-fig-poly { fill: none; stroke: var(--sl-pen); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.sl-fig-given { fill: var(--sl-fg); }
+.sl-fig-placed { fill: var(--sl-pen); font-weight: 700; }
+.sl-fig-note { fill: var(--sl-note); }
+.sl-fig-hl { fill: var(--sl-pen); font-weight: 700; }
+.sl-fig-ring { fill: none; stroke: var(--sl-pen); stroke-width: 0.9; }
+.sl-fig-struck { fill: var(--sl-error); }
+.sl-fig-cross { stroke: var(--sl-error); stroke-width: 1.3; }
