@@ -1,9 +1,11 @@
 // The review after solving (PRD F19): the solver's solution from the givens,
-// step by step, with the technique's name and letter for each move. The user
-// can page the board back and forth. Read-only; all text via t() (N10).
+// step by step, with the technique's name and letter for each move. A list of
+// all steps (narrowed to one technique if wanted) lets the user jump straight
+// to the step they want to study, and the board can still be paged back and
+// forth. Read-only; all text via t() (N10).
 
 import { rate } from "./sudoku.js";
-import { reviewSteps, reviewLine } from "./hints.js";
+import { reviewSteps, reviewLine, reviewTechniques, reviewIndexes, techniqueName, moveAction } from "./hints.js";
 
 function el(tag, attrs = {}, children = []) {
   const node = document.createElement(tag);
@@ -18,10 +20,13 @@ function el(tag, attrs = {}, children = []) {
 
 const maskDigits = (mask) => [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((d) => mask & (1 << (d - 1)));
 
-export function createReview(root, { t }) {
-  const state = { puzzle: null, steps: [], index: 0, open: false };
+export function createReview(root, { t, onRestart = () => {} }) {
+  const state = { puzzle: null, steps: [], index: 0, open: false, technique: null };
 
   const openBtn = el("button", { type: "button", class: "sl-btn sl-review-open", text: t("review.open") });
+  // A solved puzzle opens solved; this starts it again (its result stays).
+  const restartBtn = el("button", { type: "button", class: "sl-btn sl-review-restart", text: t("review.restart") });
+  const startRow = el("div", { class: "sl-review-start" }, [openBtn, restartBtn]);
   const title = el("h2", { class: "sl-review-title", text: t("review.title") });
   const line = el("p", { class: "sl-review-line", "aria-live": "polite" });
   const counter = el("span", { class: "sl-review-counter", "aria-hidden": "true" });
@@ -45,16 +50,60 @@ export function createReview(root, { t }) {
     cells.push(cell);
     grid.append(cell);
   }
-  const body = el("div", { class: "sl-review-body" }, [title, line, navRow, el("div", { class: "sl-review-wrap" }, [grid]), closeBtn]);
-  root.replaceChildren(openBtn, body);
+
+  // The list of all steps, and chips that narrow it to one technique.
+  const chips = el("div", { class: "sl-chips sl-review-chips" });
+  const filter = el("fieldset", { class: "sl-filter sl-review-filter" }, [el("legend", { text: t("review.filter") }), chips]);
+  const list = el("ol", { class: "sl-review-steps", "aria-label": t("review.steps") });
+  const panel = el("div", { class: "sl-review-panel" }, [filter, list]);
+  const view = el("div", { class: "sl-review-view" }, [line, navRow, el("div", { class: "sl-review-wrap" }, [grid])]);
+  const body = el("div", { class: "sl-review-body" }, [title, el("div", { class: "sl-review-layout" }, [panel, view]), closeBtn]);
+  root.replaceChildren(startRow, body);
   root.classList.add("sl-review");
   root.hidden = true;
 
+  const chip = (value, label) =>
+    el("button", { type: "button", class: "sl-chip", "data-technique": value, "aria-pressed": "false", text: label });
+
+  function buildList() {
+    const techs = reviewTechniques(state.steps);
+    chips.replaceChildren(
+      chip("", t("review.filter.all")),
+      ...techs.map((x) => chip(x.technique, t("review.filter.count", { name: techniqueName(t, x.technique), letter: x.letter, n: x.count }))),
+    );
+    list.replaceChildren(
+      ...state.steps.map((step, i) => {
+        const parts = [el("span", { class: "sl-review-step-n", text: `${i}.` })];
+        if (!step.move) parts.push(el("span", { class: "sl-review-step-name", text: t("review.item.start") }));
+        else {
+          const { move } = step;
+          parts.push(
+            el("span", { class: "sl-review-step-name", text: t("review.item", { name: techniqueName(t, move.technique), letter: move.letter }) }),
+            el("span", { class: "sl-review-step-action", text: moveAction(t, move) }),
+          );
+        }
+        return el("li", { "data-step": String(i) }, [el("button", { type: "button", class: "sl-review-step", "data-goto": String(i) }, parts)]);
+      }),
+    );
+  }
+
+  // The steps the list shows and the arrows walk through.
+  const shown = () => reviewIndexes(state.steps, state.technique);
+
   function render() {
     root.dataset.open = String(state.open);
-    openBtn.hidden = state.open;
+    startRow.hidden = state.open;
     body.hidden = !state.open;
     if (!state.open) return;
+    for (const b of chips.children) b.setAttribute("aria-pressed", String((b.dataset.technique || null) === state.technique));
+    const visible = new Set(shown());
+    for (const li of list.children) {
+      const i = Number(li.dataset.step);
+      li.hidden = !visible.has(i);
+      const btn = li.firstChild;
+      if (i === state.index) btn.setAttribute("aria-current", "step");
+      else btn.removeAttribute("aria-current");
+    }
     const total = state.steps.length - 1;
     const step = state.steps[state.index];
     const givens = state.puzzle.givens;
@@ -78,19 +127,61 @@ export function createReview(root, { t }) {
         cell.textContent = "";
       }
     });
-    firstBtn.disabled = prevBtn.disabled = state.index === 0;
-    nextBtn.disabled = lastBtn.disabled = state.index === total;
+    const order = shown();
+    firstBtn.disabled = prevBtn.disabled = !order.some((i) => i < state.index);
+    nextBtn.disabled = lastBtn.disabled = !order.some((i) => i > state.index);
+  }
+
+  // Keeps the chosen step in view inside the list, without scrolling the page.
+  function reveal() {
+    const btn = list.querySelector('[aria-current="step"]');
+    if (!btn || list.clientHeight === 0) return;
+    const top = btn.offsetTop - list.offsetTop;
+    if (top < list.scrollTop) list.scrollTop = top;
+    else if (top + btn.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = top + btn.offsetHeight - list.clientHeight;
   }
 
   function go(index) {
     state.index = Math.max(0, Math.min(state.steps.length - 1, index));
     render();
+    reveal();
+  }
+
+  // The arrows move between the steps the list shows (one technique, or all).
+  function step(where) {
+    const order = shown();
+    if (order.length === 0) return;
+    const before = order.filter((i) => i < state.index);
+    const after = order.filter((i) => i > state.index);
+    const target = {
+      first: order[0],
+      last: order[order.length - 1],
+      prev: before[before.length - 1],
+      next: after[0],
+    }[where];
+    if (target != null) go(target);
   }
 
   openBtn.addEventListener("click", () => {
     state.open = true;
+    state.technique = null;
+    list.scrollTop = 0;
     go(0);
     nextBtn.focus();
+  });
+  restartBtn.addEventListener("click", () => onRestart());
+  chips.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-technique]");
+    if (!b) return;
+    state.technique = b.dataset.technique || null;
+    list.scrollTop = 0;
+    const order = shown();
+    // Jump to the technique's first step, so the board shows an example at once.
+    go(state.technique && !order.includes(state.index) ? order[0] : state.index);
+  });
+  list.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-goto]");
+    if (b) go(Number(b.dataset.goto));
   });
   closeBtn.addEventListener("click", () => {
     state.open = false;
@@ -100,13 +191,12 @@ export function createReview(root, { t }) {
   navRow.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-review]");
     if (!btn) return;
-    const where = { first: 0, prev: state.index - 1, next: state.index + 1, last: state.steps.length - 1 }[btn.dataset.review];
-    go(where);
+    step(btn.dataset.review);
   });
   root.addEventListener("keydown", (e) => {
     if (!state.open) return;
-    if (e.code === "ArrowLeft") go(state.index - 1);
-    else if (e.code === "ArrowRight") go(state.index + 1);
+    if (e.code === "ArrowLeft") step("prev");
+    else if (e.code === "ArrowRight") step("next");
     else return;
     e.preventDefault();
   });
@@ -117,6 +207,8 @@ export function createReview(root, { t }) {
     state.steps = reviewSteps(puzzle.givens, rate(puzzle.givens).moves);
     state.index = 0;
     state.open = false;
+    state.technique = null;
+    buildList();
     root.hidden = false;
     render();
   }

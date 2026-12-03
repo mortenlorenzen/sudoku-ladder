@@ -28,7 +28,7 @@ import {
   newMemory,
   applyMove,
 } from "../../js/sudoku.js";
-import { findHint, hintLines, hintLine, hintMarks, madeByUser, reviewSteps, reviewLine } from "../../js/hints.js";
+import { findHint, hintLines, hintLine, hintMarks, madeByUser, reviewSteps, reviewLine, reviewTechniques, reviewIndexes } from "../../js/hints.js";
 import { translate } from "../../js/i18n.js";
 
 const da = JSON.parse(readFileSync("i18n/da.json", "utf8"));
@@ -359,4 +359,19 @@ test("F19: phase 3 steps carry the solver's candidates, earlier steps none", () 
   assert.ok(first3 > 0);
   assert.equal(steps[first3 - 1].candidates, null);
   assert.ok(steps[first3].candidates.some((m) => m !== 0));
+});
+
+test("F19: the step list can be narrowed to one technique, with counts in order of first use", () => {
+  const f = ladder.find((x) => x.phase === 3);
+  const steps = reviewSteps(f.givens, rate(f.givens).moves);
+  const techs = reviewTechniques(steps);
+  assert.equal(techs.reduce((n, x) => n + x.count, 0), steps.length - 1);
+  assert.equal(techs[0].technique, steps[1].move.technique);
+  assert.equal(new Set(techs.map((x) => x.technique)).size, techs.length);
+  assert.deepEqual(reviewIndexes(steps), [...steps.keys()]);
+  for (const x of techs) {
+    const idx = reviewIndexes(steps, x.technique);
+    assert.equal(idx.length, x.count);
+    assert.ok(idx.every((i) => steps[i].move.technique === x.technique && steps[i].move.letter === x.letter));
+  }
 });

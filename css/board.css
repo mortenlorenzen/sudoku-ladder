@@ -546,7 +546,57 @@ html[data-theme="dark"] body h1 {
    solver's moves. The move's cells get a thick frame, the pattern's cells a
    dotted frame (N8). */
 .sl-review { max-width: 480px; margin: 0.5rem 0 1rem; }
+.sl-review[data-open="true"] { max-width: 860px; }
 .sl-review[hidden] { display: none; }
+.sl-review-start { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.sl-review-start[hidden] { display: none; }
+/* The list of all steps beside the board when there is room, above it on a
+   phone, so a tapped step shows on the board just below. */
+.sl-review-body { container-type: inline-size; }
+.sl-review-layout { display: grid; gap: 0.75rem; }
+@container (min-width: 700px) {
+  .sl-review-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: start; }
+  .sl-review-steps { max-height: 30rem; }
+}
+.sl-review-filter { margin: 0 0 0.4rem; }
+.sl-review-chips .sl-chip { min-height: 30px; }
+.sl-review-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 13rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--sl-line);
+  border-radius: 6px;
+  position: relative;
+}
+.sl-review-steps li[hidden] { display: none; }
+.sl-review-steps li + li { border-top: 1px solid var(--sl-line); }
+.sl-review-step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.4rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.35rem 0.6rem;
+  border: 0;
+  background: transparent;
+  color: var(--sl-fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.sl-review-step:focus-visible { outline: 3px solid var(--sl-sel-ring); outline-offset: -3px; }
+.sl-review-step-n { min-width: 2.2em; font-variant-numeric: tabular-nums; color: var(--sl-muted); }
+.sl-review-step-name { font-weight: 600; }
+.sl-review-step-action { flex-basis: 100%; padding-left: 2.6em; font-size: 0.85rem; color: var(--sl-muted); }
+/* The chosen step: fill, a bar and bold numbers (N8: not colour alone). */
+.sl-review-step[aria-current="step"] { background: var(--sl-hint-bg); box-shadow: inset 4px 0 0 var(--sl-hint); }
+.sl-review-step[aria-current="step"] .sl-review-step-n { font-weight: 700; color: var(--sl-fg); }
 .sl-review-title { font-size: 1.25rem; margin: 0 0 0.5rem; }
 .sl-review-line { min-height: 3em; margin: 0 0 0.5rem; }
 .sl-review-navrow { display: grid; grid-template-columns: 1fr 1fr 1.4fr 1fr 1fr; gap: 0.25rem; align-items: center; margin-bottom: 0.5rem; }
