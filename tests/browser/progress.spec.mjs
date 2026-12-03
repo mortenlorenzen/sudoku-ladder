@@ -95,7 +95,7 @@ test("F20: the last puzzle opens again, and an unsolved game continues when pick
   await expect(page.locator(`.sl-puzzle[data-id="${other.id}"]`)).toHaveAttribute("aria-current", "true");
 });
 
-test("F20: a solved puzzle stays solved and marked after a reload; picking it again starts a new game", async ({ page }) => {
+test("F20: a solved puzzle stays solved and marked after a reload; picking it again shows the solution, and Spil forfra starts again", async ({ page }) => {
   await open(page);
   await solve(page, p1);
   await expect(page.locator("#board")).toHaveAttribute("data-solved", "true");
@@ -109,9 +109,43 @@ test("F20: a solved puzzle stays solved and marked after a reload; picking it ag
   expect(results[p1.id]).toHaveLength(1);
   expect(results[p1.id][0]).toMatchObject({ hints: [], notation: 0 });
 
+  // Another puzzle and back: the solution is shown with the review.
+  await page.locator(`.sl-puzzle[data-id="${bank[1].id}"]`).click();
+  await expect(page.locator("#board")).toHaveAttribute("data-solved", "false");
+  await expect(page.locator(".sl-review")).toBeHidden();
+  await page.locator(`.sl-puzzle[data-id="${p1.id}"]`).click();
+  await expect(page.locator("#board")).toHaveAttribute("data-solved", "true");
+  await expect(page.locator(".sl-review")).toBeVisible();
+  await expect(page.locator(".sl-review-open")).toBeVisible();
+
+  // Spil forfra: a new game; the result stays.
+  await page.locator(".sl-review-restart").click();
+  await expect(page.locator("#board")).toHaveAttribute("data-solved", "false");
+  await expect(page.locator(".sl-review")).toBeHidden();
+  await expect(cell(page, empties(p1)[0]).locator(".sl-value")).toHaveText("");
+  await expect(page.locator(`.sl-puzzle[data-id="${p1.id}"]`)).toHaveClass(/sl-is-solved/);
+  expect(JSON.parse((await saved(page))["sudoku-ladder.results"])[p1.id]).toHaveLength(1);
+
+  // A started new game continues when picked again; an untouched one shows the solution again.
+  await cell(page, empties(p1)[0]).click();
+  await page.locator(`.sl-digit[data-digit="${p1.solution[empties(p1)[0]]}"]`).click();
+  await page.locator(`.sl-puzzle[data-id="${bank[1].id}"]`).click();
   await page.locator(`.sl-puzzle[data-id="${p1.id}"]`).click();
   await expect(page.locator("#board")).toHaveAttribute("data-solved", "false");
-  await expect(page.locator(`.sl-puzzle[data-id="${p1.id}"]`)).toHaveClass(/sl-is-solved/);
+  await expect(cell(page, empties(p1)[0]).locator(".sl-value")).toHaveText(p1.solution[empties(p1)[0]]);
+});
+
+test("F20: a solved puzzle whose solved game was replaced by an untouched one still opens solved", async ({ page }) => {
+  await open(page);
+  await solve(page, p1);
+  await page.locator(".sl-review-restart").click();
+  await expect(page.locator("#board")).toHaveAttribute("data-solved", "false");
+  await page.locator(`.sl-puzzle[data-id="${bank[1].id}"]`).click();
+  await page.locator(`.sl-puzzle[data-id="${p1.id}"]`).click();
+  await expect(page.locator("#board")).toHaveAttribute("data-solved", "true");
+  await expect(page.locator(".sl-review")).toBeVisible();
+  const shown = await page.locator(".sl-cell .sl-value").allTextContents();
+  expect(shown.join("")).toBe(p1.solution);
 });
 
 test("F21: export, then import into a fresh browser after confirming", async ({ page, browser }) => {

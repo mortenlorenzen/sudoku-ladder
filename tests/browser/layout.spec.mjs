@@ -112,6 +112,9 @@ test("N7/F14: the review after solving fits at 320 px, with buttons of at least 
     expect(s.width, `${s.label} width`).toBeGreaterThanOrEqual(44);
     expect(s.height, `${s.label} height`).toBeGreaterThanOrEqual(44);
   }
+  // The step list's rows are as easy to hit as buttons (F14).
+  const row = await page.locator(".sl-review-step").first().boundingBox();
+  expect(row.height).toBeGreaterThanOrEqual(44);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow, "no horizontal scrolling").toBeLessThanOrEqual(0);
 });

@@ -144,6 +144,7 @@ test("F19: after solving, the solver's solution can be paged through step by ste
   const moves = rate(DEMO.givens).moves;
   await expect(line).toHaveText(`Start: de givne tal. Solveren løser opgaven i ${moves.length} trin.`);
   await expect(page.locator(".sl-review-prev")).toBeDisabled();
+  await expect(page.locator(".sl-review-restart")).toBeHidden();
   const reviewCell = (i) => page.locator(`.sl-review-cell[data-index="${i}"]`);
   await expect(reviewCell(moves[0].cell)).toHaveText("");
 
@@ -163,6 +164,29 @@ test("F19: after solving, the solver's solution can be paged through step by ste
   await expect(page.locator(".sl-review-next")).toBeDisabled();
   const shown = await page.locator(".sl-review-cell").allTextContents();
   expect(shown.join("")).toBe(DEMO.solution);
+
+  // F19 (owner's wish): a list of all steps, narrowed to one technique, jumps
+  // straight to the step to study.
+  const items = page.locator(".sl-review-steps li:not([hidden])");
+  await expect(items).toHaveCount(moves.length + 1);
+  await page.locator('.sl-review-step[data-goto="5"]').click();
+  await expect(review).toHaveAttribute("data-step", "5");
+  await expect(page.locator('.sl-review-step[data-goto="5"]')).toHaveAttribute("aria-current", "step");
+  await expect(line).toContainText(`Trin 5 af ${moves.length}: ${t(`technique.${moves[4].technique}`)}`);
+  const tech = moves.find((m) => m.technique !== moves[0].technique)?.technique ?? moves[0].technique;
+  const wanted = moves.flatMap((m, i) => (m.technique === tech ? [i + 1] : []));
+  await page.locator(`.sl-review-chips [data-technique="${tech}"]`).click();
+  await expect(items).toHaveCount(wanted.length);
+  await expect(page.locator(".sl-review-steps li:not([hidden]) .sl-review-step-name").first()).toContainText(t(`technique.${tech}`));
+  if (!wanted.includes(5)) await expect(review).toHaveAttribute("data-step", String(wanted[0]));
+  await page.locator(".sl-review-first").click();
+  await expect(review).toHaveAttribute("data-step", String(wanted[0]));
+  if (wanted.length > 1) {
+    await page.locator(".sl-review-next").click();
+    await expect(review).toHaveAttribute("data-step", String(wanted[1]));
+  }
+  await page.locator('.sl-review-chips [data-technique=""]').click();
+  await expect(items).toHaveCount(moves.length + 1);
 
   // Another puzzle hides the review again.
   await page.locator(`.sl-puzzle[data-id="${bank[1].id}"]`).click();

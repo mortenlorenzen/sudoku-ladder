@@ -178,3 +178,23 @@ export function reviewLine(t, step, index, total) {
   });
 }
 
+
+/**
+ * The techniques the review's step list can be narrowed to: one entry per
+ * technique in the solution, in the order they first appear, with the count.
+ */
+export function reviewTechniques(steps) {
+  const seen = new Map();
+  for (const { move } of steps) {
+    if (!move) continue;
+    const entry = seen.get(move.technique) ?? { technique: move.technique, letter: move.letter, count: 0 };
+    entry.count++;
+    seen.set(move.technique, entry);
+  }
+  return [...seen.values()];
+}
+
+/** Step numbers shown in the list: all of them, or only one technique's. */
+export function reviewIndexes(steps, technique = null) {
+  return steps.map((s, i) => i).filter((i) => technique == null || steps[i].move?.technique === technique);
+}
