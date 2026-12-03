@@ -23,15 +23,21 @@ export function bankTags(bank) {
   return TAG_ORDER.filter((tag) => used.has(tag));
 }
 
+/** The status filters next to phase and tags: solved and in progress. */
+export const STATUSES = ["solved", "playing"];
+
 /**
- * Filters by phase and by tags (F5). An empty selection does not filter.
- * Several phases match any of them. Several tags match puzzles that have all
- * of them, so a combination of techniques can be trained (U1).
+ * Filters by phase, by tags and by status (F5). An empty selection does not
+ * filter. Several phases match any of them. Several tags match puzzles that
+ * have all of them, so a combination of techniques can be trained (U1).
+ * Several statuses match any of them; `statusOf(id)` gives a puzzle's
+ * statuses, e.g. ["solved"] or ["solved", "playing"] for a replayed puzzle.
  */
-export function filterPuzzles(bank, { phases = [], tags = [] } = {}) {
+export function filterPuzzles(bank, { phases = [], tags = [], status = [], statusOf = () => [] } = {}) {
   const phaseSet = new Set(phases);
+  const matchesStatus = (p) => status.length === 0 || statusOf(p.id).some((s) => status.includes(s));
   return bank.filter(
-    (p) => (phaseSet.size === 0 || phaseSet.has(p.phase)) && tags.every((tag) => p.techniques.includes(tag)),
+    (p) => (phaseSet.size === 0 || phaseSet.has(p.phase)) && tags.every((tag) => p.techniques.includes(tag)) && matchesStatus(p),
   );
 }
 

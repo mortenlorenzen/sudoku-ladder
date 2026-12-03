@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, statSync } from "node:fs";
 import { rate, countSolutions, TAG_ORDER } from "../../js/sudoku.js";
-import { bankPhases, bankTags, filterPuzzles, sortPuzzles, pickerList } from "../../js/bank.js";
+import { bankPhases, bankTags, filterPuzzles, sortPuzzles, pickerList, STATUSES } from "../../js/bank.js";
 import { generate, formatBank, prng, PRD_EXAMPLE, idOf, TARGET } from "../../scripts/generate-puzzles.mjs";
 
 const BANK_FILE = "data/puzzles.json";
@@ -194,6 +194,17 @@ test("F5: filter by one or more tags (a puzzle must have all of them)", () => {
 
 test("F5: phase and tags together", () => {
   assert.deepEqual(ids(filterPuzzles(sample, { phases: [1], tags: ["pointing"] })), ["p0002"]);
+});
+
+test("F5: filter by status: solved, in progress, or either", () => {
+  const status = { p0001: ["solved"], p0003: ["playing"], p0004: ["solved", "playing"] };
+  const statusOf = (id) => status[id] ?? [];
+  assert.deepEqual(ids(pickerList(sample, { status: ["solved"], statusOf })), ["p0001", "p0004"]);
+  assert.deepEqual(ids(pickerList(sample, { status: ["playing"], statusOf })), ["p0003", "p0004"]);
+  assert.deepEqual(ids(pickerList(sample, { status: ["solved", "playing"], statusOf })), ["p0001", "p0003", "p0004"]);
+  assert.deepEqual(ids(pickerList(sample, { status: ["solved"], phases: [1], statusOf })), ["p0001"]);
+  assert.equal(pickerList(sample, { status: [], statusOf }).length, 5);
+  assert.deepEqual(STATUSES, ["solved", "playing"]);
 });
 
 test("F5: phases and tags offered are those in the bank, tags in table order", () => {

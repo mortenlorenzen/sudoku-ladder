@@ -79,6 +79,41 @@ test("F5: filter by phase and by one or more tags", async ({ page }) => {
   await expect(page.locator(".sl-puzzle")).toHaveCount(300);
 });
 
+test("F5: the puzzle book has a title, the bank's size and paper unlike the page", async ({ page }) => {
+  await expect(page.locator(".sl-picker-title")).toHaveText("Opgavebogen");
+  await expect(page.locator(".sl-book-sub")).toContainText("900 opgaver");
+  const bg = await page.evaluate(() => [getComputedStyle(document.querySelector("#picker")).backgroundColor, getComputedStyle(document.body).backgroundColor]);
+  expect(bg[0]).not.toBe(bg[1]);
+  await expect(page.locator('.sl-chip[data-phase="2"]')).toHaveAttribute("aria-label", "Fase 2");
+});
+
+test("F5: filter by status, solved and in progress", async ({ page }) => {
+  const playing = page.locator('.sl-chip[data-status="playing"]');
+  const solved = page.locator('.sl-chip[data-status="solved"]');
+  await expect(solved).toHaveText("✓ Løst");
+  await expect(playing).toHaveText("✎ I gang");
+  await solved.click();
+  await expect(page.locator(".sl-puzzle")).toHaveCount(0);
+  await solved.click();
+
+  // Opening a puzzle is not enough; one digit makes it a game in progress.
+  const first = bank[0];
+  const empty = [...first.givens].indexOf("0");
+  await playing.click();
+  await expect(page.locator(".sl-puzzle")).toHaveCount(0);
+  await page.locator(`.sl-cell[data-index="${empty}"]`).click();
+  await page.locator(`.sl-digit[data-digit="${first.solution[empty]}"]`).click();
+  await expect(page.locator(".sl-puzzle")).toHaveCount(1);
+  const item = page.locator(`.sl-puzzle[data-id="${first.id}"]`);
+  await expect(item.locator(".sl-puzzle-playing")).toHaveText("✎ i gang");
+  await expect(item).toHaveClass(/sl-is-playing/);
+
+  // It stays in progress after a reload.
+  await page.reload();
+  await expect(page.locator(`.sl-puzzle[data-id="${first.id}"] .sl-puzzle-playing`)).toHaveCount(1);
+  await expect(page.locator(".sl-puzzle-playing")).toHaveCount(1);
+});
+
 test("F5: a filter with no match says so", async ({ page }) => {
   // Every puzzle in the real bank has hidden-single, so serve a small bank
   // where no puzzle has both tags.
@@ -115,7 +150,10 @@ test("F5: choosing a puzzle opens it on the board; solving it marks it in the li
   await expect(page.locator("#board")).toHaveAttribute("data-solved", "true");
   const item = page.locator(`.sl-puzzle[data-id="${target.id}"]`);
   await expect(item).toHaveClass(/sl-is-solved/);
-  await expect(item.locator(".sl-puzzle-solved")).toHaveText("✓ løst");
+  // The mark carries the date of the solve (owner's wish).
+  const today = await page.evaluate(() => new Date().toLocaleDateString("da", { day: "numeric", month: "short", year: "numeric" }));
+  await expect(item.locator(".sl-puzzle-solved")).toHaveText(`✓ løst ${today}`);
+  await expect(item.locator(".sl-puzzle-solved")).toContainText(String(new Date().getFullYear()));
   await expect(page.locator(".sl-puzzle-solved")).toHaveCount(1);
 
   // Opening another puzzle gives a fresh, unsolved board.
@@ -151,6 +189,8 @@ test("1.3: the page text is ordered intro, board, note modes, puzzles, filter he
   await expect(more.locator(".sl-guide-tool").nth(1)).toContainText("fase 3");
   await expect(more.locator(".sl-guide-tool").nth(1)).toContainText("Fortryd");
   await expect(more).toContainText("Gennembrud");
+  // Where the name Snyder comes from, in one sentence (owner's wish).
+  await expect(more).toContainText("opkaldt efter amerikaneren Thomas Snyder");
 
   // After the puzzles: only the techniques are explained (phases are not
   // repeated), without method letters, folded away until opened.
@@ -230,5 +270,5 @@ test("1.3: the page text is ordered intro, board, note modes, puzzles, filter he
   );
   expect([...order].sort((a, b) => a - b)).toEqual(order);
   const picker = await page.locator(".sl-picker > *").evaluateAll((els) => els.map((e) => e.className));
-  expect(picker.slice(0, 2)).toEqual(["sl-picker-title", "sl-filter sl-filter-phase"]);
+  expect(picker.slice(0, 3)).toEqual(["sl-picker-title", "sl-book-sub", "sl-filter-row"]);
 });

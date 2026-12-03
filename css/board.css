@@ -26,6 +26,11 @@
   --sl-hint: #8a4b00;
   --sl-hint-bg: #fff3e0;
   --sl-accent: #f2a541;
+  /* The puzzle book (F5): paper, ruled lines, a cloth spine in the logo's navy. */
+  --sl-paper: #faf6ec;
+  --sl-paper-line: #e2d9c5;
+  --sl-paper-edge: #ece4d2;
+  --sl-spine: #1f3a5f;
   color-scheme: light;
 }
 
@@ -50,6 +55,10 @@
   --sl-muted: #b3bac4;
   --sl-hint: #ffb866;
   --sl-hint-bg: #2d2416;
+  --sl-paper: #1f1d19;
+  --sl-paper-line: #3b372f;
+  --sl-paper-edge: #2a2721;
+  --sl-spine: #4a6a94;
   color-scheme: dark;
 }
 /* Quarto's default theme is light only; the page follows the chosen theme too. */
@@ -303,7 +312,7 @@ html[data-theme="dark"] body h1 {
   .sl-controls { flex: 1; min-width: 0; max-width: 360px; }
 }
 
-/* Puzzle picker (F5). Chips and list items are at least 44x44 CSS px (F14). */
+/* Puzzle info line above the board. The picker (F5) is styled further down. */
 .sl-puzzle-info { font-weight: 600; margin: 0.25rem 0 0; }
 
 /* Page text: one line above the board, help below it, a small footer. */
@@ -407,24 +416,80 @@ html[data-theme="dark"] body h1 {
 .sl-about-list { padding-left: 1.25rem; margin: 0 0 0.25rem; }
 .sl-about-tech ul { padding-left: 1.25rem; margin: 0 0 0.5rem; }
 .sl-footer { max-width: 480px; margin: 2rem 0 1rem; padding-top: 0.5rem; border-top: 1px solid var(--sl-btn-border); font-size: 0.875rem; color: var(--sl-muted); }
-.sl-picker { max-width: 480px; margin-top: 1rem; }
-.sl-picker-title { font-size: 1.25rem; margin: 0 0 0.5rem; }
-.sl-filter { border: 0; padding: 0; margin: 0 0 0.5rem; min-width: 0; }
-.sl-filter legend { font-size: 1rem; font-weight: 600; margin-bottom: 0.25rem; float: none; width: auto; }
+/* The puzzle picker is a puzzle book (owner's wish): cream paper with a navy
+   spine, stacked page edges, an orange ribbon and a serif title from the
+   system fonts. Filter chips are small (30 px tall, above the 24 px of WCAG
+   2.5.8) so the filters do not fill a phone screen; list rows keep 44 px. */
+.sl-book {
+  position: relative;
+  max-width: 480px;
+  margin: 1.25rem 0.5rem 1.25rem 0;
+  padding: 0.8rem 0.75rem 0.6rem 1rem;
+  background: var(--sl-paper);
+  border: 1px solid var(--sl-paper-line);
+  border-left: 10px solid var(--sl-spine);
+  border-radius: 4px 10px 10px 4px;
+  box-shadow: 3px 3px 0 -1px var(--sl-paper-edge), 3px 3px 0 0 var(--sl-paper-line), 6px 6px 0 -1px var(--sl-paper-edge), 6px 6px 0 0 var(--sl-paper-line);
+}
+/* The ribbon is decoration only. */
+.sl-book::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: 1.25rem;
+  width: 0.75rem;
+  height: 2.4rem;
+  background: var(--sl-accent);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+}
+.sl-picker-title {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0;
+  padding-right: 2rem;
+  border-bottom: 0;
+}
+.sl-book-sub {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  font-style: italic;
+  color: var(--sl-muted);
+  margin: 0.1rem 0 0.6rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--sl-paper-line);
+}
+.sl-filter { border: 0; padding: 0; margin: 0 0 0.4rem; min-width: 0; }
+/* Phase and status share a line when there is room. */
+.sl-filter-row { display: flex; flex-wrap: wrap; column-gap: 1.25rem; }
+.sl-chip[data-phase] { min-width: 36px; font-variant-numeric: tabular-nums; }
+.sl-filter legend {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sl-muted);
+  margin-bottom: 0.2rem;
+  padding: 0;
+  float: none;
+  width: auto;
+}
 .sl-chips { display: flex; flex-wrap: wrap; gap: 0.25rem; }
 .sl-chip,
 .sl-puzzle {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0.25rem 0.75rem;
   border: 1px solid var(--sl-btn-border);
-  border-radius: 8px;
-  background: var(--sl-btn);
   color: var(--sl-fg);
   font: inherit;
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+}
+.sl-chip {
+  min-height: 30px;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  background: var(--sl-bg);
+  font-size: 0.8rem;
+  line-height: 1.15;
 }
 .sl-chip:focus-visible,
 .sl-puzzle:focus-visible { outline: 3px solid var(--sl-sel-ring); outline-offset: 1px; }
@@ -432,34 +497,50 @@ html[data-theme="dark"] body h1 {
 .sl-chip[aria-pressed="true"] {
   background: var(--sl-active-bg);
   color: var(--sl-active-fg);
-  border: 2px solid var(--sl-fg);
+  border-color: var(--sl-fg);
+  box-shadow: inset 0 0 0 1px var(--sl-fg);
   font-weight: 700;
 }
-.sl-picker-count { margin: 0.25rem 0; color: var(--sl-muted); }
+.sl-picker-count { margin: 0.5rem 0 0.25rem; color: var(--sl-muted); font-size: 0.9rem; }
+/* The list reads like a book's contents: ruled lines, no button boxes. */
 .sl-puzzle-list {
   list-style: none;
   padding: 0;
   margin: 0;
   max-height: 22rem;
   overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
+  border-top: 1px solid var(--sl-paper-line);
 }
+.sl-puzzle-list li { border-bottom: 1px solid var(--sl-paper-line); }
 .sl-puzzle {
   width: 100%;
+  min-height: 44px;
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   gap: 0 0.5rem;
+  padding: 0.35rem 0.5rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   text-align: left;
 }
-.sl-puzzle-id { font-weight: 700; font-variant-numeric: tabular-nums; }
+.sl-puzzle-id {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
 .sl-puzzle-tags { flex-basis: 100%; font-size: 0.85rem; color: var(--sl-muted); }
-.sl-puzzle[aria-current="true"] { border: 2px solid var(--sl-sel-ring); box-shadow: inset 4px 0 0 var(--sl-sel-ring); }
-/* Solved: a check mark and the word, plus a tinted background (N8). */
+.sl-puzzle[aria-current="true"] { box-shadow: inset 4px 0 0 var(--sl-sel-ring); background: var(--sl-peer); }
+/* Solved: a check mark, the word and the date, plus a green tint (N8).
+   In progress: a pencil and the words. */
 .sl-puzzle.sl-is-solved { background: var(--sl-done); }
-.sl-puzzle-solved { font-weight: 700; }
+.sl-puzzle-solved,
+.sl-puzzle-playing { margin-left: auto; font-size: 0.85rem; font-weight: 700; }
+.sl-puzzle-solved + .sl-puzzle-tags,
+.sl-puzzle-playing + .sl-puzzle-tags { margin-top: 0; }
+.sl-puzzle-playing + .sl-puzzle-solved { margin-left: 0; }
+.sl-puzzle-playing { color: var(--sl-pen); }
 
 /* Review after solving (F19): a read-only board that pages through the
    solver's moves. The move's cells get a thick frame, the pattern's cells a
