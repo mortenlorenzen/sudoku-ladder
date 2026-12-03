@@ -52,7 +52,15 @@ const review = createReview(document.getElementById("review"), { t });
 const celebration = createCelebration(document.getElementById("celebrate"), { t, storage: browserStorage() });
 // Off after an import, so the reload does not write the old game back.
 let saving = true;
-const save = () => saving && store.saveGame(current.id, board.snapshot());
+// The picker marks games in progress, so it is redrawn when that changes.
+let playing = false;
+const save = () => {
+  if (!saving) return;
+  store.saveGame(current.id, board.snapshot());
+  const now = store.isPlaying(current.id);
+  if (now !== playing) picker?.render();
+  playing = now;
+};
 const board = createBoard(document.getElementById("board"), {
   puzzle: current,
   saved: savedGame(current),
@@ -68,6 +76,7 @@ const board = createBoard(document.getElementById("board"), {
   },
 });
 store.setCurrent(current.id);
+playing = store.isPlaying(current.id);
 if (board.state.solved) review.show(current);
 showInfo(current);
 // The time is saved when the page is closed or hidden (F20).
@@ -77,7 +86,8 @@ picker = createPicker(document.getElementById("picker"), {
   bank,
   t,
   current: current.id,
-  isSolved: (id) => store.isSolved(id),
+  solvedAt: (id) => store.solvedAt(id),
+  isPlaying: (id) => store.isPlaying(id),
   onPick: (p) => {
     save();
     current = p;

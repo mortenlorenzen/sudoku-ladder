@@ -1,5 +1,5 @@
 // N7: works portrait and landscape from 320 CSS px; F14: every button under
-// the board is at least 44x44 CSS px.
+// the board is at least 44x44 CSS px; the picker's filter chips at least 30.
 import { test, expect } from "@playwright/test";
 
 const viewports = [
@@ -21,14 +21,23 @@ async function checkLayout(page) {
     expect(s.width, `${s.label} width`).toBeGreaterThanOrEqual(44);
     expect(s.height, `${s.label} height`).toBeGreaterThanOrEqual(44);
   }
-  // The picker's chips and the first list items (F5) are touch targets too.
-  const picker = await page.locator(".sl-chip, .sl-puzzle-list li:nth-child(-n+3) .sl-puzzle").evaluateAll((els) =>
-    els.map((e) => ({ label: e.dataset.id ?? e.textContent, ...e.getBoundingClientRect().toJSON() })),
+  // The first list items of the picker (F5) are touch targets too. The filter
+  // chips are smaller on purpose (owner's wish), but above WCAG 2.5.8's 24 px.
+  const rows = await page.locator(".sl-puzzle-list li:nth-child(-n+3) .sl-puzzle").evaluateAll((els) =>
+    els.map((e) => ({ label: e.dataset.id, ...e.getBoundingClientRect().toJSON() })),
   );
-  expect(picker.length).toBeGreaterThan(3);
-  for (const s of picker) {
+  expect(rows.length).toBe(3);
+  for (const s of rows) {
     expect(s.width, `${s.label} width`).toBeGreaterThanOrEqual(44);
     expect(s.height, `${s.label} height`).toBeGreaterThanOrEqual(44);
+  }
+  const chips = await page.locator(".sl-chip").evaluateAll((els) =>
+    els.map((e) => ({ label: e.textContent, ...e.getBoundingClientRect().toJSON() })),
+  );
+  expect(chips.length).toBeGreaterThan(3);
+  for (const s of chips) {
+    expect(s.width, `${s.label} width`).toBeGreaterThanOrEqual(30);
+    expect(s.height, `${s.label} height`).toBeGreaterThanOrEqual(30);
   }
   const grid = await page.locator(".sl-grid").boundingBox();
   expect(grid.x).toBeGreaterThanOrEqual(0);
@@ -105,4 +114,15 @@ test("N7/F14: the review after solving fits at 320 px, with buttons of at least 
   }
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow, "no horizontal scrolling").toBeLessThanOrEqual(0);
+});
+
+test("F5: the puzzle book's filters take less than half of an iPhone 12 screen", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto("./");
+  await expect(page.locator(".sl-chip").first()).toBeVisible();
+  const top = await page.locator(".sl-filter-phase").boundingBox();
+  const tags = await page.locator(".sl-filter-tags").boundingBox();
+  expect(tags.y + tags.height - top.y).toBeLessThan(664 / 2);
+  // Phase and status share a line.
+  expect(Math.abs((await page.locator(".sl-filter-status").boundingBox()).y - top.y)).toBeLessThan(2);
 });

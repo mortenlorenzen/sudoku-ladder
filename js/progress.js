@@ -147,6 +147,18 @@ function checkResults(results) {
   }
 }
 
+/**
+ * True for a saved game with at least one digit or note written and at least
+ * one empty cell. Opening a puzzle saves it at once, so an untouched game does
+ * not count as started.
+ */
+export function isStarted(data) {
+  if (!data || typeof data.values !== "string" || typeof data.givens !== "string") return false;
+  if (!data.values.includes("0")) return false;
+  const notes = (list) => Array.isArray(list) && list.some((m) => m !== 0);
+  return data.values !== data.givens || notes(data.snyder) || notes(data.candidates);
+}
+
 // --- the store over localStorage ---------------------------------------------
 
 function read(storage, key, fallback) {
@@ -203,6 +215,15 @@ export function createStore(storage) {
     },
     isSolved(id) {
       return (this.results()[id]?.length ?? 0) > 0;
+    },
+    /** When the puzzle was last solved (ISO string), or null. */
+    solvedAt(id) {
+      const list = this.results()[id] ?? [];
+      return list.length ? list[list.length - 1].solved_at : null;
+    },
+    /** A saved game that has been started but is not finished. */
+    isPlaying(id) {
+      return isStarted(this.game(id));
     },
     lastExport: () => get(KEY_LAST_EXPORT, null),
     setLastExport: (iso) => set(KEY_LAST_EXPORT, iso),
