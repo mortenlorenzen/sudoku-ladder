@@ -183,3 +183,22 @@ test("N8: givens and Pen digits differ by weight, not only colour", async ({ pag
   expect(await weight(0)).toBeGreaterThanOrEqual(700);
   expect(await weight(2)).toBeLessThanOrEqual(400);
 });
+
+// The technique pictures in the filter help: tabs, buttons and figures.
+for (const scheme of ["light", "dark"]) {
+  test(`N8: no axe violations in the technique pictures, ${scheme} theme`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.goto("./");
+    await expect(page.locator(".sl-cell")).toHaveCount(81);
+    await page.locator(".sl-filters-tags summary").click();
+    await page.locator('.sl-tech-tab[data-phase="3"]').click();
+    await page.locator('.sl-tech-pick[data-tag="naked-pair"]').click();
+    await expect(page.locator(".sl-tech-fig svg")).toHaveCount(2);
+    await page.addScriptTag({ path: axePath });
+    const result = await page.evaluate(() =>
+      // eslint-disable-next-line no-undef
+      axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] } }),
+    );
+    expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+  });
+}
