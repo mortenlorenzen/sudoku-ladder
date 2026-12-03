@@ -19,6 +19,7 @@ import {
   needsReminder,
   exportFileName,
   resultOf,
+  isStarted,
 } from "../../js/progress.js";
 import { writeServiceWorker, cacheList } from "../../scripts/post-render.mjs";
 
@@ -133,6 +134,34 @@ test("F20: the store saves games, the current puzzle and results, and survives b
   assert.equal(mem.current(), "p0003"); // kept in memory for the visit
   assert.ok(mem.isSolved("p0003"));
   assert.doesNotThrow(() => mem.exportData(0));
+});
+
+test("F5: solved date and in-progress status for the picker", () => {
+  const store = createStore(memory());
+  assert.equal(store.solvedAt("p0001"), null);
+  store.addResult("p0001", { solved_at: "2026-11-30T10:00:00.000Z", time_ms: 1, hints: [], notation: 0 });
+  store.addResult("p0001", { solved_at: "2026-12-02T09:00:00.000Z", time_ms: 1, hints: [], notation: 0 });
+  assert.equal(store.solvedAt("p0001"), "2026-12-02T09:00:00.000Z", "the latest solve");
+
+  // Opening a puzzle saves an untouched game: not in progress yet.
+  const fresh = encodeGame(createGame(p), p.givens);
+  assert.equal(isStarted(fresh), false);
+  store.saveGame(p.id, fresh);
+  assert.equal(store.isPlaying(p.id), false);
+
+  const g = createGame(p);
+  input(g, empties[0], Number(p.solution[empties[0]]), "pen");
+  store.saveGame(p.id, encodeGame(g, p.givens));
+  assert.equal(store.isPlaying(p.id), true, "one digit written");
+
+  const notes = createGame(p);
+  input(notes, empties[0], 4, "snyder");
+  assert.equal(isStarted(encodeGame(notes, p.givens)), true, "a note counts too");
+
+  const done = { ...encodeGame(g, p.givens), values: p.solution };
+  assert.equal(isStarted(done), false, "a full board is not in progress");
+  assert.equal(isStarted(null), false);
+  assert.equal(isStarted({ x: 1 }), false);
 });
 
 test("F21: export, parse and replace give back the same data", () => {

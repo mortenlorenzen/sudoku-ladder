@@ -1,8 +1,9 @@
-// The puzzle picker (PRD F5): filter by phase and by one or more tags, sorted
-// by phase and then phase_breaks, solved puzzles marked. All text comes from
-// the language file via t() (N10). The filter and sort logic is in bank.js.
+// The puzzle picker (PRD F5), dressed as a puzzle book: filter by phase, by
+// status (solved, in progress) and by one or more tags, sorted by phase and
+// then phase_breaks, solved puzzles marked with their date. All text comes
+// from the language file via t() (N10). The filter and sort logic is in bank.js.
 
-import { bankPhases, bankTags, pickerList } from "./bank.js";
+import { bankPhases, bankTags, pickerList, STATUSES } from "./bank.js";
 
 function el(tag, attrs = {}, children = []) {
   const node = document.createElement(tag);
@@ -27,50 +28,76 @@ export function phaseLabel(t, puzzle) {
 /** Technique names are fixed terms (N10); they still live in the language file. */
 export const tagLabel = (t, tag) => t(`technique.${tag}`);
 
-export function createPicker(root, { bank, t, onPick, isSolved = () => false, current = null }) {
-  const state = { phases: new Set(), tags: new Set(), current };
+/** "3. dec. 2026" in the page's language. */
+export function shortDate(iso, lang = globalThis.document?.documentElement.lang || "da") {
+  return new Date(iso).toLocaleDateString(lang, { day: "numeric", month: "short", year: "numeric" });
+}
+
+export function createPicker(root, { bank, t, onPick, solvedAt = () => null, isPlaying = () => false, current = null }) {
+  const state = { phases: new Set(), tags: new Set(), status: new Set(), current };
   const phases = bankPhases(bank);
   const tags = bankTags(bank);
+  const statusOf = (id) => [solvedAt(id) && "solved", isPlaying(id) && "playing"].filter(Boolean);
 
   const chip = (kind, value, label) =>
     el("button", { type: "button", class: "sl-chip", [`data-${kind}`]: String(value), "aria-pressed": "false", text: label });
 
-  const phaseChips = phases.map((p) => chip("phase", p, t("picker.phase", { phase: p })));
+  // Under the legend "Fase" a phase chip only needs its number; the full name
+  // is its accessible name.
+  const phaseChips = phases.map((p) => {
+    const b = chip("phase", p, String(p));
+    b.setAttribute("aria-label", t("picker.phase", { phase: p }));
+    return b;
+  });
+  const statusChips = STATUSES.map((s) => chip("status", s, `${t(`picker.${s}.mark`)} ${t(`picker.status.${s}`)}`));
   const tagChips = tags.map((tag) => chip("tag", tag, tagLabel(t, tag)));
 
-  const phaseGroup = el("fieldset", { class: "sl-filter sl-filter-phase" }, [
-    el("legend", { text: t("picker.filter.phase") }),
-    el("div", { class: "sl-chips" }, phaseChips),
-  ]);
-  const tagGroup = el("fieldset", { class: "sl-filter sl-filter-tags" }, [
-    el("legend", { text: t("picker.filter.tags") }),
-    el("div", { class: "sl-chips" }, tagChips),
-  ]);
+  const group = (name, legend, chips) =>
+    el("fieldset", { class: `sl-filter sl-filter-${name}` }, [el("legend", { text: legend }), el("div", { class: "sl-chips" }, chips)]);
   const count = el("p", { class: "sl-picker-count", role: "status", "aria-live": "polite" });
   const list = el("ol", { class: "sl-puzzle-list", "aria-label": t("picker.list") });
   const heading = el("h2", { class: "sl-picker-title", text: t("picker.title") });
-  root.replaceChildren(heading, phaseGroup, tagGroup, count, list);
-  root.classList.add("sl-picker");
+  const subtitle = el("p", { class: "sl-book-sub", text: t("picker.subtitle", { n: bank.length }) });
+  root.replaceChildren(
+    heading,
+    subtitle,
+    el("div", { class: "sl-filter-row" }, [
+      group("phase", t("picker.filter.phase"), phaseChips),
+      group("status", t("picker.filter.status"), statusChips),
+    ]),
+    group("tags", t("picker.filter.tags"), tagChips),
+    count,
+    list,
+  );
+  root.classList.add("sl-picker", "sl-book");
 
   function render() {
     for (const b of phaseChips) b.setAttribute("aria-pressed", String(state.phases.has(Number(b.dataset.phase))));
+    for (const b of statusChips) b.setAttribute("aria-pressed", String(state.status.has(b.dataset.status)));
     for (const b of tagChips) b.setAttribute("aria-pressed", String(state.tags.has(b.dataset.tag)));
 
-    const shown = pickerList(bank, { phases: [...state.phases], tags: [...state.tags] });
+    const shown = pickerList(bank, { phases: [...state.phases], tags: [...state.tags], status: [...state.status], statusOf });
     count.textContent = shown.length === 0 ? t("picker.empty") : t("picker.count", { n: shown.length });
 
     list.replaceChildren(
       ...shown.map((p) => {
-        const solved = isSolved(p.id);
+        const solved = solvedAt(p.id);
+        const playing = isPlaying(p.id);
         const parts = [
           el("span", { class: "sl-puzzle-id", text: p.id }),
           el("span", { class: "sl-puzzle-phase", text: phaseLabel(t, p) }),
-          el("span", { class: "sl-puzzle-tags", text: p.techniques.map((tag) => tagLabel(t, tag)).join(", ") }),
         ];
-        // Solved is marked by a sign and a word, not by colour alone (N8).
-        if (solved) parts.push(el("span", { class: "sl-puzzle-solved", text: `${t("picker.solved.mark")} ${t("picker.solved")}` }));
+        // Status is marked by a sign and words, not by colour alone (N8).
+        if (playing) parts.push(el("span", { class: "sl-puzzle-playing", text: `${t("picker.playing.mark")} ${t("picker.playing")}` }));
+        if (solved) {
+          parts.push(
+            el("span", { class: "sl-puzzle-solved", text: `${t("picker.solved.mark")} ${t("picker.solved.on", { date: shortDate(solved) })}` }),
+          );
+        }
+        parts.push(el("span", { class: "sl-puzzle-tags", text: p.techniques.map((tag) => tagLabel(t, tag)).join(", ") }));
         const btn = el("button", { type: "button", class: "sl-puzzle", "data-id": p.id }, parts);
         if (solved) btn.classList.add("sl-is-solved");
+        if (playing) btn.classList.add("sl-is-playing");
         if (p.id === state.current) btn.setAttribute("aria-current", "true");
         return el("li", {}, [btn]);
       }),
@@ -83,6 +110,7 @@ export function createPicker(root, { bank, t, onPick, isSolved = () => false, cu
     const btn = e.target.closest("button");
     if (!btn || !root.contains(btn)) return;
     if (btn.dataset.phase) toggle(state.phases, Number(btn.dataset.phase));
+    else if (btn.dataset.status) toggle(state.status, btn.dataset.status);
     else if (btn.dataset.tag) toggle(state.tags, btn.dataset.tag);
     else if (btn.dataset.id) {
       state.current = btn.dataset.id;
