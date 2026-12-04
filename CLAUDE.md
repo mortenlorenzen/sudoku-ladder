@@ -34,6 +34,7 @@ Kræver Node 22+, Quarto 1.11.9 og `npx playwright install --with-deps webkit`.
 | `tests/fixtures/` | Opgaver med kendt vurdering til solverens tests: `phase1.json` (trin 3) og `ladder.json` (en pr. række i 4.1.2 med hint på fire niveauer, trin 6) |
 | `tests/browser/` | Playwright-tests mod `_site`, serveret under `/sudoku-ladder/` af `tests/serve.mjs` |
 | `.github/workflows/` | `test.yml` (check `test` på PR) og `build-site.yml` (tests, render, udgiv ved push til `main`) |
+| `docs/book/` | Bog på engelsk om teori og metoder til at lave sudokuer (ikke en del af sitet). Eksperimenterne i kapitel 9 kan køres igen med scripts i `docs/book/tools/` |
 | `specs/` | Spec-first-dokumenter, se nedenfor |
 
 ## Regler
