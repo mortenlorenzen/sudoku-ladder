@@ -210,6 +210,7 @@
   "about.4": "Alle 900 opgaver har præcis én løsning og kan løses uden at gætte.",
   "about.5": "Open source under MIT-licensen.",
   "about.6": "Testet i Safari på iPhone og Mac (Safari 16 eller nyere).",
+  "about.paper": "Læs om sudokuer, der føles gode, og de seks spillerprofiler (paper på engelsk)",
   "about.tech": "Teknikken bag",
   "about.tech.1": "En statisk HTML-side bygget med Quarto og udgivet på GitHub Pages. Der er ingen server bag.",
   "about.tech.2": "Spillet er skrevet i ren JavaScript uden eksterne biblioteker.",

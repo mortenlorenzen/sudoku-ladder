@@ -4,14 +4,13 @@ En sudoku-app i browseren, der træner progression i stedet for sværhedsgrad: f
 
 ## Status (december 2026)
 
-**Hvad har vi lavet.** En sudoku-app, der virker offline på telefon og computer og er nem at dele: det er bare et link. Den har 3 × 300 opgaver, én bank pr. fase. Ved siden af ligger en bog på engelsk ([docs/book/](docs/book/)) med teori og praksis om at skabe gode sudokuer til forskellige spillerprofiler.
+**Hvad har vi lavet.** En sudoku-app, der virker offline på telefon og computer og er nem at dele: det er bare et link. Den har 3 × 300 opgaver, én bank pr. fase. Ved siden af ligger en bog på engelsk ([docs/book/](docs/book/)) med teori og praksis om at skabe gode sudokuer til forskellige spillerprofiler. Et kort paper på engelsk til spillerne, [Sudokus that feel good](paper.qmd), ligger i appen.
 
 **Hvad er vi i gang med.** Byggetrin 8 (deling af enkelte opgaver, egne opgaver, statistik) er bevidst udskudt. Fokus er nu sudokuer, der føles gode at spille, målrettet forskellige spillerprofiler.
 
 **Hvad vil vi lave.**
 - Nye opgaver efter bogens analyse, hvor målretning tæller mere end mængde.
 - Flere opgavebøger i appen, fx én pr. spillerprofil.
-- Et kort paper på engelsk til spillerne om Sudoku Ladder og sudokuer, der føles gode.
 - Flere spillere og en god spiloplevelse, der får dem til at komme igen.
 
 Kravene står i [docs/sudoku-app-prd.md](docs/sudoku-app-prd.md), og fremdriften i [specs/roadmap.md](specs/roadmap.md).
