@@ -270,5 +270,5 @@ test("1.3: the page text is ordered intro, board, note modes, puzzles, filter he
   );
   expect([...order].sort((a, b) => a - b)).toEqual(order);
   const picker = await page.locator(".sl-picker > *").evaluateAll((els) => els.map((e) => e.className));
-  expect(picker.slice(0, 3)).toEqual(["sl-picker-title", "sl-book-sub", "sl-filter-row"]);
+  expect(picker.slice(0, 4)).toEqual(["sl-filter sl-filter-books", "sl-picker-title", "sl-book-sub", "sl-filter-row"]);
 });

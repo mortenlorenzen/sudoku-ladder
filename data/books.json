@@ -2,10 +2,33 @@
   {
     "id": "ladder",
     "file": "data/puzzles.json",
-    "title": { "da": "Opgavebogen", "en": "The puzzle book" },
+    "title": {
+      "da": "Opgavebogen",
+      "en": "The puzzle book"
+    },
     "description": {
       "da": "{n} opgaver i tre faser, fra de letteste til de sværeste.",
       "en": "{n} puzzles in three phases, from the easiest to the hardest."
     }
+  },
+  {
+    "id": "profiles",
+    "file": "data/books/profiles.json",
+    "title": {
+      "da": "Find din profil",
+      "en": "Find your profile"
+    },
+    "description": {
+      "da": "{n} opgaver til seks spillerprofiler. Prøv et par af hver, og find den, der passer dig.",
+      "en": "{n} puzzles for six player profiles. Try a few of each and find the one that fits you."
+    },
+    "profiles": [
+      "newcomer",
+      "relaxer",
+      "improver",
+      "speed",
+      "expert",
+      "aesthete"
+    ]
   }
 ]
