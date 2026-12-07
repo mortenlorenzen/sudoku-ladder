@@ -85,3 +85,5 @@ Uddrag af `docs/sudoku-app-prd.md` afsnit 6. PRD'en gælder, hvis de to er uenig
 | 2026-12-07 | En bogs titel og beskrivelse står i `data/books.json` pr. sprog, ikke i `i18n/da.json` | Teksten følger bogen, så en bog kan tilføjes uden at ændre koden; profilernes navne står i sprogfilen, fordi de går igen på tværs af bøger |
 | 2026-12-07 | Opgave-id'er er unikke på tværs af bøger (`checkBooks`) | Gemte spil, resultater og eksportfilen er nøglet på opgave-id; så virker de uændret for alle bøger |
 | 2026-12-07 | Paperet til spillerne er en engelsk Markdown-side (`paper.qmd`, `lang: en`) med sin egen top; teksten står i dokumentet, ikke i `i18n/da.json` | Det er et dokument, ikke brugerflade (N10 gælder appens tekst), og det er kun på engelsk. Kun linket fra forsiden er brugerfladetekst og står i sprogfilen. Siden bruger ingen JavaScript; temaet sættes af `head.html` |
+| 2026-12-07 | Følelsesmål og profilopskrifter ligger i `scripts/feel.mjs`, ikke i `js/` | De bruges kun, når bogen laves og testes; appen viser profilen, ikke målene |
+| 2026-12-07 | Profilbogens id'er er `f01`–`f28` | Kort og unikt på tværs af bøger; `p` er bankens |
