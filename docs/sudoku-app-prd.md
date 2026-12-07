@@ -313,6 +313,8 @@ Byggetrinene er ikke det samme som løsningsfaserne. Hvert byggetrin efterlader 
 | 7 | Offline og tilstand: service worker, manifest, localStorage, eksport/import, "ny version" | F20, F21, N1, N2, N5 | Playwright åbner appen, spiller nogle træk, slår netværket fra, genindlæser og finder spillet bevaret. iPhone testes af ejeren (11.3) |
 | 8 | Deling, egne opgaver, statistik | F6, F22, F23 | Et link med `?p=` åbner opgaven, også offline. En egen opgave med 0 eller 2 løsninger afvises. Statistikken viser de rigtige tal for et kendt sæt gemte spil |
 
+**Trin 8 er udskudt (december 2026).** Ejeren har valgt at prioritere opgaver, der føles gode at spille og er målrettet forskellige spillerprofiler (se `docs/book/`), før trin 8. Kalibreringen i 11.3, der står til "efter byggetrin 8", kan derfor ske, før trin 8 er bygget.
+
 ---
 
 ## 8. Åbne spørgsmål
