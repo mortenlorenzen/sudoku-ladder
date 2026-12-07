@@ -1,9 +1,14 @@
 // The puzzle picker (PRD F5), dressed as a puzzle book: filter by phase, by
 // status (solved, in progress) and by one or more tags, sorted by phase and
-// then phase_breaks, solved puzzles marked with their date. All text comes
-// from the language file via t() (N10). The filter and sort logic is in bank.js.
+// then phase_breaks, solved puzzles marked with their date. With more than
+// one book, a row of book buttons switches between them; a book with player
+// profiles also filters and groups by profile. All UI text comes from the
+// language file via t() (N10); a book's title and description come from
+// data/books.json. The filter and sort logic is in bank.js.
 
-import { bankPhases, bankTags, pickerList, STATUSES } from "./bank.js";
+import { bankPhases, bankTags, bankProfiles, pickerList, STATUSES } from "./bank.js";
+import { bookText } from "./books.js";
+import { translate } from "./i18n.js";
 
 function el(tag, attrs = {}, children = []) {
   const node = document.createElement(tag);
@@ -25,6 +30,9 @@ export function phaseLabel(t, puzzle) {
   return `${phase} · ${breaks}`;
 }
 
+/** A profile's name, e.g. "Nybegynder". */
+export const profileLabel = (t, profile) => t(`profile.${profile}.name`);
+
 /** Technique names are fixed terms (N10); they still live in the language file. */
 export const tagLabel = (t, tag) => t(`technique.${tag}`);
 
@@ -33,60 +41,84 @@ export function shortDate(iso, lang = globalThis.document?.documentElement.lang 
   return new Date(iso).toLocaleDateString(lang, { day: "numeric", month: "short", year: "numeric" });
 }
 
-export function createPicker(root, { bank, t, onPick, solvedAt = () => null, isPlaying = () => false, current = null }) {
-  const state = { phases: new Set(), tags: new Set(), status: new Set(), current };
-  const phases = bankPhases(bank);
-  const tags = bankTags(bank);
+export function createPicker(
+  root,
+  { books, book = books[0].id, lang = "da", t, onPick, solvedAt = () => null, isPlaying = () => false, current = null },
+) {
+  const state = { book, profiles: new Set(), phases: new Set(), tags: new Set(), status: new Set(), current };
   const statusOf = (id) => [solvedAt(id) && "solved", isPlaying(id) && "playing"].filter(Boolean);
-
   const chip = (kind, value, label) =>
     el("button", { type: "button", class: "sl-chip", [`data-${kind}`]: String(value), "aria-pressed": "false", text: label });
-
-  // Under the legend "Fase" a phase chip only needs its number; the full name
-  // is its accessible name.
-  const phaseChips = phases.map((p) => {
-    const b = chip("phase", p, String(p));
-    b.setAttribute("aria-label", t("picker.phase", { phase: p }));
-    return b;
-  });
-  const statusChips = STATUSES.map((s) => chip("status", s, `${t(`picker.${s}.mark`)} ${t(`picker.status.${s}`)}`));
-  const tagChips = tags.map((tag) => chip("tag", tag, tagLabel(t, tag)));
-
   const group = (name, legend, chips) =>
     el("fieldset", { class: `sl-filter sl-filter-${name}` }, [el("legend", { text: legend }), el("div", { class: "sl-chips" }, chips)]);
-  const count = el("p", { class: "sl-picker-count", role: "status", "aria-live": "polite" });
-  const list = el("ol", { class: "sl-puzzle-list", "aria-label": t("picker.list") });
-  const heading = el("h2", { class: "sl-picker-title", text: t("picker.title") });
-  const subtitle = el("p", { class: "sl-book-sub", text: t("picker.subtitle", { n: bank.length }) });
-  root.replaceChildren(
-    heading,
-    subtitle,
-    el("div", { class: "sl-filter-row" }, [
-      group("phase", t("picker.filter.phase"), phaseChips),
-      group("status", t("picker.filter.status"), statusChips),
-    ]),
-    group("tags", t("picker.filter.tags"), tagChips),
-    count,
-    list,
-  );
-  root.classList.add("sl-picker", "sl-book");
+
+  // The book row is only there when there is more than one book.
+  const bookChips = books.map((b) => chip("book", b.id, bookText(b, "title", lang)));
+  const bookRow = books.length > 1 ? group("books", t("picker.filter.book"), bookChips) : null;
+
+  let bank, profileOrder, phaseChips, statusChips, tagChips, profileChips, profileNote, count, list;
+
+  // Builds the book's title, filters and list; filters start empty.
+  function open(id) {
+    const b = books.find((x) => x.id === id) ?? books[0];
+    state.book = b.id;
+    bank = b.puzzles;
+    profileOrder = bankProfiles(bank, b.profiles ?? []);
+    for (const set of [state.profiles, state.phases, state.tags, state.status]) set.clear();
+
+    // Under the legend "Fase" a phase chip only needs its number; the full
+    // name is its accessible name.
+    phaseChips = bankPhases(bank).map((p) => {
+      const c = chip("phase", p, String(p));
+      c.setAttribute("aria-label", t("picker.phase", { phase: p }));
+      return c;
+    });
+    statusChips = STATUSES.map((s) => chip("status", s, `${t(`picker.${s}.mark`)} ${t(`picker.status.${s}`)}`));
+    tagChips = bankTags(bank).map((tag) => chip("tag", tag, tagLabel(t, tag)));
+    profileChips = profileOrder.map((p) => chip("profile", p, profileLabel(t, p)));
+    profileNote = el("p", { class: "sl-profile-note", hidden: "" });
+    count = el("p", { class: "sl-picker-count", role: "status", "aria-live": "polite" });
+    list = el("ol", { class: "sl-puzzle-list", "aria-label": t(profileOrder.length ? "picker.list.profile" : "picker.list") });
+
+    const description = translate({}, bookText(b, "description", lang), { n: bank.length });
+    root.replaceChildren(
+      ...(bookRow ? [bookRow] : []),
+      el("h2", { class: "sl-picker-title", text: bookText(b, "title", lang) }),
+      el("p", { class: "sl-book-sub", text: description }),
+      ...(profileChips.length ? [group("profiles", t("picker.filter.profile"), profileChips), profileNote] : []),
+      el("div", { class: "sl-filter-row" }, [
+        group("phase", t("picker.filter.phase"), phaseChips),
+        group("status", t("picker.filter.status"), statusChips),
+      ]),
+      group("tags", t("picker.filter.tags"), tagChips),
+      count,
+      list,
+    );
+  }
 
   function render() {
-    for (const b of phaseChips) b.setAttribute("aria-pressed", String(state.phases.has(Number(b.dataset.phase))));
-    for (const b of statusChips) b.setAttribute("aria-pressed", String(state.status.has(b.dataset.status)));
-    for (const b of tagChips) b.setAttribute("aria-pressed", String(state.tags.has(b.dataset.tag)));
+    for (const c of bookChips) c.setAttribute("aria-pressed", String(c.dataset.book === state.book));
+    for (const c of profileChips) c.setAttribute("aria-pressed", String(state.profiles.has(c.dataset.profile)));
+    for (const c of phaseChips) c.setAttribute("aria-pressed", String(state.phases.has(Number(c.dataset.phase))));
+    for (const c of statusChips) c.setAttribute("aria-pressed", String(state.status.has(c.dataset.status)));
+    for (const c of tagChips) c.setAttribute("aria-pressed", String(state.tags.has(c.dataset.tag)));
 
-    const shown = pickerList(bank, { phases: [...state.phases], tags: [...state.tags], status: [...state.status], statusOf });
+    // One chosen profile shows what kind of player it is for.
+    const one = state.profiles.size === 1 ? [...state.profiles][0] : null;
+    profileNote.hidden = !one;
+    profileNote.textContent = one ? t(`profile.${one}.short`) : "";
+
+    const filter = { profiles: [...state.profiles], phases: [...state.phases], tags: [...state.tags], status: [...state.status], statusOf };
+    const shown = pickerList(bank, filter, profileOrder);
     count.textContent = shown.length === 0 ? t("picker.empty") : t("picker.count", { n: shown.length });
 
     list.replaceChildren(
       ...shown.map((p) => {
         const solved = solvedAt(p.id);
         const playing = isPlaying(p.id);
-        const parts = [
-          el("span", { class: "sl-puzzle-id", text: p.id }),
-          el("span", { class: "sl-puzzle-phase", text: phaseLabel(t, p) }),
-        ];
+        const parts = [el("span", { class: "sl-puzzle-id", text: p.id })];
+        if (p.profile) parts.push(el("span", { class: "sl-puzzle-profile", text: profileLabel(t, p.profile) }));
+        parts.push(el("span", { class: "sl-puzzle-phase", text: phaseLabel(t, p) }));
         // Status is marked by a sign and words, not by colour alone (N8).
         if (playing) parts.push(el("span", { class: "sl-puzzle-playing", text: `${t("picker.playing.mark")} ${t("picker.playing")}` }));
         if (solved) {
@@ -109,7 +141,10 @@ export function createPicker(root, { bank, t, onPick, solvedAt = () => null, isP
   root.addEventListener("click", (e) => {
     const btn = e.target.closest("button");
     if (!btn || !root.contains(btn)) return;
-    if (btn.dataset.phase) toggle(state.phases, Number(btn.dataset.phase));
+    if (btn.dataset.book) {
+      if (btn.dataset.book !== state.book) open(btn.dataset.book);
+    } else if (btn.dataset.profile) toggle(state.profiles, btn.dataset.profile);
+    else if (btn.dataset.phase) toggle(state.phases, Number(btn.dataset.phase));
     else if (btn.dataset.status) toggle(state.status, btn.dataset.status);
     else if (btn.dataset.tag) toggle(state.tags, btn.dataset.tag);
     else if (btn.dataset.id) {
@@ -119,6 +154,8 @@ export function createPicker(root, { bank, t, onPick, solvedAt = () => null, isP
     render();
   });
 
+  root.classList.add("sl-picker", "sl-book");
+  open(state.book);
   render();
   return { state, render };
 }

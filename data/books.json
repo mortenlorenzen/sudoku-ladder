@@ -1,0 +1,11 @@
+[
+  {
+    "id": "ladder",
+    "file": "data/puzzles.json",
+    "title": { "da": "Opgavebogen", "en": "The puzzle book" },
+    "description": {
+      "da": "{n} opgaver i tre faser, fra de letteste til de sværeste.",
+      "en": "{n} puzzles in three phases, from the easiest to the hardest."
+    }
+  }
+]

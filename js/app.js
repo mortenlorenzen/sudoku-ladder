@@ -1,7 +1,8 @@
 import { pickLanguage, loadMessages, applyTranslations, translate } from "./i18n.js";
 import { createBoard } from "./board.js";
-import { loadBank, pickerList } from "./bank.js";
-import { createPicker, phaseLabel, tagLabel } from "./picker.js";
+import { pickerList } from "./bank.js";
+import { loadBooks, bookOf } from "./books.js";
+import { createPicker, phaseLabel, tagLabel, profileLabel } from "./picker.js";
 import { createReview } from "./review.js";
 import { browserStorage } from "./settings.js";
 import { createStore, decodeGame, resultOf } from "./progress.js";
@@ -13,7 +14,7 @@ import { createTechniques } from "./techniques.js";
 
 const lang = pickLanguage(navigator.languages ?? [navigator.language]);
 document.documentElement.lang = lang;
-const [messages, bank] = await Promise.all([loadMessages(lang), loadBank()]);
+const [messages, books] = await Promise.all([loadMessages(lang), loadBooks()]);
 applyTranslations(document, messages);
 
 const t = (key, params) => translate(messages, key, params);
@@ -24,7 +25,8 @@ createTechniques(document.getElementById("techniques"), { t });
 
 // F20: progress is saved in the browser after every action.
 const store = createStore(browserStorage());
-const byId = new Map(bank.map((p) => [p.id, p]));
+// Puzzle ids are unique across books (checkBooks), so progress is kept by id.
+const byId = new Map(books.flatMap((b) => b.puzzles.map((p) => [p.id, p])));
 
 // A saved game for the puzzle, or null when there is none or it cannot be read.
 function savedGame(puzzle, { unsolvedOnly = false } = {}) {
@@ -74,11 +76,17 @@ function gameToOpen(puzzle) {
 const info = document.getElementById("puzzle-info");
 const showInfo = (p) => {
   info.dataset.id = p.id;
-  info.textContent = [t("puzzle.current", { id: p.id }), phaseLabel(t, p), p.techniques.map((tag) => tagLabel(t, tag)).join(", ")].join(" · ");
+  info.textContent = [
+    t("puzzle.current", { id: p.id }),
+    ...(p.profile ? [profileLabel(t, p.profile)] : []),
+    phaseLabel(t, p),
+    p.techniques.map((tag) => tagLabel(t, tag)).join(", "),
+  ].join(" · ");
 };
 
-// The last puzzle played comes back as it was left, solved or not.
-let current = byId.get(store.current()) ?? pickerList(bank, {})[0];
+// The last puzzle played comes back as it was left, solved or not. The first
+// visit opens the first puzzle of the first book.
+let current = byId.get(store.current()) ?? pickerList(books[0].puzzles, {}, books[0].profiles)[0];
 let picker = null;
 let backup = null;
 // F19: the review of the solver's solution appears once the puzzle is solved.
@@ -119,7 +127,10 @@ showInfo(current);
 addEventListener("pagehide", save);
 
 picker = createPicker(document.getElementById("picker"), {
-  bank,
+  books,
+  // The book that holds the current puzzle is open.
+  book: bookOf(books, current.id).id,
+  lang,
   t,
   current: current.id,
   solvedAt: (id) => store.solvedAt(id),

@@ -531,6 +531,16 @@ html[data-theme="dark"] body h1 {
   font-variant-numeric: tabular-nums;
 }
 .sl-puzzle-tags { flex-basis: 100%; font-size: 0.85rem; color: var(--sl-muted); }
+.sl-puzzle-profile { font-weight: 700; }
+/* More than one book: a row of book buttons above the title. A book with
+   player profiles has a profile filter and a note on the chosen profile. */
+.sl-filter-books { padding-bottom: 0.4rem; margin-bottom: 0.5rem; border-bottom: 1px solid var(--sl-paper-line); }
+.sl-profile-note {
+  margin: 0 0 0.5rem;
+  padding-left: 0.6rem;
+  border-left: 3px solid var(--sl-accent);
+  font-size: 0.9rem;
+}
 .sl-puzzle[aria-current="true"] { box-shadow: inset 4px 0 0 var(--sl-sel-ring); background: var(--sl-peer); }
 /* Solved: a check mark, the word and the date, plus a green tint (N8).
    In progress: a pencil and the words. */
