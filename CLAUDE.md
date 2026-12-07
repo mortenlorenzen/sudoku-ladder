@@ -23,9 +23,10 @@ Kræver Node 22+, Quarto 1.11.9 og `npx playwright install --with-deps webkit`.
 |---|---|
 | `index.qmd`, `_quarto.yml` | Quarto-sitet (standardtema, ingen eksterne skrifttyper) |
 | `js/` | ES-moduler uden afhængigheder. `i18n.js` henter sprogfilen, `board.js` er brættet (tilstand og noteregler i `board-model.js`, taster i `keys.js`). `sudoku.js` er solveren (fase 1–3, a–g), `rate()` og `countSolutions()`. `hints.js` er hint-motoren og gennemgangens trin (ren logik), `review.js` gennemgangen efter løsning (DOM). `settings.js` gemmer indstillinger i localStorage. `progress.js` er gemt fremskridt, ur og eksportfil (ren logik), `backup.js` eksport/import og påmindelse (DOM), `offline.js` registrerer service workeren. `theme.js` er temakontakten i toppen, `celebrate.js` det tilfældige dyr ved løst opgave. `technique-figures.js` er data til teknikkernes billeder (ren logik), `techniques.js` tegner faner og SVG-billeder (DOM) |
-| `js/bank.js`, `js/picker.js` | Opgavebankens filter og sortering (ren logik) og opgavevælgeren (DOM) |
+| `js/bank.js`, `js/books.js`, `js/picker.js` | Filter og sortering (ren logik), indlæsning og tjek af bøgerne, og opgavebogen med bogknapper (DOM) |
 | `scripts/generate-puzzles.mjs` | Genererer `data/puzzles.json` med fast seed, 300 pr. fase: `node scripts/generate-puzzles.mjs` (tilføjer kun; `--fresh` starter forfra; ca. 3½ min.) |
 | `data/puzzles.json` | Opgavebanken (F1), committet. Banktesten i `tests/unit/bank.test.mjs` vurderer den igen |
+| `data/books.json` | Listen af opgavebøger: fil, titel og beskrivelse pr. sprog, evt. spillerprofiler. Første bog er `ladder` = `data/puzzles.json`. Opgave-id'er skal være unikke på tværs af bøger |
 | `sw.js`, `manifest.webmanifest`, `head.html`, `icons/` | Offline og installérbar (N1, N2). `scripts/post-render.mjs` skriver filliste og version ind i `_site/sw.js` efter `quarto render`. Ikonerne og logoet (`icons/logo.svg`) laves med `node scripts/make-icons.mjs`. `head.html` sætter også temaet før siden tegnes |
 | `fonts/` | Håndskriften Patrick Hand til Pen-tal (SIL OFL 1.1, licens i mappen), selv-hostet |
 | `css/board.css` | Brættets stil, lyst og mørkt tema (N8) |
