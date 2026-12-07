@@ -743,3 +743,27 @@ html[data-theme="dark"] body h1 {
 .sl-fig-ring { fill: none; stroke: var(--sl-pen); stroke-width: 0.9; }
 .sl-fig-struck { fill: var(--sl-error); }
 .sl-fig-cross { stroke: var(--sl-error); stroke-width: 1.3; }
+
+/* The paper for players (paper.qmd): a readable column of prose and tables
+   in both themes. Bootstrap's table colours are set per table, so they are
+   pointed at the theme's colours here (N8). */
+.sl-paper { max-width: 680px; line-height: 1.55; }
+.sl-paper-brand { font-size: 1.25rem; font-weight: 600; }
+.sl-paper .sl-paper-brand a { color: var(--sl-fg); text-decoration: none; }
+.sl-paper-title { font-size: 2rem; margin: 1rem 0 0.25rem; }
+.sl-paper-byline { color: var(--sl-muted); margin: 0 0 1rem; }
+.sl-paper-lead { font-size: 1.1rem; margin: 0 0 1.5rem; }
+.sl-paper h2 { font-size: 1.35rem; margin: 2rem 0 0.75rem; }
+.sl-paper table {
+  --bs-table-color: var(--sl-fg);
+  --bs-table-bg: transparent;
+  --bs-table-striped-color: var(--sl-fg);
+  --bs-table-border-color: var(--sl-btn-border);
+  color: var(--sl-fg);
+  font-size: 0.95rem;
+}
+.sl-paper a,
+.sl-about-paper a { color: var(--sl-pen); }
+.sl-about-paper { margin: 0.25rem 0 0.5rem; }
+html[data-theme="dark"] body .sl-paper h1,
+html[data-theme="dark"] body .sl-paper h2 { color: var(--sl-fg); }

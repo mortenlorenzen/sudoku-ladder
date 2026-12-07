@@ -22,6 +22,7 @@ Kræver Node 22+, Quarto 1.11.9 og `npx playwright install --with-deps webkit`.
 | Sti | Indhold |
 |---|---|
 | `index.qmd`, `_quarto.yml` | Quarto-sitet (standardtema, ingen eksterne skrifttyper) |
+| `paper.qmd` | Paperet til spillerne på engelsk ("Sudokus that feel good"), linket fra "Om Sudoku Ladder". Fortællingen fra bogen uden opskrifter |
 | `js/` | ES-moduler uden afhængigheder. `i18n.js` henter sprogfilen, `board.js` er brættet (tilstand og noteregler i `board-model.js`, taster i `keys.js`). `sudoku.js` er solveren (fase 1–3, a–g), `rate()` og `countSolutions()`. `hints.js` er hint-motoren og gennemgangens trin (ren logik), `review.js` gennemgangen efter løsning (DOM). `settings.js` gemmer indstillinger i localStorage. `progress.js` er gemt fremskridt, ur og eksportfil (ren logik), `backup.js` eksport/import og påmindelse (DOM), `offline.js` registrerer service workeren. `theme.js` er temakontakten i toppen, `celebrate.js` det tilfældige dyr ved løst opgave. `technique-figures.js` er data til teknikkernes billeder (ren logik), `techniques.js` tegner faner og SVG-billeder (DOM) |
 | `js/bank.js`, `js/books.js`, `js/picker.js` | Filter og sortering (ren logik), indlæsning og tjek af bøgerne, og opgavebogen med bogknapper (DOM) |
 | `scripts/generate-puzzles.mjs` | Genererer `data/puzzles.json` med fast seed, 300 pr. fase: `node scripts/generate-puzzles.mjs` (tilføjer kun; `--fresh` starter forfra; ca. 3½ min.) |
