@@ -22,6 +22,7 @@ import { formatBank } from "../../scripts/generate-puzzles.mjs";
 
 const read = (f) => JSON.parse(readFileSync(f, "utf8"));
 const catalog = read("data/library.json");
+const messages = read("i18n/da.json");
 const builtIn = read("data/books.json").map((b) => ({ ...b, puzzles: read(b.file) }));
 const books = catalog.map((e) => ({ ...e, puzzles: read(e.file) }));
 const KEYS = ["id", "givens", "solution", "phase", "phase_breaks", "techniques", "steps", "profile"];
@@ -40,6 +41,8 @@ test("the catalog has one book per profile of chapter 10, in order, each with 30
       assert.ok(e[field].da && e[field].en, `${e.id} ${field}`);
     }
     assert.match(e.description.da, /\{n\}/);
+    // One name per book: the book is called after its profile (owner, 2026-12-08).
+    assert.equal(e.title.da, messages[`profile.${e.id}.name`], e.id);
   }
 });
 

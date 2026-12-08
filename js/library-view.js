@@ -31,8 +31,9 @@ export function createLibrary(section, { catalog, lang = "da", t, base, fetchBoo
     const action = el("button", { type: "button", class: "sl-btn sl-library-action", "data-library": entry.id });
     const copy = el("button", { type: "button", class: "sl-btn sl-library-copy", "data-copy": entry.id, text: t("library.copy") });
     const status = el("p", { class: "sl-library-status", role: "status", "aria-live": "polite" });
-    const profiles = (entry.profiles ?? []).map((p) => t(`profile.${p}.name`));
     const title = bookText(entry, "title", lang);
+    // A book named after its profile does not repeat the name.
+    const profiles = (entry.profiles ?? []).map((p) => t(`profile.${p}.name`)).filter((name) => name !== title);
     const node = el("li", { class: "sl-library-book", "data-book": entry.id }, [
       el("h3", { class: "sl-library-title", text: title }),
       el("p", { class: "sl-library-meta", text: [...profiles, t("picker.count", { n: entry.count })].join(" · ") }),
