@@ -185,6 +185,20 @@ export function erase(game, i) {
   return commit(game, [{ i, before, after }]);
 }
 
+// Start again: every digit and note the player wrote is cleared, givens stay.
+// One undo step, so Undo brings it all back (owner's wish: no confirm dialog).
+export function clearAll(game) {
+  if (isSolved(game)) return false;
+  const empty = { value: 0, snyder: 0, candidates: 0 };
+  return commit(
+    game,
+    game.cells.flatMap((c, i) => (c.given ? [] : [{ i, before: snapshot(c), after: empty }])),
+  );
+}
+
+// True when the player has written anything that Start again would clear.
+export const hasEntries = (game) => game.cells.some((c) => !c.given && (c.value || c.snyder || c.candidates));
+
 export const canUndo = (game) => game.history.length > 0;
 export const canRedo = (game) => game.future.length > 0;
 

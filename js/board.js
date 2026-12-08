@@ -18,6 +18,8 @@ import {
   undo,
   redo,
   canUndo,
+  clearAll,
+  hasEntries,
   canRedo,
   remaining,
   errorCells,
@@ -47,7 +49,7 @@ function el(tag, attrs = {}, children = []) {
 
 // `saved` is a decoded saved game (progress.js decodeGame) to continue, or null.
 // `onChange` runs after every action that changes what is saved (F20).
-export function createBoard(root, { puzzle, saved = null, t, onSolved = () => {}, onChange = () => {} }) {
+export function createBoard(root, { puzzle, saved = null, t, onSolved = () => {}, onChange = () => {}, restartSlot = null }) {
   // Keys are written out literally, so the N10 test can find and check each one.
   const modeLabels = { pen: t("board.mode.pen"), snyder: t("board.mode.snyder"), candidates: t("board.mode.candidates") };
   const storage = browserStorage();
@@ -120,6 +122,9 @@ export function createBoard(root, { puzzle, saved = null, t, onSolved = () => {}
     });
   const eraseBtn = action("erase", t("board.erase.symbol"), t("board.erase"));
   const undoBtn = action("undo", t("board.undo.symbol"), t("board.undo"));
+  // Start again sits by the puzzle line above the board when the page gives it a place.
+  const restartBtn = el("button", { type: "button", class: "sl-restart", "data-action": "clear", text: t("board.clear") });
+  restartSlot?.replaceChildren(restartBtn);
   const redoBtn = action("redo", t("board.redo.symbol"), t("board.redo"));
   const fillBtn = el("button", {
     type: "button",
@@ -253,6 +258,7 @@ export function createBoard(root, { puzzle, saved = null, t, onSolved = () => {}
       modeButtons[m].setAttribute("aria-pressed", String(on));
     }
     undoBtn.disabled = !canUndo(game);
+    restartBtn.disabled = solved || !hasEntries(game);
     redoBtn.disabled = !canRedo(game);
     fillBtn.disabled = solved;
     hintBtn.disabled = solved;
@@ -267,7 +273,7 @@ export function createBoard(root, { puzzle, saved = null, t, onSolved = () => {}
 
     root.dataset.mode = state.mode;
     root.dataset.solved = String(solved);
-    status.textContent = solved ? t("board.solved") : "";
+    status.textContent = solved ? t("board.solved") : state.notice || "";
     if (solved && !state.solved) {
       state.solved = true;
       tick();
@@ -297,6 +303,7 @@ export function createBoard(root, { puzzle, saved = null, t, onSolved = () => {}
   // F17: the hint is reset when the board changes.
   function changed(done) {
     if (done) state.hint = null;
+    state.notice = "";
     return done;
   }
 
@@ -355,6 +362,9 @@ export function createBoard(root, { puzzle, saved = null, t, onSolved = () => {}
       case "fill":
         changed(fillCandidates(state.game));
         return render();
+      case "clear":
+        if (changed(clearAll(state.game))) state.notice = t("board.cleared");
+        return render();
       case "hint":
         return showHint();
       case "cycleMode":
@@ -388,6 +398,10 @@ export function createBoard(root, { puzzle, saved = null, t, onSolved = () => {}
     if (!btn) return;
     if (btn.dataset.digit) run({ type: "digit", digit: Number(btn.dataset.digit), mode: null });
     else run({ type: btn.dataset.action });
+    refocus();
+  });
+  restartBtn.addEventListener("click", () => {
+    run({ type: "clear" });
     refocus();
   });
   errorsToggle.addEventListener("change", () => {
@@ -432,6 +446,7 @@ export function createBoard(root, { puzzle, saved = null, t, onSolved = () => {}
     // A game saved as solved is shown solved without solving it again.
     state.solved = isSolved(state.game);
     state.hint = null;
+    state.notice = "";
     if (savedGame?.hintLevel && !state.solved) {
       state.hint = { hint: currentHint(), level: savedGame.hintLevel };
     }

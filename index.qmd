@@ -14,7 +14,7 @@ title: "Sudoku Ladder"
 ```
 <div id="update" class="sl-banner" role="status" hidden></div>
 <div id="reminder" class="sl-banner" hidden></div>
-<p id="puzzle-info" class="sl-puzzle-info"></p>
+<div class="sl-puzzle-bar"><p id="puzzle-info" class="sl-puzzle-info"></p><span id="restart"></span></div>
 <div id="board"></div>
 <div id="celebrate" class="sl-celebrate" hidden></div>
 <section id="review"></section>

@@ -166,3 +166,40 @@ test("F15: errors are off by default and, when on, marked by colour and underlin
   await digitBtn(page, 9).click();
   await expect(cell(page, 0).locator(".sl-value")).toHaveText("5");
 });
+
+test("Start again clears the board, and Undo brings it back", async ({ page }) => {
+  const restart = page.locator("#restart .sl-restart");
+  // Nothing written yet: the button keeps its place but is not shown.
+  await expect(restart).toBeDisabled();
+  await expect(restart).toBeHidden();
+  const [a, b] = empties;
+  await cell(page, a).click();
+  await digitBtn(page, DEMO_PUZZLE.solution[a]).click();
+  await cell(page, b).click();
+  await page.locator('.sl-mode[data-mode="snyder"]').click();
+  await digitBtn(page, 2).click();
+  await expect(restart).toBeVisible();
+  await expect(restart).toHaveText("↺ Start forfra");
+  const box = await restart.boundingBox();
+  expect(box.height).toBeGreaterThanOrEqual(44);
+  // The puzzle line and the button share one line above the board.
+  const info = await page.locator("#puzzle-info").boundingBox();
+  expect(Math.abs(info.y + info.height / 2 - (box.y + box.height / 2))).toBeLessThan(12);
+
+  await restart.click();
+  await expect(cell(page, a).locator(".sl-value")).toHaveText("");
+  await expect(cell(page, b)).toHaveAttribute("data-snyder", "");
+  await expect(page.locator(".sl-status")).toContainText("Fortryd");
+  await expect(restart).toBeDisabled();
+
+  await page.locator('[data-action="undo"]').click();
+  await expect(cell(page, a).locator(".sl-value")).toHaveText(DEMO_PUZZLE.solution[a]);
+  await expect(cell(page, b)).toHaveAttribute("data-snyder", "2");
+  await expect(page.locator(".sl-status")).toHaveText("");
+
+  // Saved like any other move: a reload shows the cleared board.
+  await restart.click();
+  await page.reload();
+  await expect(page.locator(".sl-cell")).toHaveCount(81);
+  await expect(cell(page, a).locator(".sl-value")).toHaveText("");
+});

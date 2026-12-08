@@ -19,6 +19,8 @@ import {
   nextMode,
   maskDigits,
   index,
+  clearAll,
+  hasEntries,
 } from "../../js/board-model.js";
 // The first puzzle of the bank is the example from PRD 6.3.
 const DEMO_PUZZLE = JSON.parse(readFileSync("data/puzzles.json", "utf8"))[0];
@@ -164,4 +166,31 @@ test("F14: Space cycles Pen -> Snyder -> Kandidater -> Pen", () => {
   assert.equal(nextMode("pen"), "snyder");
   assert.equal(nextMode("snyder"), "candidates");
   assert.equal(nextMode("candidates"), "pen");
+});
+
+test("Start again clears every digit and note in one undo step, givens stay", () => {
+  const g = fresh();
+  assert.equal(hasEntries(g), false);
+  assert.equal(clearAll(g), false, "nothing to clear is not an action");
+  input(g, EMPTY, 4, "pen");
+  const other = g.cells.findIndex((c, i) => !c.given && i !== EMPTY);
+  input(g, other, 3, "snyder");
+  input(g, other, 5, "candidates");
+  assert.equal(hasEntries(g), true);
+  const steps = g.history.length;
+  assert.equal(clearAll(g), true);
+  assert.equal(g.history.length, steps + 1);
+  assert.equal(hasEntries(g), false);
+  assert.equal(g.cells[GIVEN].value, 5);
+  assert.equal(undo(g), true);
+  assert.equal(g.cells[EMPTY].value, 4);
+  assert.deepEqual(maskDigits(g.cells[other].snyder), [3]);
+  assert.deepEqual(maskDigits(g.cells[other].candidates), [5]);
+});
+
+test("Start again does nothing on a solved puzzle", () => {
+  const g = fresh();
+  g.cells.forEach((c, i) => { if (!c.given) input(g, i, g.solution[i], "pen"); });
+  assert.equal(isSolved(g), true);
+  assert.equal(clearAll(g), false);
 });
