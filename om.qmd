@@ -1,0 +1,152 @@
+---
+title: "Sudoku Ladder: Sudokuer, der føles gode"
+lang: da
+---
+
+::: {.sl-paper}
+```{=html}
+<header class="sl-header">
+<p class="sl-title sl-paper-brand"><img class="sl-logo" src="icons/logo.svg" alt="" width="44" height="44"><a href="./">Sudoku Ladder</a></p>
+</header>
+<h1 class="sl-paper-title">Sudokuer, der føles gode</h1>
+<p class="sl-paper-byline">Om Sudoku Ladder · Morten Lorenzen · december 2026</p>
+```
+
+<p class="sl-paper-back"><a href="./">← Tilbage til opgaverne</a></p>
+
+::: {.sl-paper-lead}
+De fleste sudoku-apps stiller ét spørgsmål: *hvor svær er opgaven?* Sudoku Ladder stiller to andre. **Hvor meget skal du skrive ned for at løse den?** Og **hvordan føles det at løse den?** Kort sagt: løs Sudoku med så få noter som muligt, og tag et trin op ad stigen, når du går i stå. Her kan du læse, hvilken slags spiller du er, hvordan stigen virker, og hvordan opgaverne er valgt.
+:::
+
+## 1. Seks slags spillere {#profiler}
+
+Profilerne er ikke kasser at sætte folk i. De er seks almindelige grunde til at spille Sudoku, og de fleste af os skifter mellem dem efter dagsformen. Hver profil peger på en anden slags opgave, og hver har sin egen bog i Biblioteket.
+
+| Profil | Passer til dig, hvis du … | En god opgave er … |
+|---|---|---|
+| **Nybegynder** | vil gøre en opgave færdig og forstå, hvorfor det virkede | kort og åben, uden noter og med mange lette træk |
+| **Afslapper** | vil have fem stille minutter i bussen, uden bogføring og uden at gå i stå | jævn og rolig, uden noter og med en lang, tilfredsstillende slutning |
+| **Klatrer** | vil lære den næste teknik, én idé ad gangen | bygget om præcis én ny idé, der kommer midt i løsningen |
+| **Lynløser** | vil flyve; svært er fint, men du vil ikke skrive | ren og hurtig, uden noter eller med ganske få, og uden døde punkter |
+| **Ekspert** | vil tænke hårdt, over mere end én slags træk | dyb, med fulde kandidater, flere slags teknikker og et rigtigt "aha" |
+| **Æstet** | vil have en opgave, som nogen tydeligvis har gjort sig umage med | symmetrisk, med få givne tal og ét velplaceret nøgletræk |
+
+To ting er værd at bemærke. **Afslapperen** og **Lynløseren** kan klare de samme teknikker, men den ene vil hvile og den anden vil have fart på. **Lynløseren** og **Klatreren** kan være lige dygtige, men Lynløseren undgår at skrive kandidater, mens Klatreren måske øver præcis det. En sværhedsgrad slår dem sammen. Mængden af noter, som Sudoku Ladder holder øje med, skiller dem ad.
+
+## 2. Find din profil {#find-din-profil}
+
+Appen åbner med en lille bog, der hedder **Find din profil**. Den er kort med vilje: fire opgaver til hver profil og otte til Klatreren, én for hvert trin op ad stigen fra "kun scanning" til X-Wing. Æstetens opgaver er de eneste symmetriske.
+
+Sådan bruger du den:
+
+1. Spil en eller to opgaver fra hver profil. Du behøver ikke gøre dem alle færdige.
+2. Læg mærke til, hvordan hver af dem føltes. Slappede du af, lærte du noget, gik det stærkt, tænkte du hårdt, eller beundrede du opgaven?
+3. Den profil, hvis opgaver du *havde lyst til at blive ved med*, er nok din, lige nu.
+
+Når du kender din profil, så hent dens bog i **Biblioteket** på forsiden. Hver bog har 30 opgaver lavet til netop den profil, og den ligger i din browser og kan spilles uden net. Din profil kan også skifte. Mange starter som Nybegyndere, bliver Afslappere eller Klatrere og opdager senere, at de også kan lide de dybe opgaver. Stigen er der at klatre på, men du skal aldrig.
+
+## 3. En stige i stedet for en sværhedsgrad {#stigen}
+
+Erfarne løsere arbejder ofte i samme rækkefølge. Først scanner de det rene gitter. Går de i stå, skriver de nogle få små noter. Først til allersidst, hvis de må, fylder de hvert felt med alle dets mulige tal. Sudoku Ladder gør den vane til tre faser, og hver opgave hører til præcis én af dem.
+
+| Fase | Hvad du skriver | Hvad du træner |
+|---|---|---|
+| **1. Pen** | Intet. Kun de tal, du er sikker på | At scanne: at se, hvor et tal *skal* stå |
+| **2. Snyder-noter** | En lille note, kun hvor et tal har præcis to mulige felter i en 3×3-blok | At bruge en håndfuld noter til at låse et fastlåst gitter op |
+| **3. Kandidater** | Alle mulige tal i alle tomme felter | At finde par, tripler og mønstre i det fulde billede |
+
+Snyder-noter er opkaldt efter amerikaneren Thomas Snyder, der vandt VM i sudoku tre gange og gjorde noteformen kendt. De er en mellemvej: langt mindre at skrive end fulde kandidater, men nok til at huske, hvad du allerede har fundet.
+
+Fasen er ikke en sværhedsgrad. Den siger, **hvor mange noter opgaven kræver, når du løser den på denne måde**. Tre opgaver, som en anden app ville kalde "Mellem", kan lande på tre forskellige trin:
+
+| Opgaven kræver … | Typisk app | Sudoku Ladder | Hvorfor |
+|---|---|---|---|
+| et Pointing-par | Mellem | Fase 1 | Du kan se det som en "usynlig mur" i hovedet uden at skrive noget |
+| et Hidden Pair i en blok | Mellem | Fase 2 | Det viser sig, når to felter har de samme to Snyder-noter |
+| et Naked Pair | Mellem | Fase 3 | Du ser det først, når felterne har alle deres kandidater |
+
+Så fasen fortæller, hvad du øver, og hvad næste trin er. Det er det, navnet betyder: du klatrer ét trin ad gangen, og hvert trin lægger præcis én ny idé til.
+
+## 4. Svært er ikke det samme som godt {#svaert-og-godt}
+
+Hver sudoku har én løsning, og hver sudoku kan få mærkatet Let, Mellem eller Svær. Alligevel kan to opgaver med samme mærkat føles helt forskellige.
+
+| | Opgave A | Opgave B |
+|---|---|---|
+| Mærkat | Mellem | Mellem |
+| Det sværeste træk | samme kneb | samme kneb |
+| Hvor det kommer | lige i starten, før du kan sætte noget | to tredjedele inde, efter et godt løb |
+| Træk, du kan vælge imellem | som regel kun ét | som regel seks eller flere |
+| Hvordan det føles | fastlåst, og så en lang, kedelig oprydning | et dejligt løb, en pause, et "aha", og så falder alt på plads |
+
+Opgave A frustrerer nybegyndere og keder eksperter. Opgave B glæder begge. Et mærkat, der kun måler det sværeste træk, kan ikke skelne dem. Sudoku Ladder er bygget op om forskellen.
+
+## 5. Hvad får en sudoku til at føles god {#foeles-god}
+
+En sudoku er et lille stykke tankearbejde. Forskning i anstrengelse tyder på, at vi ikke nyder at tænke hårdt for dets egen skyld. Vi nyder de øjeblikke, hvor det betaler sig. Sudokuens glæder samler sig i få af dem: tallet, du endelig finder efter lang søgen, det pludselige "aha", når et skjult mønster dukker op, og løbet til sidst, hvor alt falder på plads.
+
+Psykologer kalder tilstanden af dyb, glad fordybelse for *flow*. Den opstår, når udfordringen passer til dine evner: for let er kedeligt, for svært er stressende. Undersøgelser af spillere tilføjer to nyttige detaljer. Flow er ofte størst, når udfordringen ligger lige på eller lidt *under* dine evner, og spillere nyder et spil mere, når de selv vælger sværhedsgraden.
+
+Derfor ser vi på mere end sværhedsgrad. En opgave, der føles god, har som regel:
+
+- **En blid start.** Der er noget at gøre fra første sekund.
+- **Luft omkring sig.** Det meste af tiden kan du se flere mulige træk, ikke kun ét.
+- **Det svære det rigtige sted.** Ikke før du er varmet op, og ikke som en lang hale, efter det sjove er ovre.
+- **Ét klart "aha".** Ét træk, du husker, frem for mange små slid.
+- **En god slutning.** Efter det sidste svære træk åbner gitteret sig, og tallene kommer hurtigt.
+- **Fairness.** Præcis én løsning, som kan nås med logik alene, uden at gætte.
+- **Den rigtige mængde skrivning.** Ikke mere bogføring, end opgaven virkelig kræver.
+
+Ikke alle spillere vil have den samme blanding. Det er derfor, der er profiler.
+
+## 6. Sådan laves opgaverne {#opgaverne}
+
+Hver opgave i Sudoku Ladder er lavet af en computer, men tjekket, som om et menneske løste den.
+
+- **En solver, der tænker som et menneske.** Appen har sin egen solver. Den prøver ikke alle muligheder, som de fleste computer-solvere gør. Den løser trin for trin i samme rækkefølge som et menneske: scanning først, Snyder-noter, når den går i stå, og fulde kandidater til sidst. Den efterligner endda hukommelsen: i fase 1 må den ikke huske mere, end du kan holde i hovedet.
+- **Vurderet efter, hvordan du løser, ikke efter, hvad der er svært.** Solveren bestemmer hver opgaves fase, de teknikker, den kræver, og hvor tit du går i stå. Den samme solver giver hints og gennemgangen trin for trin, når du er færdig, så hints følger opgavens rigtige vej.
+- **Altid fair.** Hver opgave har præcis én løsning og kan løses uden at gætte inden for sin fase.
+- **Valgt for følelsen, ikke for mængden.** Det er let at lave millioner af gyldige sudokuer. Arbejdet ligger i at vælge de få, der føles rigtige for en bestemt spiller: en god start, luft omkring sig, det svære det rigtige sted og en slutning, der belønner dig. Det betyder mest i profilbøgerne, så de er små med vilje, og hver opgave er tjekket mod den profil, den er lavet til.
+
+Selve opskrifterne bliver i værkstedet. Det, du ser, er resultatet: opgaver valgt med et formål. Vil du øve én bestemt teknik, så åbn **Øvebogen** i Biblioteket: 900 opgaver, du kan filtrere efter fase og teknik.
+
+## 7. Ny i Sudoku? {#ny-i-sudoku}
+
+**Hvad er Sudoku?** Sudoku er et logisk puslespil: ni rækker, ni kolonner og ni blokke, der skal fyldes med tallene 1 til 9. Du skal ikke regne, for tallene er bare symboler. Gåden blev opfundet i USA i 1979 under navnet Number Place, fik sit navn i Japan i 1984 og tog verden med storm omkring 2005.
+
+**Spillereglerne.** Skriv et tal fra 1 til 9 i hvert tomt felt, så hvert tal står præcis én gang i hver række, hver kolonne og hver 3 × 3-blok. De givne tal kan ikke ændres. Opgaven er løst, når alle 81 felter er udfyldt.
+
+**Hvorfor er det fascinerende?** Reglerne kan læres på et minut, men svære opgaver kræver skarp mønstergenkendelse. Der er intet held og intet gætteri: der findes altid præcis én løsning, og logik er nok til at finde den. Hvert felt, du knækker, låser op for de næste, og du ser fremgangen med egne øjne, mens et næsten tomt gitter langsomt bliver til fuld orden.
+
+## 8. Om Sudoku Ladder {#om-appen}
+
+- **Privat.** Ingen konto, ingen cookies, ingen reklamer og ingen sporing. Dine spil, din statistik og dine indstillinger gemmes kun i din egen browser, og du kan selv eksportere dem til en fil under "Gem og flyt dit fremskridt". Biblioteket tæller anonymt, hvor tit en bog bliver vist, hentet og løst, uden cookies og uden at vide, hvem du er.
+- **Offline.** Efter første besøg virker appen uden net, og du kan føje den til hjemmeskærmen. En bog fra Biblioteket kan spilles uden net, når den er hentet.
+- **Hjælp, når du vil have den.** Hints kommer i fire niveauer, fra "kig her" til hele trækket, og gennemgangen efter en løst opgave viser hvert trin. Du bestemmer, hvornår du bruger dem.
+- **Åben.** Appen er open source under MIT-licensen og er testet i Safari på iPhone og Mac (Safari 16 eller nyere).
+
+::: {.sl-about-tech}
+<details>
+<summary>Teknikken bag</summary>
+
+- En statisk HTML-side bygget med Quarto og udgivet på GitHub Pages. Der er ingen server bag.
+- Spillet er skrevet i ren JavaScript uden eksterne biblioteker.
+- En egen solver løser opgaverne trin for trin, som et menneske ville, og giver hints og gennemgangen efter løsningen.
+- Opgaverne er lavet på forhånd og tjekket, så hver opgave har én løsning og den rigtige fase.
+- Håndskriften Patrick Hand ligger på siden selv (SIL Open Font License).
+- Testet med Node og Playwright i WebKit, samme motor som Safari, og med axe for tilgængelighed og kontrast.
+
+</details>
+:::
+
+## Idéer, det bygger på {#kilder}
+
+- M. Csikszentmihalyi, *Flow: The Psychology of Optimal Experience*, 1990.
+- M. Wojtasiński m.fl., "Analyzing Skill-Challenge Interaction and Flow State", *Journal of Happiness Studies*, 2025.
+- C. J. Larche og M. J. Dixon, "The relationship between the skill-challenge balance, game expertise, flow and the urge to keep playing complex mobile games", *Journal of Behavioral Addictions*, 2020.
+- J. D. Smeddinck m.fl., "How to Present Game Difficulty Choices? Exploring the Impact on Player Experience", *CHI 2016*.
+- L. David, E. Vassena og E. Bijleveld, "The unpleasantness of thinking", *Psychological Bulletin*, 2024.
+- Thomas Snyder og Grandmaster Puzzles, om Snyder-noter og om håndlavede opgaver med en planlagt løsningsvej.
+
+<p class="sl-paper-back"><a href="./">← Tilbage til opgaverne</a></p>
+:::

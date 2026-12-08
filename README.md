@@ -4,7 +4,7 @@ En sudoku-app i browseren, der træner progression i stedet for sværhedsgrad: f
 
 ## Status (december 2026)
 
-**Hvad har vi lavet.** En sudoku-app, der virker offline på telefon og computer og er nem at dele: det er bare et link. Den har 3 × 300 opgaver i "Opgavebogen" og kan rumme flere opgavebøger. Den første nye bog, "Find din profil", har 28 opgaver til seks spillerprofiler. Et bibliotek i appen har seks bøger med 30 opgaver hver, én pr. profil; de hentes, når spilleren trykker "Hent", og kan deles med et link (`?bog=expert`). Ved siden af ligger en bog på engelsk ([docs/book/](docs/book/)) med teori og praksis om at skabe gode sudokuer til forskellige spillerprofiler. Et kort paper på engelsk til spillerne, [Sudokus that feel good](paper.qmd), ligger i appen.
+**Hvad har vi lavet.** En sudoku-app, der virker offline på telefon og computer og er nem at dele: det er bare et link. En ny spiller starter i "Find din profil" med 28 opgaver til seks spillerprofiler og ser sine bøger på en reol, "Mine bøger". De 3 × 300 opgaver ligger som "Øvebogen" i Biblioteket, hvor man kan filtrere efter fase og teknik. Et bibliotek i appen har seks bøger med 30 opgaver hver, én pr. profil; de hentes, når spilleren trykker "Hent", og kan deles med et link (`?bog=expert`). Ved siden af ligger en bog på engelsk ([docs/book/](docs/book/)) med teori og praksis om at skabe gode sudokuer til forskellige spillerprofiler. Et kort paper på dansk til spillerne, [Sudokuer, der føles gode](om.qmd), er appens Om-side.
 
 **Hvad er vi i gang med.** Sudokuer, der føles gode at spille, målrettet spillerprofiler: profilbogen skal afprøves og kalibreres med rigtigt spil. Byggetrin 8 (deling af enkelte opgaver, egne opgaver, statistik) er bevidst udskudt.
 

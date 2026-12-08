@@ -168,7 +168,7 @@ test("F5: choosing a puzzle opens it on the board; solving it marks it in the li
   await expect(page.locator('[data-action="undo"]')).toBeDisabled();
 });
 
-test("1.3: the page is board, puzzles, library, folded help, about, footer", async ({ page }) => {
+test("1.3: the page is board, puzzles, library, folded help, footer", async ({ page }) => {
   // Nothing but the header between the top and the board (owner's wish: low distraction).
   await expect(page.locator(".sl-tagline")).toBeHidden();
 
@@ -233,28 +233,10 @@ test("1.3: the page is board, puzzles, library, folded help, about, footer", asy
   await expect(page.locator("#filters-help")).toContainText("Teknik-knapperne");
   for (const sel of ["#guide", "#filters-help"]) await expect(page.locator(sel)).not.toContainText(/\([a-g](\)|[–,-])/);
 
-  // About Sudoku: three short sections, each folded away until opened.
-  const sudoku = page.locator("#sudoku details");
-  await expect(sudoku).toHaveCount(3);
-  await expect(sudoku.nth(0).locator("summary")).toHaveText("Hvad er Sudoku?");
-  await expect(sudoku.nth(1).locator("summary")).toHaveText("Hvorfor er Sudoku fascinerende?");
-  await expect(sudoku.nth(2).locator("summary")).toHaveText("Hvad er spillereglerne?");
-  await expect(sudoku.nth(2).locator("p")).toBeHidden();
-  await sudoku.nth(2).locator("summary").click();
-  await expect(sudoku.nth(2).locator("p")).toContainText("hver række, hver kolonne og hver 3 × 3-blok");
-  await expect(sudoku.nth(0).locator("p")).toContainText("logisk puslespil");
-
+  // "Om Sudoku" and "Om Sudoku Ladder" live on the about page now; the footer links there.
+  await expect(page.locator("#sudoku, #about")).toHaveCount(0);
   await expect(page.locator(".sl-footer")).toContainText("© 2026 Morten Lorenzen");
-  await expect(page.locator(".sl-footer a")).toHaveCount(0);
-
-  // The about section states the privacy promise (N3, N4) and keeps the tech stack collapsed.
-  await expect(page.locator("#about")).toContainText("ingen cookies");
-  await expect(page.locator("#about")).toContainText("Testet i Safari på iPhone og Mac");
-  await expect(page.locator("#about")).toContainText("statisk HTML-side");
-  await expect(page.locator("#about")).toContainText(`Alle ${bank.length} opgaver`);
-  await expect(page.locator(".sl-about-tech li").first()).toBeHidden();
-  await page.locator(".sl-about-tech summary").click();
-  await expect(page.locator(".sl-about-tech li").first()).toContainText("Quarto");
+  await expect(page.locator(".sl-footer a")).toHaveCount(1);
 
   // Every technique button in the filter has 1–3 pictures and a short text, in the same order.
   const chipTags = await page.locator(".sl-chip[data-tag]").evaluateAll((els) => els.map((e) => e.dataset.tag));
@@ -278,7 +260,7 @@ test("1.3: the page is board, puzzles, library, folded help, about, footer", asy
 
   // Document order: board, picker (heading before filters), library, help, about, footer.
   const order = await page.evaluate(() =>
-    ["#board", "#picker", "#library", "#help", "#guide", "#filters-help", "#backup", "#sudoku", "#about", ".sl-footer"].map((s) => document.querySelector(s).getBoundingClientRect().top + window.scrollY),
+    ["#board", "#picker", "#library", "#help", "#guide", "#filters-help", "#backup", ".sl-footer"].map((s) => document.querySelector(s).getBoundingClientRect().top + window.scrollY),
   );
   expect([...order].sort((a, b) => a - b)).toEqual(order);
   const picker = await page.locator(".sl-picker > *").evaluateAll((els) => els.map((e) => e.className));
