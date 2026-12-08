@@ -166,9 +166,19 @@ test("F5: choosing a puzzle opens it on the board; solving it marks it in the li
   await expect(page.locator('[data-action="undo"]')).toBeDisabled();
 });
 
-test("1.3: the page text is ordered intro, board, note modes, puzzles, filter help, footer", async ({ page }) => {
-  // Above the board: one short core message.
-  const tagline = page.locator('[data-i18n="app.tagline"]');
+test("1.3: the page is board, puzzles, library, folded help, about, footer", async ({ page }) => {
+  // Nothing but the header between the top and the board (owner's wish: low distraction).
+  await expect(page.locator(".sl-tagline")).toBeHidden();
+
+  // Help: one heading and three folded parts, each one line until opened.
+  const help = page.locator("#help > details.sl-help-item");
+  await expect(page.locator("#help > h2")).toHaveText("Hjælp");
+  await expect(help.locator("> summary")).toHaveText(["Noteformer og faser", "Hvad betyder teknikkerne?", "Gem og flyt dit fremskridt"]);
+  for (const d of await help.all()) expect(await d.evaluate((n) => n.open)).toBe(false);
+
+  // The core message opens the note modes and phases.
+  await page.locator("#guide > summary").click();
+  const tagline = page.locator('#guide > [data-i18n="app.tagline"]');
   await expect(tagline).toContainText("et trin op");
   expect(((await tagline.textContent()) ?? "").length).toBeLessThan(140);
 
@@ -192,9 +202,9 @@ test("1.3: the page text is ordered intro, board, note modes, puzzles, filter he
   // Where the name Snyder comes from, in one sentence (owner's wish).
   await expect(more).toContainText("opkaldt efter amerikaneren Thomas Snyder");
 
-  // After the puzzles: only the techniques are explained (phases are not
-  // repeated), without method letters, folded away until opened.
-  await expect(page.locator("#filters-help details")).toHaveCount(1);
+  // The techniques are explained (phases are not repeated), without method
+  // letters, folded away until opened.
+  await expect(page.locator("#filters-help details")).toHaveCount(0);
   const tabs = page.locator('.sl-tech-tabs [role="tab"]');
   await expect(tabs.first()).toBeHidden();
   await page.locator(".sl-filters-tags summary").click();
@@ -264,9 +274,9 @@ test("1.3: the page text is ordered intro, board, note modes, puzzles, filter he
   }
   expect(helpTags.filter((t) => chipTags.includes(t))).toEqual(chipTags);
 
-  // Document order: board, guide, picker (heading before filters), filter help, about, footer.
+  // Document order: board, picker (heading before filters), library, help, about, footer.
   const order = await page.evaluate(() =>
-    ["#board", "#guide", "#picker", "#filters-help", "#sudoku", "#about", ".sl-footer"].map((s) => document.querySelector(s).getBoundingClientRect().top + window.scrollY),
+    ["#board", "#picker", "#library", "#help", "#guide", "#filters-help", "#backup", "#sudoku", "#about", ".sl-footer"].map((s) => document.querySelector(s).getBoundingClientRect().top + window.scrollY),
   );
   expect([...order].sort((a, b) => a - b)).toEqual(order);
   const picker = await page.locator(".sl-picker > *").evaluateAll((els) => els.map((e) => e.className));

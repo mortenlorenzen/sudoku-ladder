@@ -23,7 +23,7 @@ const solve = (page, p) =>
     }
   }, p);
 
-test("the header shows the logo, the name and the short promise", async ({ page }) => {
+test("the header shows the logo, the name and a link to the about page", async ({ page }) => {
   await open(page);
   const title = page.locator("h1.sl-title");
   await expect(title).toHaveText("Sudoku Ladder");
@@ -32,7 +32,14 @@ test("the header shows the logo, the name and the short promise", async ({ page 
   const logo = title.locator("img.sl-logo");
   await expect(logo).toBeVisible();
   expect(await logo.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
-  await expect(page.locator(".sl-tagline")).toHaveText(da["app.tagline"]);
+  // The short promise moved into the help (owner's wish): nothing between header and board.
+  await expect(page.locator("#guide .sl-tagline")).toHaveText(da["app.tagline"]);
+  await expect(page.locator(".sl-tagline")).toBeHidden();
+  const about = page.locator(".sl-header .sl-header-about");
+  await expect(about).toHaveText(da["header.about"]);
+  await expect(about).toHaveAttribute("href", /paper\.html$/);
+  const box = await about.boundingBox();
+  expect(box.height).toBeGreaterThanOrEqual(44);
 });
 
 test("the theme switch overrides the system and is remembered", async ({ page }) => {

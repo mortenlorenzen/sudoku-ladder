@@ -30,7 +30,6 @@ export function createBackup({ section, reminder }, { store, t, beforeExport = (
   const confirm = el("div", { class: "sl-import-confirm", hidden: "" }, [confirmText, el("div", { class: "sl-backup-buttons" }, [replaceBtn, cancelBtn])]);
 
   section.replaceChildren(
-    el("h2", { id: "sl-backup-title", class: "sl-section-title", text: t("backup.title") }),
     el("p", { text: t("backup.text") }),
     el("div", { class: "sl-backup-buttons" }, [exportBtn, importBtn]),
     file,
@@ -51,6 +50,9 @@ export function createBackup({ section, reminder }, { store, t, beforeExport = (
     last.textContent = lastExport ? t("backup.last", { date: formatDate(lastExport) }) : t("backup.never");
     reminder.hidden = !needsReminder(store.results(), lastExport, now());
     confirm.hidden = !pending;
+    // The section sits in a folded help part: open it so the question is seen.
+    const fold = section.closest("details");
+    if (pending && fold) fold.open = true;
   }
 
   function doExport() {

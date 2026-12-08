@@ -156,6 +156,9 @@ test("F21: export, then import into a fresh browser after confirming", async ({ 
   await page.locator(".sl-handwriting-toggle").check();
   await expect(page.locator(".sl-backup-last")).toHaveText("Du har ikke eksporteret endnu.");
 
+  // Export and import sit in the folded help part "Gem og flyt dit fremskridt".
+  await expect(page.locator("#backup .sl-export")).toBeHidden();
+  await page.locator("#help summary", { hasText: "Gem og flyt" }).click();
   const [download] = await Promise.all([page.waitForEvent("download"), page.locator("#backup .sl-export").click()]);
   expect(download.suggestedFilename()).toMatch(/^sudoku-ladder-\d{4}-\d{2}-\d{2}\.json$/);
   const text = readFileSync(await download.path(), "utf8");

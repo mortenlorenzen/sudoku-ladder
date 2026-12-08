@@ -6,19 +6,26 @@ title: "Sudoku Ladder"
 ```{=html}
 <header class="sl-header">
 <h1 class="sl-title"><img class="sl-logo" src="icons/logo.svg" alt="" width="44" height="44"><span data-i18n="app.title"></span></h1>
+<div class="sl-header-tools">
+<a class="sl-header-about" href="paper.html" data-i18n="header.about"></a>
 <button id="theme-switch" class="sl-theme-switch" type="button" hidden></button>
+</div>
 </header>
 ```
 <div id="update" class="sl-banner" role="status" hidden></div>
 <div id="reminder" class="sl-banner" hidden></div>
-<p class="sl-tagline" data-i18n="app.tagline"></p>
 <p id="puzzle-info" class="sl-puzzle-info"></p>
 <div id="board"></div>
 <div id="celebrate" class="sl-celebrate" hidden></div>
 <section id="review"></section>
 
-<section id="guide" class="sl-guide" aria-labelledby="sl-guide-title">
-<h2 id="sl-guide-title" class="sl-section-title" data-i18n="guide.title"></h2>
+<section id="picker"></section>
+<section id="library" aria-labelledby="sl-library-title"></section>
+<section id="help" class="sl-help" aria-labelledby="sl-help-title">
+<h2 id="sl-help-title" class="sl-section-title" data-i18n="help.title"></h2>
+<details id="guide" class="sl-help-item sl-guide">
+<summary data-i18n="guide.title"></summary>
+<p class="sl-tagline" data-i18n="app.tagline"></p>
 <p data-i18n="guide.intro"></p>
 <ul class="sl-guide-list">
 <li data-mode="pen" data-phase="1"><strong data-i18n="guide.pen.name"></strong> <span data-i18n="guide.pen.short"></span></li>
@@ -33,19 +40,19 @@ title: "Sudoku Ladder"
 <p data-i18n="filters.breaks"></p>
 <p data-i18n="guide.keys"></p>
 </details>
-</section>
+</details>
 
-<section id="picker"></section>
-<section id="library" aria-labelledby="sl-library-title"></section>
-
-<section id="filters-help" class="sl-filters-help" aria-labelledby="sl-filters-title">
-<h2 id="sl-filters-title" class="sl-section-title" data-i18n="filters.title"></h2>
-<details class="sl-filters-more sl-filters-tags">
+<details id="filters-help" class="sl-help-item sl-filters-help sl-filters-tags">
 <summary data-i18n="filters.tags.more"></summary>
 <p data-i18n="filters.tags"></p>
 <div id="techniques" class="sl-techniques"></div>
 </details>
+<details class="sl-help-item">
+<summary data-i18n="backup.title"></summary>
+<div id="backup"></div>
+</details>
 </section>
+
 <section id="sudoku" class="sl-sudoku" aria-labelledby="sl-sudoku-title">
 <h2 id="sl-sudoku-title" class="sl-section-title" data-i18n="sudoku.title"></h2>
 <details class="sl-sudoku-more">
@@ -61,7 +68,6 @@ title: "Sudoku Ladder"
 <p data-i18n="sudoku.rules"></p>
 </details>
 </section>
-<section id="backup" aria-labelledby="sl-backup-title"></section>
 
 <section id="about" class="sl-about" aria-labelledby="sl-about-title">
 <h2 id="sl-about-title" class="sl-section-title" data-i18n="about.title"></h2>
