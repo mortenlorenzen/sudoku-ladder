@@ -813,34 +813,30 @@ html[data-theme="dark"] body h1 {
 html[data-theme="dark"] body .sl-paper h1,
 html[data-theme="dark"] body .sl-paper h2 { color: var(--sl-fg); }
 
-/* The library (specs/2026-12-08-bibliotek): one card per book, like a small
-   book on a shelf, with "Hent" (or "Åbn") and "Kopiér link". */
-.sl-library-intro { max-width: 40rem; }
-.sl-library-list {
-  list-style: none;
-  padding: 0;
-  margin: 0.5rem 0 1rem;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-  gap: 0.75rem;
-}
+/* The library (specs/2026-12-08-kompakt-bibliotek): one row per book, a navy
+   spine (orange once fetched), title and one line of text, and "Hent"/"Åbn".
+   Compact so 20+ books fit; same column width as the rest of the page. */
+.sl-library { max-width: 480px; }
+.sl-library-intro { margin: 0 0 0.25rem; }
+.sl-library-list { list-style: none; padding: 0; margin: 0 0 1rem; }
 .sl-library-book {
-  display: flex;
-  flex-direction: column;
-  padding: 0.6rem 0.75rem 0.5rem 0.9rem;
-  background: var(--sl-paper);
-  border: 1px solid var(--sl-paper-line);
-  border-left: 8px solid var(--sl-spine);
-  border-radius: 3px 8px 8px 3px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 0.75rem;
+  padding: 0.45rem 0 0.45rem 0.7rem;
+  border-left: 5px solid var(--sl-spine);
+  border-bottom: 1px solid var(--sl-paper-line);
+  margin-top: 0.35rem;
 }
 .sl-library-book.sl-is-fetched { border-left-color: var(--sl-accent); }
 .sl-library-title {
   font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
-  font-size: 1.2rem;
+  font-size: 1.05rem;
   font-weight: 700;
   margin: 0;
 }
-.sl-library-meta { margin: 0.1rem 0 0.3rem; color: var(--sl-muted); font-size: 0.85rem; }
-.sl-library-desc { margin: 0 0 0.5rem; font-size: 0.9rem; flex: 1; }
-.sl-library-buttons { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.sl-library-status { margin: 0.3rem 0 0; font-size: 0.85rem; color: var(--sl-muted); min-height: 1.2em; overflow-wrap: anywhere; }
+.sl-library-desc { margin: 0.1rem 0 0; font-size: 0.875rem; color: var(--sl-muted); line-height: 1.35; }
+.sl-library-action { min-width: 4.5rem; }
+.sl-library-status { grid-column: 1 / -1; margin: 0.25rem 0 0; font-size: 0.85rem; color: var(--sl-muted); overflow-wrap: anywhere; }
+.sl-library-status:empty { display: none; }

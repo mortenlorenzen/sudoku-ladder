@@ -192,3 +192,23 @@ test("counting runs only on the published site, with a site code, unless the bro
   } });
   assert.equal(failing.count("vist", "a"), true);
 });
+
+test("the library lists books of the same profile together, in the catalog's order", async () => {
+  const { libraryOrder } = await import("../../js/library-view.js");
+  const books = [
+    { id: "a", profiles: ["expert"] },
+    { id: "b", profiles: ["newcomer"] },
+    { id: "c" },
+    { id: "d", profiles: ["expert"] },
+    { id: "e", profiles: ["newcomer"] },
+  ];
+  assert.deepEqual(libraryOrder(books).map((e) => e.id), ["a", "d", "b", "e", "c"]);
+});
+
+test("every library book has a short Danish line that fits one row on a phone", () => {
+  const catalog = JSON.parse(readFileSync("data/library.json", "utf8"));
+  for (const e of catalog) {
+    assert.ok(e.short?.da, `${e.id}: short.da`);
+    assert.ok(e.short.da.length <= 30, `${e.id}: "${e.short.da}" is ${e.short.da.length} characters`);
+  }
+});

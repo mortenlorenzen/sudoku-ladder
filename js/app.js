@@ -193,7 +193,6 @@ const library = createLibrary(document.getElementById("library"), {
   catalog,
   lang,
   t,
-  base: location.href,
   isFetched: (id) => books.some((b) => b.id === id),
   fetchBook: async (entry) => {
     const book = await fetchLibraryBook(entry, { others: books });

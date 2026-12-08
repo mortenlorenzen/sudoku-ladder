@@ -7,6 +7,10 @@
       "da": "Nybegynder",
       "en": "Newcomer"
     },
+    "short": {
+      "da": "Uden noter, mange åbne felter",
+      "en": "No notes, many open cells"
+    },
     "description": {
       "da": "{n} rolige opgaver uden noter. Masser af åbne felter fra start, og Hidden Singles er nok hele vejen.",
       "en": "{n} calm puzzles without notes. Plenty of open cells from the start, and Hidden Singles are all you need."
@@ -22,6 +26,10 @@
     "title": {
       "da": "Afslapper",
       "en": "Relaxer"
+    },
+    "short": {
+      "da": "Uden noter, flyder hele vejen",
+      "en": "No notes, flows all the way"
     },
     "description": {
       "da": "{n} opgaver uden noter, der flyder fra start til slut. En tredjedel har en lille usynlig mur.",
@@ -39,6 +47,10 @@
       "da": "Klatrer",
       "en": "Improver"
     },
+    "short": {
+      "da": "Én ny idé ad gangen",
+      "en": "One new idea at a time"
+    },
     "description": {
       "da": "{n} opgaver, der lærer dig én ny idé ad gangen, fra Hidden Singles over Snyder-noter til X-Wing.",
       "en": "{n} puzzles that teach one new idea at a time, from Hidden Singles through Snyder notes to X-Wing."
@@ -54,6 +66,10 @@
     "title": {
       "da": "Lynløser",
       "en": "Speed solver"
+    },
+    "short": {
+      "da": "Hurtige, uden døde punkter",
+      "en": "Fast, with no dead stops"
     },
     "description": {
       "da": "{n} hurtige opgaver uden døde punkter. De sidste har én forhindring, der kræver Snyder-noter.",
@@ -71,6 +87,10 @@
       "da": "Ekspert",
       "en": "Expert"
     },
+    "short": {
+      "da": "Svære, mange teknikker",
+      "en": "Hard, many techniques"
+    },
     "description": {
       "da": "{n} svære opgaver i fase 3 med mange gennembrud, mindst seks teknikker og X-Wing eller stablede par.",
       "en": "{n} hard phase 3 puzzles with many breakthroughs, at least six techniques and X-Wing or stacked pairs."
@@ -86,6 +106,10 @@
     "title": {
       "da": "Æstet",
       "en": "Aesthete"
+    },
+    "short": {
+      "da": "Symmetriske, ét aha midt i",
+      "en": "Symmetric, one aha midway"
     },
     "description": {
       "da": "{n} opgaver med symmetriske givne tal og ét aha midt i løsningen.",
