@@ -373,7 +373,10 @@ html[data-theme="dark"] body h1 {
   .sl-logo { width: 2.25rem; height: 2.25rem; }
   .sl-header-about { padding: 0 0.7rem; }
 }
-@media (max-width: 359px) { .sl-title .sl-logo { display: none; } }
+@media (max-width: 359px) {
+  .sl-title { font-size: 1.1rem; }
+  .sl-title .sl-logo { display: none; }
+}
 /* The one-line method opens the help on note modes and phases. */
 .sl-tagline {
   margin: 0 0 0.5rem;

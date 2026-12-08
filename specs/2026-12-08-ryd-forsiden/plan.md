@@ -7,4 +7,4 @@ Første af otte små trin fra UI/UX-reviewet (2026-12-08). Ejeren vil have en "l
 3. "Noteformer og faser", "Hvad betyder teknikkerne?" og "Gem og flyt dit fremskridt" samles under én overskrift "Hjælp" efter Biblioteket, hver som et foldet afsnit.
 4. Opgavebogen og Biblioteket rykker op lige under brættet.
 5. "Om Sudoku" og "Om Sudoku Ladder" bliver stående nederst, til trin 7 flytter dem ind i Om-siden.
-6. Toppen holder sig på én linje ned til 320 px: navnet bliver mindre under 400 px, og logoet skjules under 360 px.
+6. Toppen holder sig på én linje ned til 320 px: navnet bliver mindre under 400 px, og under 360 px bliver det mindre endnu, og logoet skjules.
