@@ -1,0 +1,185 @@
+// The library (specs/2026-12-08-bibliotek): the catalog, one book of 30
+// puzzles per player profile, the store of fetched books, ?bog= links and the
+// anonymous counting. Like the bank test, every puzzle is rated again.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { rate, countSolutions } from "../../js/sudoku.js";
+import { checkBooks } from "../../js/books.js";
+import {
+  checkCatalog,
+  createLibraryStore,
+  storedBooks,
+  fetchLibraryBook,
+  bookParam,
+  shareLink,
+  withoutBookParam,
+} from "../../js/library.js";
+import { GOATCOUNTER, createCounter, countUrl, eventPath, optedOut } from "../../js/count.js";
+import { PROFILES, isSymmetric, rungOf } from "../../scripts/feel.mjs";
+import { LIBRARY, BOOK_SIZE, fileOf, libraryIdOf } from "../../scripts/generate-library.mjs";
+import { formatBank } from "../../scripts/generate-puzzles.mjs";
+
+const read = (f) => JSON.parse(readFileSync(f, "utf8"));
+const catalog = read("data/library.json");
+const builtIn = read("data/books.json").map((b) => ({ ...b, puzzles: read(b.file) }));
+const books = catalog.map((e) => ({ ...e, puzzles: read(e.file) }));
+const KEYS = ["id", "givens", "solution", "phase", "phase_breaks", "techniques", "steps", "profile"];
+
+test("the catalog has one book per profile of chapter 10, in order, each with 30 puzzles", () => {
+  checkCatalog(catalog);
+  assert.deepEqual(
+    catalog.map((e) => e.id),
+    PROFILES.map((p) => p.id),
+  );
+  for (const e of catalog) {
+    assert.equal(e.file, fileOf(e.id));
+    assert.equal(e.count, BOOK_SIZE);
+    assert.deepEqual(e.profiles, [e.id]);
+    for (const field of ["title", "description"]) {
+      assert.ok(e[field].da && e[field].en, `${e.id} ${field}`);
+    }
+    assert.match(e.description.da, /\{n\}/);
+  }
+});
+
+test("library book ids and puzzle ids are unique across every book, and so are the givens", () => {
+  checkBooks([...builtIn, ...books]);
+  const givens = [...builtIn, ...books].flatMap((b) => b.puzzles.map((p) => p.givens));
+  assert.equal(new Set(givens).size, givens.length);
+});
+
+test("each book has 30 puzzles with the data model's fields, ids with the book's letter", () => {
+  for (const spec of LIBRARY) {
+    const book = books.find((b) => b.id === spec.profile);
+    assert.equal(book.puzzles.length, BOOK_SIZE, spec.profile);
+    assert.equal(spec.counts.reduce((a, b) => a + b, 0), BOOK_SIZE, spec.profile);
+    assert.deepEqual(
+      book.puzzles.map((p) => p.id),
+      book.puzzles.map((_, i) => libraryIdOf(spec.prefix, i + 1)),
+    );
+    for (const p of book.puzzles) {
+      assert.deepEqual(Object.keys(p), KEYS, p.id);
+      assert.equal(p.profile, spec.profile, p.id);
+    }
+    assert.equal(readFileSync(fileOf(spec.profile), "utf8"), formatBank(book.puzzles));
+  }
+});
+
+test("bank test: every library puzzle has one solution and agrees with the solver", () => {
+  for (const book of books) {
+    for (const p of book.puzzles) {
+      assert.equal(countSolutions(p.givens), 1, p.id);
+      const r = rate(p.givens);
+      assert.deepEqual(
+        { solution: r.solution, phase: r.phase, phase_breaks: r.phase_breaks, techniques: r.techniques, steps: r.steps },
+        { solution: p.solution, phase: p.phase, phase_breaks: p.phase_breaks, techniques: p.techniques, steps: p.steps },
+        p.id,
+      );
+    }
+  }
+});
+
+test("every puzzle meets its profile's recipe, rung by rung in the book's order", () => {
+  for (const spec of LIBRARY) {
+    const book = books.find((b) => b.id === spec.profile);
+    const rungs = book.puzzles.map((p) => rungOf(spec.profile, p.givens));
+    const want = spec.counts.flatMap((n, i) => Array(n).fill(i));
+    // A puzzle can meet an earlier rung too (rungOf gives the first); it must never miss.
+    assert.ok(rungs.every((r) => r >= 0), `${spec.profile}: ${rungs}`);
+    if (spec.profile === "improver") assert.deepEqual(rungs, want);
+  }
+  for (const b of books) for (const p of b.puzzles) assert.equal(isSymmetric(p.givens), b.id === "aesthete", p.id);
+});
+
+test("the store keeps fetched books and never throws", () => {
+  const map = new Map();
+  const storage = { getItem: (k) => map.get(k) ?? null, setItem: (k, v) => map.set(k, v) };
+  const store = createLibraryStore(storage);
+  assert.equal(store.has("expert"), false);
+  assert.equal(store.save("expert", books[4].puzzles, "2026-12-08T10:00:00Z"), true);
+  assert.equal(store.has("expert"), true);
+  assert.equal(store.all().expert.fetched_at, "2026-12-08T10:00:00Z");
+  assert.deepEqual(
+    storedBooks(catalog, store.all(), builtIn).map((b) => b.id),
+    ["expert"],
+  );
+  // A stored book that no longer matches the catalog is left out.
+  store.save("newcomer", books[0].puzzles.slice(0, 3));
+  assert.deepEqual(
+    storedBooks(catalog, store.all(), builtIn).map((b) => b.id),
+    ["expert"],
+  );
+
+  const broken = {
+    getItem: () => {
+      throw new Error("blocked");
+    },
+    setItem: () => {
+      throw new Error("full");
+    },
+  };
+  assert.deepEqual(createLibraryStore(broken).all(), {});
+  assert.equal(createLibraryStore(broken).save("x", []), false);
+  assert.deepEqual(createLibraryStore(null).all(), {});
+});
+
+test("fetching a book checks its size and ids, and is revalidated with the server", async () => {
+  const original = globalThis.fetch;
+  const calls = [];
+  try {
+    globalThis.fetch = async (url, init) => {
+      calls.push([String(url), init?.cache]);
+      return { ok: true, json: async () => books[1].puzzles };
+    };
+    const book = await fetchLibraryBook(catalog[1], { base: "https://example.test/sudoku-ladder/", others: builtIn });
+    assert.equal(book.puzzles.length, 30);
+    assert.deepEqual(calls, [["https://example.test/sudoku-ladder/data/library/relaxer.json", "no-cache"]]);
+    // The wrong book under this entry clashes with ids it already has.
+    await assert.rejects(fetchLibraryBook(catalog[1], { base: "https://example.test/", others: [...builtIn, book, { ...book, id: "copy" }] }));
+    globalThis.fetch = async () => ({ ok: false, status: 404 });
+    await assert.rejects(fetchLibraryBook(catalog[1], { base: "https://example.test/" }), /404/);
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test("?bog= links", () => {
+  assert.equal(bookParam("?bog=expert"), "expert");
+  assert.equal(bookParam("?p=1&bog=improver"), "improver");
+  assert.equal(bookParam(""), null);
+  assert.equal(bookParam("?bog=../x"), null);
+  assert.equal(
+    shareLink("expert", "https://mortenlorenzen.github.io/sudoku-ladder/?x=1#top"),
+    "https://mortenlorenzen.github.io/sudoku-ladder/?bog=expert",
+  );
+  assert.equal(withoutBookParam("https://x.test/sudoku-ladder/?bog=expert"), "https://x.test/sudoku-ladder/");
+});
+
+test("counting is off until a site code is set, and when the browser opts out", () => {
+  assert.equal(GOATCOUNTER, "", "counting stays off until the owner gives a site code");
+  assert.equal(createCounter({ code: "" }).on, false);
+  assert.equal(createCounter({ code: "x", nav: { doNotTrack: "1" } }).on, false);
+  assert.equal(createCounter({ code: "x", nav: { globalPrivacyControl: true } }).on, false);
+  assert.equal(optedOut({}), false);
+
+  const sent = [];
+  const counter = createCounter({ code: "sudoku-ladder", nav: {}, send: (u) => sent.push(u) });
+  assert.equal(counter.count("hentet", "expert"), true);
+  assert.equal(counter.count("hentet", "expert"), false, "once per visit");
+  counter.count("vist", "expert");
+  counter.count("loest", "ladder");
+  assert.equal(sent.length, 3);
+  const url = new URL(sent[0]);
+  assert.equal(url.host, "sudoku-ladder.goatcounter.com");
+  assert.equal(url.pathname, "/count");
+  assert.equal(url.searchParams.get("p"), "bog/hentet/expert");
+  assert.equal(url.searchParams.get("e"), "true");
+  assert.throws(() => eventPath("other", "x"));
+  assert.match(countUrl("a", "bog/vist/x", "r"), /^https:\/\/a\.goatcounter\.com\/count\?p=bog%2Fvist%2Fx&t=bog%2Fvist%2Fx&e=true&rnd=r$/);
+  // A failing send never breaks the app.
+  const failing = createCounter({ code: "x", nav: {}, send: () => {
+    throw new Error("offline");
+  } });
+  assert.equal(failing.count("vist", "a"), true);
+});

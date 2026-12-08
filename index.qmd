@@ -36,6 +36,7 @@ title: "Sudoku Ladder"
 </section>
 
 <section id="picker"></section>
+<section id="library" aria-labelledby="sl-library-title"></section>
 
 <section id="filters-help" class="sl-filters-help" aria-labelledby="sl-filters-title">
 <h2 id="sl-filters-title" class="sl-section-title" data-i18n="filters.title"></h2>

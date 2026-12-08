@@ -10,11 +10,19 @@ import { createBackup } from "./backup.js";
 import { registerServiceWorker } from "./offline.js";
 import { createThemeSwitch } from "./theme.js";
 import { createCelebration } from "./celebrate.js";
+import { loadCatalog, createLibraryStore, storedBooks, fetchLibraryBook, bookParam, withoutBookParam } from "./library.js";
+import { createLibrary } from "./library-view.js";
+import { createCounter } from "./count.js";
 import { createTechniques } from "./techniques.js";
 
 const lang = pickLanguage(navigator.languages ?? [navigator.language]);
 document.documentElement.lang = lang;
-const [messages, books] = await Promise.all([loadMessages(lang), loadBooks()]);
+const [messages, builtIn, catalog] = await Promise.all([
+  loadMessages(lang),
+  loadBooks(),
+  // The library's catalog; without it the app still works with its own books.
+  loadCatalog().catch(() => []),
+]);
 applyTranslations(document, messages);
 
 const t = (key, params) => translate(messages, key, params);
@@ -25,8 +33,14 @@ createTechniques(document.getElementById("techniques"), { t });
 
 // F20: progress is saved in the browser after every action.
 const store = createStore(browserStorage());
+// Books fetched from the library are kept in the browser and join the built-in ones.
+const libraryStore = createLibraryStore(browserStorage());
+const books = [...builtIn, ...storedBooks(catalog, libraryStore.all(), builtIn)];
+// Anonymous, cookie-free counting of the library; off until a site code is set.
+const counter = createCounter();
 // Puzzle ids are unique across books (checkBooks), so progress is kept by id.
 const byId = new Map(books.flatMap((b) => b.puzzles.map((p) => [p.id, p])));
+const addPuzzles = (book) => book.puzzles.forEach((p) => byId.set(p.id, p));
 
 // A saved game for the puzzle, or null when there is none or it cannot be read.
 function savedGame(puzzle, { unsolvedOnly = false } = {}) {
@@ -111,6 +125,9 @@ const board = createBoard(document.getElementById("board"), {
   t,
   onChange: save,
   onSolved: (game) => {
+    // The first solved puzzle of a book tells whether the book holds on to players.
+    const book = bookOf(books, current.id);
+    if (book && !book.puzzles.some((p) => store.isSolved(p.id))) counter.count("loest", book.id);
     store.addResult(current.id, resultOf(game, board.elapsed(), new Date().toISOString()));
     save();
     picker?.render();
@@ -136,21 +153,69 @@ picker = createPicker(document.getElementById("picker"), {
   solvedAt: (id) => store.solvedAt(id),
   isPlaying: (id) => store.isPlaying(id),
   onPick: (p) => {
-    save();
-    current = p;
-    store.setCurrent(p.id);
-    // A game in progress continues; a solved puzzle shows its solution and
-    // the review, with "Spil forfra" to play it again.
-    const opened = gameToOpen(p);
-    board.load(p, opened);
-    save();
-    celebration.hide();
-    if (board.state.solved) review.show(p);
-    else review.hide();
-    showInfo(p);
+    pick(p);
     document.getElementById("puzzle-info").scrollIntoView?.({ block: "start", behavior: "smooth" });
   },
 });
+
+// Opens a puzzle. A game in progress continues; a solved puzzle shows its
+// solution and the review, with "Spil forfra" to play it again.
+function pick(p) {
+  save();
+  current = p;
+  store.setCurrent(p.id);
+  board.load(p, gameToOpen(p));
+  save();
+  celebration.hide();
+  if (board.state.solved) review.show(p);
+  else review.hide();
+  showInfo(p);
+}
+
+// Opens a book in the picker and, unless the current puzzle is in it, its
+// first puzzle not yet solved.
+function openBook(id) {
+  if (!picker.openBook(id)) return;
+  const book = books.find((b) => b.id === id);
+  if (!book.puzzles.some((p) => p.id === current.id)) {
+    const list = pickerList(book.puzzles, {}, book.profiles ?? []);
+    const p = list.find((x) => !store.isSolved(x.id)) ?? list[0];
+    pick(p);
+    picker.state.current = p.id;
+    picker.render();
+  }
+  document.getElementById("picker").scrollIntoView?.({ block: "start", behavior: "smooth" });
+}
+
+// The library: the catalog is in the app, a book's puzzles are fetched on "Hent".
+const library = createLibrary(document.getElementById("library"), {
+  catalog,
+  lang,
+  t,
+  base: location.href,
+  isFetched: (id) => books.some((b) => b.id === id),
+  fetchBook: async (entry) => {
+    const book = await fetchLibraryBook(entry, { others: books });
+    libraryStore.save(entry.id, book.puzzles);
+    addPuzzles(book);
+    picker.addBook(book);
+    counter.count("hentet", entry.id);
+  },
+  openBook,
+  onSeen: (id) => counter.count("vist", id),
+});
+if (catalog.length === 0) document.getElementById("library").hidden = true;
+
+// A link with ?bog=<id> opens that book, fetching it from the library first.
+const linked = bookParam(location.search);
+if (linked) {
+  history.replaceState(history.state, "", withoutBookParam(location.href));
+  if (books.some((b) => b.id === linked)) openBook(linked);
+  else if (catalog.some((e) => e.id === linked)) {
+    library.scrollTo(linked);
+    library.fetch(linked);
+  }
+}
 
 function restart() {
   board.load(current, null);

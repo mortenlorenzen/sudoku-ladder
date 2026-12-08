@@ -4,13 +4,13 @@ En sudoku-app i browseren, der træner progression i stedet for sværhedsgrad: f
 
 ## Status (december 2026)
 
-**Hvad har vi lavet.** En sudoku-app, der virker offline på telefon og computer og er nem at dele: det er bare et link. Den har 3 × 300 opgaver i "Opgavebogen" og kan rumme flere opgavebøger. Den første nye bog, "Find din profil", har 28 opgaver til seks spillerprofiler. Ved siden af ligger en bog på engelsk ([docs/book/](docs/book/)) med teori og praksis om at skabe gode sudokuer til forskellige spillerprofiler. Et kort paper på engelsk til spillerne, [Sudokus that feel good](paper.qmd), ligger i appen.
+**Hvad har vi lavet.** En sudoku-app, der virker offline på telefon og computer og er nem at dele: det er bare et link. Den har 3 × 300 opgaver i "Opgavebogen" og kan rumme flere opgavebøger. Den første nye bog, "Find din profil", har 28 opgaver til seks spillerprofiler. Et bibliotek i appen har seks bøger med 30 opgaver hver, én pr. profil; de hentes, når spilleren trykker "Hent", og kan deles med et link (`?bog=expert`). Ved siden af ligger en bog på engelsk ([docs/book/](docs/book/)) med teori og praksis om at skabe gode sudokuer til forskellige spillerprofiler. Et kort paper på engelsk til spillerne, [Sudokus that feel good](paper.qmd), ligger i appen.
 
 **Hvad er vi i gang med.** Sudokuer, der føles gode at spille, målrettet spillerprofiler: profilbogen skal afprøves og kalibreres med rigtigt spil. Byggetrin 8 (deling af enkelte opgaver, egne opgaver, statistik) er bevidst udskudt.
 
 **Hvad vil vi lave.**
 - Nye opgaver efter bogens analyse, hvor målretning tæller mere end mængde.
-- Én opgavebog pr. spillerprofil, når profilbogen har vist, hvilke profiler der holder.
+- Måle efterspørgslen efter bibliotekets bøger med anonym tælling (GoatCounter), når kontoen er oprettet.
 - Flere spillere og en god spiloplevelse, der får dem til at komme igen.
 
 Kravene står i [docs/sudoku-app-prd.md](docs/sudoku-app-prd.md), og fremdriften i [specs/roadmap.md](specs/roadmap.md).
