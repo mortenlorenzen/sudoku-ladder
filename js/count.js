@@ -1,12 +1,16 @@
 // Anonymous counting of the library (specs/2026-12-08-bibliotek): three events
 // per book, so the owner can see which books players want. It uses
 // GoatCounter's count endpoint directly (no third-party script), sets no
-// cookies, sends no personal data and only the event name. Counting is off
-// while GOATCOUNTER is empty, and always off when the browser asks not to be
-// tracked (Do Not Track or Global Privacy Control).
+// cookies, sends no personal data and only the event name. Counting only
+// runs on the published site (SITE_HOST), so local runs and tests send
+// nothing, and it is always off when the browser asks not to be tracked
+// (Do Not Track or Global Privacy Control).
 
-/** The GoatCounter site code, e.g. "sudoku-ladder" for sudoku-ladder.goatcounter.com. Empty: off. */
-export const GOATCOUNTER = "";
+/** The GoatCounter site code: sudoku-ladder.goatcounter.com. Empty: off. */
+export const GOATCOUNTER = "sudoku-ladder";
+
+/** The only host that counts: the site on GitHub Pages. */
+export const SITE_HOST = "mortenlorenzen.github.io";
 
 /** The events: a book shown in the library, fetched, and its first puzzle solved. */
 export const EVENTS = ["vist", "hentet", "loest"];
@@ -35,8 +39,13 @@ export function optedOut(nav = globalThis.navigator) {
  * and book while the page is open. `send(url)` defaults to sendBeacon or an
  * image request; failures (offline, blocked) are ignored.
  */
-export function createCounter({ code = GOATCOUNTER, nav = globalThis.navigator, send = beacon } = {}) {
-  const on = Boolean(code) && /^[a-z0-9-]{1,63}$/.test(code) && !optedOut(nav);
+export function createCounter({
+  code = GOATCOUNTER,
+  nav = globalThis.navigator,
+  host = globalThis.location?.hostname,
+  send = beacon,
+} = {}) {
+  const on = Boolean(code) && /^[a-z0-9-]{1,63}$/.test(code) && host === SITE_HOST && !optedOut(nav);
   const sent = new Set();
   return {
     on,
