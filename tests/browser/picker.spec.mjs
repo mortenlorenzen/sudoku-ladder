@@ -280,5 +280,7 @@ test("1.3: the page is board, puzzles, library, folded help, about, footer", asy
   );
   expect([...order].sort((a, b) => a - b)).toEqual(order);
   const picker = await page.locator(".sl-picker > *").evaluateAll((els) => els.map((e) => e.className));
-  expect(picker.slice(0, 4)).toEqual(["sl-filter sl-filter-books", "sl-picker-title", "sl-book-sub", "sl-filter-row"]);
+  expect(picker).toEqual(["sl-section-title", "sl-shelf", "sl-book"]);
+  const book = await page.locator(".sl-book > *").evaluateAll((els) => els.map((e) => e.className));
+  expect(book.slice(0, 3)).toEqual(["sl-picker-title", "sl-book-sub", "sl-filter-row"]);
 });

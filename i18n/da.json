@@ -81,7 +81,6 @@
   "picker.filter.phase": "Fase",
   "picker.filter.status": "Status",
   "picker.filter.tags": "Teknikker",
-  "picker.filter.book": "Bog",
   "picker.filter.profile": "Profil",
   "picker.phase": "Fase {phase}",
   "picker.break.one": "1 gennembrud",
@@ -260,5 +259,9 @@
   "profile.expert.short": "\"Få mig til at tænke, med svære trin af flere slags.\" Fase 3 med mange gennembrud, mindst seks teknikker og X-Wing eller stablede par.",
   "profile.aesthete.name": "Æstet",
   "profile.aesthete.short": "\"Vis mig en opgave, nogen har gjort sig umage med.\" De givne tal er symmetriske, og et enkelt aha midt i løsningen åbner brættet.",
-  "help.title": "Hjælp"
+  "help.title": "Hjælp",
+  "picker.shelf": "Mine bøger",
+  "picker.shelf.add": "+ Hent flere bøger",
+  "picker.shelf.count": "{solved}/{n}",
+  "picker.shelf.solved": "løst"
 }

@@ -1,8 +1,10 @@
-// The puzzle picker (PRD F5), dressed as a puzzle book: filter by phase, by
+// The puzzle picker (PRD F5): "Mine bøger", a shelf of book covers with each
+// book's progress (specs/2026-12-08-mine-boeger), and the open book dressed as
+// a puzzle book. The practice bank (the 900 puzzles) filters by phase, by
 // status (solved, in progress) and by one or more tags, sorted by phase and
-// then phase_breaks, solved puzzles marked with their date. With more than
-// one book, a row of book buttons switches between them; a book with player
-// profiles also filters and groups by profile. All UI text comes from the
+// then phase_breaks; a profile book keeps its own order without them. Solved
+// puzzles are marked with their date. A book with player profiles also
+// filters and groups by profile. All UI text comes from the
 // language file via t() (N10); a book's title and description come from
 // data/books.json. The filter and sort logic is in bank.js.
 
@@ -52,17 +54,28 @@ export function createPicker(
   const group = (name, legend, chips) =>
     el("fieldset", { class: `sl-filter sl-filter-${name}` }, [el("legend", { text: legend }), el("div", { class: "sl-chips" }, chips)]);
 
-  let bookChips, bookRow, bank, profileOrder, phaseChips, statusChips, tagChips, profileChips, profileNote, count, list;
+  let covers, shelf, bank, profileOrder, phaseChips, statusChips, tagChips, profileChips, profileNote, count, list;
 
   // Builds the book's title, filters and list; filters start empty.
   function open(id) {
     const b = books.find((x) => x.id === id) ?? books[0];
     state.book = b.id;
     bank = b.puzzles;
-    // The book row is only there when there is more than one book; books
-    // fetched from the library join it.
-    bookChips = books.map((x) => chip("book", x.id, bookText(x, "title", lang)));
-    bookRow = books.length > 1 ? group("books", t("picker.filter.book"), bookChips) : null;
+    // The shelf: one cover per book the player has; books fetched from the
+    // library join it. The last place points to the library.
+    covers = books.map((x) => {
+      const bar = el("span", { class: "sl-cover-bar" }, [el("i")]);
+      return el("button", { type: "button", class: "sl-cover", "data-book": x.id, "aria-pressed": "false" }, [
+        el("span", { class: "sl-cover-title", text: bookText(x, "title", lang) }),
+        " ",
+        el("span", { class: "sl-cover-count" }, [el("span", { class: "sl-cover-n" }), el("span", { class: "sl-sr", text: ` ${t("picker.shelf.solved")}` })]),
+        bar,
+      ]);
+    });
+    shelf = el("div", { class: "sl-shelf", role: "group", "aria-label": t("picker.shelf") }, [
+      ...covers,
+      el("a", { class: "sl-cover sl-cover-add", href: "#library", text: t("picker.shelf.add") }),
+    ]);
     profileOrder = bankProfiles(bank, b.profiles ?? []);
     for (const set of [state.profiles, state.phases, state.tags, state.status]) set.clear();
 
@@ -82,23 +95,42 @@ export function createPicker(
     list = el("ol", { class: "sl-puzzle-list", "aria-label": t(profileOrder.length > 1 ? "picker.list.profile" : profileOrder.length ? "picker.list.book" : "picker.list") });
 
     const description = translate({}, bookText(b, "description", lang), { n: bank.length });
-    root.replaceChildren(
-      ...(bookRow ? [bookRow] : []),
-      el("h2", { class: "sl-picker-title", text: bookText(b, "title", lang) }),
+    // A book made for player profiles is read in its own order: no phase,
+    // status or technique filters. The practice bank (no profiles) keeps them.
+    const filters = !b.profiles?.length;
+    if (!filters) phaseChips = statusChips = tagChips = [];
+    const page = el("div", { class: "sl-book" }, [
+      el("h3", { class: "sl-picker-title", text: bookText(b, "title", lang) }),
       el("p", { class: "sl-book-sub", text: description }),
       ...(profileChips.length ? [group("profiles", t("picker.filter.profile"), profileChips), profileNote] : []),
-      el("div", { class: "sl-filter-row" }, [
-        group("phase", t("picker.filter.phase"), phaseChips),
-        group("status", t("picker.filter.status"), statusChips),
-      ]),
-      group("tags", t("picker.filter.tags"), tagChips),
+      ...(filters
+        ? [
+            el("div", { class: "sl-filter-row" }, [
+              group("phase", t("picker.filter.phase"), phaseChips),
+              group("status", t("picker.filter.status"), statusChips),
+            ]),
+            group("tags", t("picker.filter.tags"), tagChips),
+          ]
+        : []),
       count,
       list,
-    );
+    ]);
+    root.replaceChildren(el("h2", { class: "sl-section-title", text: t("picker.shelf") }), shelf, page);
+    // The open book's cover is in view on the shelf (it scrolls sideways).
+    const cover = covers.find((c) => c.dataset.book === b.id);
+    if (cover && cover.offsetLeft + cover.offsetWidth > shelf.scrollLeft + shelf.clientWidth) {
+      shelf.scrollLeft = cover.offsetLeft - shelf.offsetLeft;
+    }
   }
 
   function render() {
-    for (const c of bookChips) c.setAttribute("aria-pressed", String(c.dataset.book === state.book));
+    covers.forEach((c, k) => {
+      const b = books[k];
+      const solved = b.puzzles.filter((p) => solvedAt(p.id)).length;
+      c.setAttribute("aria-pressed", String(b.id === state.book));
+      c.querySelector(".sl-cover-n").textContent = t("picker.shelf.count", { solved, n: b.puzzles.length });
+      c.querySelector(".sl-cover-bar i").style.width = `${(100 * solved) / b.puzzles.length}%`;
+    });
     for (const c of profileChips) c.setAttribute("aria-pressed", String(state.profiles.has(c.dataset.profile)));
     for (const c of phaseChips) c.setAttribute("aria-pressed", String(state.phases.has(Number(c.dataset.phase))));
     for (const c of statusChips) c.setAttribute("aria-pressed", String(state.status.has(c.dataset.status)));
@@ -155,7 +187,7 @@ export function createPicker(
     render();
   });
 
-  root.classList.add("sl-picker", "sl-book");
+  root.classList.add("sl-picker");
   open(state.book);
   render();
   return {

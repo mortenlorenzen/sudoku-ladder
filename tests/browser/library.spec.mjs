@@ -36,7 +36,7 @@ test("'Hent' fetches a book into the picker; it stays after a reload, also witho
   await expect(card(page, "expert").locator(".sl-library-action")).toHaveText("Åbn");
 
   // The book joins the book row, opens, and its first puzzle is on the board.
-  await expect(page.locator('.sl-chip[data-book="expert"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator('.sl-cover[data-book="expert"]')).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(".sl-picker-title")).toHaveText("Ekspert");
   await expect(page.locator(".sl-puzzle")).toHaveCount(30);
   // One profile: no profile filter, the book's own order.
@@ -47,7 +47,7 @@ test("'Hent' fetches a book into the picker; it stays after a reload, also witho
   // Kept in the browser: a reload with the library's files blocked still has it.
   await page.route("**/data/library/**", (route) => route.abort());
   await ready(page);
-  await expect(page.locator('.sl-chip[data-book="expert"]')).toHaveCount(1);
+  await expect(page.locator('.sl-cover[data-book="expert"]')).toHaveCount(1);
   await expect(page.locator("#puzzle-info")).toHaveAttribute("data-id", expert[0].id);
   await expect(card(page, "expert").locator(".sl-library-action")).toHaveText("Åbn");
 });
@@ -57,7 +57,7 @@ test("a failed fetch says so and leaves the book out", async ({ page }) => {
   await ready(page);
   await card(page, "relaxer").locator(".sl-library-action").click();
   await expect(card(page, "relaxer").locator(".sl-library-status")).toHaveText("Bogen kunne ikke hentes. Prøv igen om lidt.");
-  await expect(page.locator('.sl-chip[data-book="relaxer"]')).toHaveCount(0);
+  await expect(page.locator('.sl-cover[data-book="relaxer"]')).toHaveCount(0);
   await expect(card(page, "relaxer").locator(".sl-library-action")).toHaveText("Hent");
 });
 
