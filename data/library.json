@@ -118,5 +118,125 @@
     "profiles": [
       "aesthete"
     ]
+  },
+  {
+    "id": "newcomer-2",
+    "file": "data/library/newcomer-2.json",
+    "count": 30,
+    "title": {
+      "da": "Nybegynder 2",
+      "en": "Newcomer 2"
+    },
+    "short": {
+      "da": "Flere åbne opgaver uden noter",
+      "en": "More open puzzles, no notes"
+    },
+    "description": {
+      "da": "{n} nye rolige opgaver uden noter, lavet efter samme opskrift som Nybegynder. Masser af åbne felter fra start.",
+      "en": "{n} new calm puzzles without notes, made to the same recipe as Newcomer. Plenty of open cells from the start."
+    },
+    "profiles": [
+      "newcomer"
+    ]
+  },
+  {
+    "id": "relaxer-2",
+    "file": "data/library/relaxer-2.json",
+    "count": 30,
+    "title": {
+      "da": "Afslapper 2",
+      "en": "Relaxer 2"
+    },
+    "short": {
+      "da": "Rolige, flere usynlige mure",
+      "en": "Calm, more invisible walls"
+    },
+    "description": {
+      "da": "{n} opgaver uden noter, der flyder. To tredjedele har en lille usynlig mur, så den rolige tur får lidt mere modstand.",
+      "en": "{n} puzzles without notes that flow. Two thirds have a small invisible wall, so the calm ride pushes back a little more."
+    },
+    "profiles": [
+      "relaxer"
+    ]
+  },
+  {
+    "id": "improver-2",
+    "file": "data/library/improver-2.json",
+    "count": 30,
+    "title": {
+      "da": "Klatrer 2",
+      "en": "Improver 2"
+    },
+    "short": {
+      "da": "Mere tid på de høje trin",
+      "en": "More time on the high rungs"
+    },
+    "description": {
+      "da": "{n} opgaver op ad stigen, én ny idé ad gangen, men med flest opgaver på de øverste trin: stablede Snyder-par og X-Wing.",
+      "en": "{n} puzzles up the ladder, one new idea at a time, with most of them on the top rungs: stacked Snyder pairs and X-Wing."
+    },
+    "profiles": [
+      "improver"
+    ]
+  },
+  {
+    "id": "speed-2",
+    "file": "data/library/speed-2.json",
+    "count": 30,
+    "title": {
+      "da": "Lynløser 2",
+      "en": "Speed solver 2"
+    },
+    "short": {
+      "da": "Hurtige, flere forhindringer",
+      "en": "Fast, more hurdles"
+    },
+    "description": {
+      "da": "{n} hurtige opgaver uden døde punkter. To tredjedele har én forhindring, der kræver Snyder-noter.",
+      "en": "{n} fast puzzles with no dead stops. Two thirds have one hurdle that needs Snyder notes."
+    },
+    "profiles": [
+      "speed"
+    ]
+  },
+  {
+    "id": "expert-2",
+    "file": "data/library/expert-2.json",
+    "count": 30,
+    "title": {
+      "da": "Ekspert 2",
+      "en": "Expert 2"
+    },
+    "short": {
+      "da": "Flere svære fase 3-opgaver",
+      "en": "More hard phase 3 puzzles"
+    },
+    "description": {
+      "da": "{n} nye svære opgaver i fase 3 med mange gennembrud, mindst seks teknikker og X-Wing eller stablede par.",
+      "en": "{n} new hard phase 3 puzzles with many breakthroughs, at least six techniques and an X-Wing or stacked pairs."
+    },
+    "profiles": [
+      "expert"
+    ]
+  },
+  {
+    "id": "aesthete-2",
+    "file": "data/library/aesthete-2.json",
+    "count": 30,
+    "title": {
+      "da": "Æstet 2",
+      "en": "Aesthete 2"
+    },
+    "short": {
+      "da": "Flere symmetriske opgaver",
+      "en": "More symmetric puzzles"
+    },
+    "description": {
+      "da": "{n} nye opgaver med symmetriske givne tal og ét aha midt i løsningen.",
+      "en": "{n} new puzzles with symmetric givens and one aha in the middle of the solve."
+    },
+    "profiles": [
+      "aesthete"
+    ]
   }
 ]
