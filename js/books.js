@@ -3,9 +3,14 @@
 // puzzle. Pure logic apart from fetch, so it can be tested with node --test.
 //
 // data/books.json:
-//   [{ "id": "ladder", "file": "data/puzzles.json",
+//   [{ "id": "profiles", "file": "data/books/profiles.json",
 //      "title": { "da": "…" }, "description": { "da": "… {n} …" },
-//      "profiles": ["newcomer", …] }]          // optional, in the book's order
+//      "profiles": ["newcomer", …] },          // optional, in the book's order
+//    { "id": "ladder", "file": "data/puzzles.json", "shelf": "library",
+//      "short": { "da": "…" }, … }]             // shipped, but listed in the library
+// The first book opens on a first visit. A book with "shelf": "library" ships
+// with the app (so it works offline) but stands in the library, not on
+// "Mine bøger", until the player opens it or has played in it.
 
 /** Fetches the list of books and every book's puzzles, relative to the page. */
 export async function loadBooks(base = document.baseURI) {

@@ -80,7 +80,7 @@ test("F5: filter by phase and by one or more tags", async ({ page }) => {
 });
 
 test("F5: the puzzle book has a title, the bank's size and paper unlike the page", async ({ page }) => {
-  await expect(page.locator(".sl-picker-title")).toHaveText("Opgavebogen");
+  await expect(page.locator(".sl-picker-title")).toHaveText("Øvebogen");
   await expect(page.locator(".sl-book-sub")).toContainText("900 opgaver");
   const bg = await page.evaluate(() => [getComputedStyle(document.querySelector("#picker")).backgroundColor, getComputedStyle(document.body).backgroundColor]);
   expect(bg[0]).not.toBe(bg[1]);
@@ -120,6 +120,8 @@ test("F5: a filter with no match says so", async ({ page }) => {
   const small = [bank.find((p) => p.techniques.includes("pointing") && !p.techniques.includes("box-line")),
     bank.find((p) => p.techniques.includes("box-line") && !p.techniques.includes("pointing"))];
   await page.route("**/data/puzzles.json", (route) => route.fulfill({ json: small }));
+  // Open the small bank: its first puzzle is the current one.
+  await page.evaluate((id) => localStorage.setItem("sudoku-ladder.current", JSON.stringify(id)), small[0].id);
   await page.reload();
   await expect(page.locator(".sl-puzzle")).toHaveCount(2);
   await page.locator('.sl-chip[data-tag="pointing"]').click();

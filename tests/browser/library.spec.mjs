@@ -22,9 +22,10 @@ test("the library lists one book per profile; nothing is fetched before 'Hent'",
   });
   await ready(page);
   await expect(page.locator("#sl-library-title")).toHaveText("Bibliotek");
-  await expect(page.locator(".sl-library-title")).toHaveText(catalog.map((e) => e.title.da));
+  // The practice book ships with the app and comes first; it is already "fetched".
+  await expect(page.locator(".sl-library-title")).toHaveText(["Øvebogen", ...catalog.map((e) => e.title.da)]);
   await expect(card(page, "expert").locator(".sl-library-desc")).toHaveText(catalog.find((e) => e.id === "expert").short.da);
-  await expect(page.locator(".sl-library-action")).toHaveText(Array(catalog.length).fill("Hent"));
+  await expect(page.locator(".sl-library-action")).toHaveText(["Åbn", ...Array(catalog.length).fill("Hent")]);
   expect(fetched).toEqual([]);
 });
 
@@ -85,7 +86,7 @@ test("the library is a compact list in the page's column, without 'Kopiér link'
   const board = await page.locator("#board .sl-grid").boundingBox();
   expect(lib.width).toBeLessThanOrEqual(Math.max(board.width, 480) + 1);
   const list = await page.locator(".sl-library-list").boundingBox();
-  expect(list.height).toBeLessThan(catalog.length * 80);
+  expect(list.height).toBeLessThan((catalog.length + 1) * 80);
 });
 
 test("a library book can be put back in the library and taken out again with its progress", async ({ page }) => {
@@ -118,7 +119,31 @@ test("a library book can be put back in the library and taken out again with its
   await expect(page.locator('.sl-cover[data-book="newcomer"]')).toHaveCount(1);
 });
 
-test("built-in books have no button to put them back", async ({ page }) => {
+test("'Find din profil' has no button to put it back; the practice book has", async ({ page }) => {
   await ready(page);
+  await expect(page.locator(".sl-picker-title")).toHaveText("Øvebogen");
+  await expect(page.locator(".sl-shelve")).toHaveCount(1);
+  await page.locator('.sl-cover[data-book="profiles"]').click();
   await expect(page.locator(".sl-shelve")).toHaveCount(0);
+});
+
+test.describe("a first visit", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test("opens 'Find din profil'; the practice book waits in the library until opened", async ({ page }) => {
+    await ready(page);
+    const profiles = JSON.parse(readFileSync("data/books/profiles.json", "utf8"));
+    await expect(page.locator(".sl-picker-title")).toHaveText("Find din profil");
+    await expect(page.locator(".sl-cover[data-book]")).toHaveCount(1);
+    await expect(page.locator('.sl-cover[data-book="ladder"]')).toHaveCount(0);
+    expect(await page.locator("#puzzle-info").getAttribute("data-id")).toBe(profiles[0].id);
+
+    // "Åbn" takes it out of the library, and it stays on the shelf.
+    await card(page, "ladder").locator(".sl-library-action").click();
+    await expect(page.locator(".sl-picker-title")).toHaveText("Øvebogen");
+    await expect(page.locator(".sl-filter-tags")).toHaveCount(1);
+    await page.locator('.sl-cover[data-book="profiles"]').click();
+    await ready(page);
+    await expect(page.locator('.sl-cover[data-book="ladder"]')).toHaveCount(1);
+  });
 });

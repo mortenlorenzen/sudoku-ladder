@@ -13,10 +13,15 @@ const books = index.map((b) => ({ ...b, puzzles: JSON.parse(readFileSync(b.file,
 
 const P = (id, profile, phase = 1, phase_breaks = 0) => ({ id, profile, phase, phase_breaks, techniques: ["hidden-single"] });
 
-test("data/books.json lists the main bank first, as the book 'ladder'", () => {
-  assert.equal(index[0].id, "ladder");
-  assert.equal(index[0].file, "data/puzzles.json");
-  assert.equal(bookText(index[0], "title"), "Opgavebogen");
+test("data/books.json opens on 'Find din profil'; the bank is the practice book in the library", () => {
+  assert.equal(index[0].id, "profiles");
+  const ladder = index.find((b) => b.id === "ladder");
+  assert.equal(ladder.file, "data/puzzles.json");
+  assert.equal(ladder.shelf, "library");
+  assert.equal(bookText(ladder, "title"), "Øvebogen");
+  assert.ok(bookText(ladder, "short").length <= 30);
+  // Only books that belong in the library say so.
+  for (const b of index) assert.ok(b.shelf === undefined || b.shelf === "library", b.id);
 });
 
 test("every book has a file, a Danish title and description, and known profiles", () => {

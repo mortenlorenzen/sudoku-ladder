@@ -30,7 +30,7 @@ Kræver Node 22+, Quarto 1.11.9 og `npx playwright install --with-deps webkit`.
 | `scripts/feel.mjs`, `scripts/generate-profile-book.mjs` | Følelsesmål (bogens kap. 7.5) og profilernes opskrifter (kap. 10); generatoren til profilbogen `data/books/profiles.json`: `node scripts/generate-profile-book.mjs` (ca. 30 s) |
 | `data/puzzles.json` | Opgavebanken (F1), committet. Banktesten i `tests/unit/bank.test.mjs` vurderer den igen |
 | `data/library.json`, `data/library/` | Bibliotekets katalog (følger med appen) og én bog pr. profil med 30 opgaver (hentes på "Hent", caches ikke på forhånd). Laves med `node scripts/generate-library.mjs` (ca. 4 min.) |
-| `data/books.json` | Listen af opgavebøger: fil, titel og beskrivelse pr. sprog, evt. spillerprofiler. Første bog er `ladder` = `data/puzzles.json`. Opgave-id'er skal være unikke på tværs af bøger |
+| `data/books.json` | Listen af opgavebøger: fil, titel og beskrivelse pr. sprog, evt. spillerprofiler. Første bog (`profiles`, "Find din profil") åbnes ved første besøg. `ladder` = `data/puzzles.json` er "Øvebogen" med `"shelf": "library"`: den følger med appen, men står i Biblioteket, til spilleren åbner den. Opgave-id'er skal være unikke på tværs af bøger |
 | `sw.js`, `manifest.webmanifest`, `head.html`, `icons/` | Offline og installérbar (N1, N2). `scripts/post-render.mjs` skriver filliste og version ind i `_site/sw.js` efter `quarto render`. Ikonerne og logoet (`icons/logo.svg`) laves med `node scripts/make-icons.mjs`. `head.html` sætter også temaet før siden tegnes |
 | `fonts/` | Håndskriften Patrick Hand til Pen-tal (SIL OFL 1.1, licens i mappen), selv-hostet |
 | `css/board.css` | Brættets stil, lyst og mørkt tema (N8) |

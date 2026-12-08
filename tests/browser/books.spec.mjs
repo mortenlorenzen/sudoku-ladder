@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 
 const index = JSON.parse(readFileSync("data/books.json", "utf8"));
 const bank = JSON.parse(readFileSync("data/puzzles.json", "utf8"));
-const ladder = index[0];
+const ladder = index.find((b) => b.id === "ladder");
 
 // Three real puzzles under new ids, one per profile, in the book's order.
 const profiles = ["newcomer", "improver", "expert"];
@@ -39,9 +39,9 @@ const boardGivens = (page) =>
 
 test("book buttons switch the book; the first book is open on a first visit", async ({ page }) => {
   const books = page.locator('.sl-cover[data-book]');
-  await expect(books.locator(".sl-cover-title")).toHaveText(["Opgavebogen", "Testbog"]);
+  await expect(books.locator(".sl-cover-title")).toHaveText(["Øvebogen", "Testbog"]);
   await expect(books.nth(0)).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator(".sl-picker-title")).toHaveText("Opgavebogen");
+  await expect(page.locator(".sl-picker-title")).toHaveText("Øvebogen");
   await expect(page.locator(".sl-puzzle")).toHaveCount(900);
   await expect(page.locator(".sl-filter-profiles")).toHaveCount(0);
 
