@@ -1,17 +1,5 @@
 [
   {
-    "id": "ladder",
-    "file": "data/puzzles.json",
-    "title": {
-      "da": "Opgavebogen",
-      "en": "The puzzle book"
-    },
-    "description": {
-      "da": "{n} opgaver i tre faser, fra de letteste til de sværeste.",
-      "en": "{n} puzzles in three phases, from the easiest to the hardest."
-    }
-  },
-  {
     "id": "profiles",
     "file": "data/books/profiles.json",
     "title": {
@@ -30,5 +18,22 @@
       "expert",
       "aesthete"
     ]
+  },
+  {
+    "id": "ladder",
+    "file": "data/puzzles.json",
+    "shelf": "library",
+    "title": {
+      "da": "Øvebogen",
+      "en": "The practice book"
+    },
+    "short": {
+      "da": "900 opgaver at øve teknikker i",
+      "en": "900 puzzles to practise in"
+    },
+    "description": {
+      "da": "{n} opgaver i tre faser. Filtrér efter fase og teknik, og øv én ting ad gangen.",
+      "en": "{n} puzzles in three phases. Filter by phase and technique, and practise one thing at a time."
+    }
   }
 ]

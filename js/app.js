@@ -35,9 +35,23 @@ createTechniques(document.getElementById("techniques"), { t });
 const store = createStore(browserStorage());
 // Books fetched from the library are kept in the browser and join the built-in ones.
 const libraryStore = createLibraryStore(browserStorage());
+// The library's rows: built-in books that belong there (the practice book)
+// first, then the catalog.
+const libraryRows = [
+  ...builtIn.filter((b) => b.shelf === "library").map(({ puzzles, ...b }) => ({ ...b, count: puzzles.length })),
+  ...catalog,
+];
 // Which books stand on "Mine bøger"; a library book can be put back.
 const shelfStore = createShelfStore(browserStorage());
-const onShelf = (id) => shelfStore.get(id) ?? true;
+// A built-in book that belongs in the library (the practice book) is on the
+// shelf only once the player opened it or played in it (specs/2026-12-08-oevebogen).
+const played = (book) => book.puzzles.some((p) => store.isSolved(p.id) || store.isPlaying(p.id) || p.id === store.current());
+const onShelf = (id) => {
+  const chosen = shelfStore.get(id);
+  if (chosen !== undefined) return chosen;
+  const book = books.find((b) => b.id === id);
+  return !book || book.shelf !== "library" || played(book);
+};
 const books = [...builtIn, ...storedBooks(catalog, libraryStore.all(), builtIn)];
 // Anonymous, cookie-free counting of the library; off until a site code is set.
 const counter = createCounter();
@@ -152,7 +166,7 @@ picker = createPicker(document.getElementById("picker"), {
   // The book that holds the current puzzle is open.
   book: bookOf(books, current.id).id,
   onShelf,
-  canShelve: (id) => catalog.some((e) => e.id === id) && books.some((b) => b.id === id),
+  canShelve: (id) => libraryRows.some((e) => e.id === id) && books.some((b) => b.id === id),
   onShelve: (id) => shelve(id),
   lang,
   t,
@@ -207,7 +221,7 @@ function shelve(id) {
 
 // The library: the catalog is in the app, a book's puzzles are fetched on "Hent".
 const library = createLibrary(document.getElementById("library"), {
-  catalog,
+  catalog: libraryRows,
   lang,
   t,
   isFetched: (id) => books.some((b) => b.id === id),
@@ -219,9 +233,10 @@ const library = createLibrary(document.getElementById("library"), {
     counter.count("hentet", entry.id);
   },
   openBook,
-  onSeen: (id) => counter.count("vist", id),
+  // Only the library's own books are counted, not the built-in ones.
+  onSeen: (id) => catalog.some((e) => e.id === id) && counter.count("vist", id),
 });
-if (catalog.length === 0) document.getElementById("library").hidden = true;
+if (libraryRows.length === 0) document.getElementById("library").hidden = true;
 
 // A link with ?bog=<id> opens that book, fetching it from the library first.
 const linked = bookParam(location.search);

@@ -25,7 +25,7 @@ Ejeren bad om et review af designet med "low-distraction" som mål. Ejerens valg
 | R2 | "Start forfra" i opgavelinjen, kan fortrydes | Færdig |
 | R3 | Biblioteket som kompakt liste, bøger med samme profil sammen, uden "Kopiér link" | Færdig |
 | R4 | "Mine bøger" som reol med omslag og fremdrift, filtre kun i øvebogen | Færdig |
-| R5 | "Læg tilbage i Biblioteket" (arkivér en hentet bog) | I gang |
-| R6 | 900-bogen flyttes ind i Biblioteket som øvebog, "Find din profil" bliver standardbog | |
+| R5 | "Læg tilbage i Biblioteket" (arkivér en hentet bog) | Færdig |
+| R6 | 900-bogen bliver "Øvebogen" i Biblioteket, "Find din profil" bliver standardbog | I gang |
 | R7 | Om-siden på dansk: paperet i ny rækkefølge med Om Sudoku og Om Sudoku Ladder | |
 | R8 | Seks nye bøger, én mere pr. profil | |
