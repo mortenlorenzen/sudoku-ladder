@@ -18,9 +18,13 @@ export function siteFiles(dir) {
   return out.sort();
 }
 
-/** The files the service worker caches: everything in _site but sw.js itself. */
+/**
+ * The files the service worker caches: everything in _site but sw.js itself
+ * and the library's books, which are fetched only when a player taps "Hent"
+ * (the catalog data/library.json is cached).
+ */
 export function cacheList(dir) {
-  return siteFiles(dir).filter((f) => f !== "sw.js");
+  return siteFiles(dir).filter((f) => f !== "sw.js" && !f.startsWith("data/library/"));
 }
 
 export function siteVersion(dir, files = cacheList(dir)) {

@@ -87,3 +87,6 @@ Uddrag af `docs/sudoku-app-prd.md` afsnit 6. PRD'en gælder, hvis de to er uenig
 | 2026-12-07 | Paperet til spillerne er en engelsk Markdown-side (`paper.qmd`, `lang: en`) med sin egen top; teksten står i dokumentet, ikke i `i18n/da.json` | Det er et dokument, ikke brugerflade (N10 gælder appens tekst), og det er kun på engelsk. Kun linket fra forsiden er brugerfladetekst og står i sprogfilen. Siden bruger ingen JavaScript; temaet sættes af `head.html` |
 | 2026-12-07 | Følelsesmål og profilopskrifter ligger i `scripts/feel.mjs`, ikke i `js/` | De bruges kun, når bogen laves og testes; appen viser profilen, ikke målene |
 | 2026-12-07 | Profilbogens id'er er `f01`–`f28` | Kort og unikt på tværs af bøger; `p` er bankens |
+| 2026-12-08 | Biblioteksbøger hentes på "Hent" og gemmes i localStorage, ikke i service workerens cache | Ca. 8 KB pr. bog; overlever nye versioner af appen og kan testes uden service worker. `cacheList` udelader `data/library/` |
+| 2026-12-08 | Tælling via GoatCounters count-endpoint (`sendBeacon`, ellers et billede), ingen `count.js` | Intet tredjeparts-script på siden; slået fra uden site-kode og ved DNT/GPC |
+| 2026-12-08 | Biblioteksbøgernes id'er: ét bogstav pr. bog (`n r i s x a`) og to cifre | Kort og unikt på tværs af bøger; `p` er bankens og `f` profilbogens |

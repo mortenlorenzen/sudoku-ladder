@@ -1,0 +1,98 @@
+[
+  {
+    "id": "newcomer",
+    "file": "data/library/newcomer.json",
+    "count": 30,
+    "title": {
+      "da": "Første skridt",
+      "en": "First steps"
+    },
+    "description": {
+      "da": "{n} rolige opgaver uden noter. Masser af åbne felter fra start, og Hidden Singles er nok hele vejen.",
+      "en": "{n} calm puzzles without notes. Plenty of open cells from the start, and Hidden Singles are all you need."
+    },
+    "profiles": [
+      "newcomer"
+    ]
+  },
+  {
+    "id": "relaxer",
+    "file": "data/library/relaxer.json",
+    "count": 30,
+    "title": {
+      "da": "Aftenro",
+      "en": "Quiet evenings"
+    },
+    "description": {
+      "da": "{n} opgaver uden noter, der flyder fra start til slut. En tredjedel har en lille usynlig mur.",
+      "en": "{n} puzzles without notes that flow from start to finish. A third of them have a small invisible wall."
+    },
+    "profiles": [
+      "relaxer"
+    ]
+  },
+  {
+    "id": "improver",
+    "file": "data/library/improver.json",
+    "count": 30,
+    "title": {
+      "da": "Stigen",
+      "en": "The ladder"
+    },
+    "description": {
+      "da": "{n} opgaver, der lærer dig én ny idé ad gangen, fra Hidden Singles over Snyder-noter til X-Wing.",
+      "en": "{n} puzzles that teach one new idea at a time, from Hidden Singles through Snyder notes to X-Wing."
+    },
+    "profiles": [
+      "improver"
+    ]
+  },
+  {
+    "id": "speed",
+    "file": "data/library/speed.json",
+    "count": 30,
+    "title": {
+      "da": "Lynløb",
+      "en": "Sprint"
+    },
+    "description": {
+      "da": "{n} hurtige opgaver uden døde punkter. De sidste har én forhindring, der kræver Snyder-noter.",
+      "en": "{n} fast puzzles with no dead stops. The last ones have one hurdle that needs Snyder notes."
+    },
+    "profiles": [
+      "speed"
+    ]
+  },
+  {
+    "id": "expert",
+    "file": "data/library/expert.json",
+    "count": 30,
+    "title": {
+      "da": "Ekspertens kæder",
+      "en": "Expert chains"
+    },
+    "description": {
+      "da": "{n} svære opgaver i fase 3 med mange gennembrud, mindst seks teknikker og X-Wing eller stablede par.",
+      "en": "{n} hard phase 3 puzzles with many breakthroughs, at least six techniques and X-Wing or stacked pairs."
+    },
+    "profiles": [
+      "expert"
+    ]
+  },
+  {
+    "id": "aesthete",
+    "file": "data/library/aesthete.json",
+    "count": 30,
+    "title": {
+      "da": "Symmetri",
+      "en": "Symmetry"
+    },
+    "description": {
+      "da": "{n} opgaver med symmetriske givne tal og ét aha midt i løsningen.",
+      "en": "{n} puzzles with symmetric givens and one aha in the middle of the solve."
+    },
+    "profiles": [
+      "aesthete"
+    ]
+  }
+]

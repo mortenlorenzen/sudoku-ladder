@@ -52,17 +52,17 @@ export function createPicker(
   const group = (name, legend, chips) =>
     el("fieldset", { class: `sl-filter sl-filter-${name}` }, [el("legend", { text: legend }), el("div", { class: "sl-chips" }, chips)]);
 
-  // The book row is only there when there is more than one book.
-  const bookChips = books.map((b) => chip("book", b.id, bookText(b, "title", lang)));
-  const bookRow = books.length > 1 ? group("books", t("picker.filter.book"), bookChips) : null;
-
-  let bank, profileOrder, phaseChips, statusChips, tagChips, profileChips, profileNote, count, list;
+  let bookChips, bookRow, bank, profileOrder, phaseChips, statusChips, tagChips, profileChips, profileNote, count, list;
 
   // Builds the book's title, filters and list; filters start empty.
   function open(id) {
     const b = books.find((x) => x.id === id) ?? books[0];
     state.book = b.id;
     bank = b.puzzles;
+    // The book row is only there when there is more than one book; books
+    // fetched from the library join it.
+    bookChips = books.map((x) => chip("book", x.id, bookText(x, "title", lang)));
+    bookRow = books.length > 1 ? group("books", t("picker.filter.book"), bookChips) : null;
     profileOrder = bankProfiles(bank, b.profiles ?? []);
     for (const set of [state.profiles, state.phases, state.tags, state.status]) set.clear();
 
@@ -75,10 +75,11 @@ export function createPicker(
     });
     statusChips = STATUSES.map((s) => chip("status", s, `${t(`picker.${s}.mark`)} ${t(`picker.status.${s}`)}`));
     tagChips = bankTags(bank).map((tag) => chip("tag", tag, tagLabel(t, tag)));
-    profileChips = profileOrder.map((p) => chip("profile", p, profileLabel(t, p)));
+    // A book for one profile (a library book) needs no profile filter.
+    profileChips = profileOrder.length > 1 ? profileOrder.map((p) => chip("profile", p, profileLabel(t, p))) : [];
     profileNote = el("p", { class: "sl-profile-note", hidden: "" });
     count = el("p", { class: "sl-picker-count", role: "status", "aria-live": "polite" });
-    list = el("ol", { class: "sl-puzzle-list", "aria-label": t(profileOrder.length ? "picker.list.profile" : "picker.list") });
+    list = el("ol", { class: "sl-puzzle-list", "aria-label": t(profileOrder.length > 1 ? "picker.list.profile" : profileOrder.length ? "picker.list.book" : "picker.list") });
 
     const description = translate({}, bookText(b, "description", lang), { n: bank.length });
     root.replaceChildren(
@@ -117,7 +118,7 @@ export function createPicker(
         const solved = solvedAt(p.id);
         const playing = isPlaying(p.id);
         const parts = [el("span", { class: "sl-puzzle-id", text: p.id })];
-        if (p.profile) parts.push(el("span", { class: "sl-puzzle-profile", text: profileLabel(t, p.profile) }));
+        if (p.profile && profileOrder.length > 1) parts.push(el("span", { class: "sl-puzzle-profile", text: profileLabel(t, p.profile) }));
         parts.push(el("span", { class: "sl-puzzle-phase", text: phaseLabel(t, p) }));
         // Status is marked by a sign and words, not by colour alone (N8).
         if (playing) parts.push(el("span", { class: "sl-puzzle-playing", text: `${t("picker.playing.mark")} ${t("picker.playing")}` }));
@@ -157,5 +158,21 @@ export function createPicker(
   root.classList.add("sl-picker", "sl-book");
   open(state.book);
   render();
-  return { state, render };
+  return {
+    state,
+    render,
+    /** Opens a book, e.g. from the library or a ?bog= link. */
+    openBook(id) {
+      if (!books.some((b) => b.id === id)) return false;
+      open(id);
+      render();
+      return true;
+    },
+    /** Adds a book fetched from the library (once) and opens it. */
+    addBook(book) {
+      if (!books.some((b) => b.id === book.id)) books.push(book);
+      open(book.id);
+      render();
+    },
+  };
 }

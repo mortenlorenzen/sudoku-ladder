@@ -237,11 +237,15 @@ test("N1: post-render writes the version and file list into sw.js", () => {
     writeFileSync(join(dir, "index.html"), "<p>a</p>");
     writeFileSync(join(dir, "js", "app.js"), "1");
     writeFileSync(join(dir, "sw.js"), readFileSync("sw.js"));
-    assert.deepEqual(cacheList(dir), ["index.html", "js/app.js"]);
+    // The library's books are fetched on "Hent", not cached up front; the catalog is.
+    mkdirSync(join(dir, "data", "library"), { recursive: true });
+    writeFileSync(join(dir, "data", "library", "expert.json"), "[]");
+    writeFileSync(join(dir, "data", "library.json"), "[]");
+    assert.deepEqual(cacheList(dir), ["data/library.json", "index.html", "js/app.js"]);
     const first = writeServiceWorker(dir);
     const src = readFileSync(join(dir, "sw.js"), "utf8");
     assert.ok(src.includes(`const VERSION = "${first.version}"`));
-    assert.ok(src.includes('const FILES = ["index.html","js/app.js"]'));
+    assert.ok(src.includes('const FILES = ["data/library.json","index.html","js/app.js"]'));
     assert.throws(() => writeServiceWorker(dir), /placeholders/);
     // Any change to a file gives a new version.
     writeFileSync(join(dir, "js", "app.js"), "2");
