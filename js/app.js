@@ -10,7 +10,7 @@ import { createBackup } from "./backup.js";
 import { registerServiceWorker } from "./offline.js";
 import { createThemeSwitch } from "./theme.js";
 import { createCelebration } from "./celebrate.js";
-import { loadCatalog, createLibraryStore, storedBooks, fetchLibraryBook, bookParam, withoutBookParam } from "./library.js";
+import { loadCatalog, createLibraryStore, createShelfStore, storedBooks, fetchLibraryBook, bookParam, withoutBookParam } from "./library.js";
 import { createLibrary } from "./library-view.js";
 import { createCounter } from "./count.js";
 import { createTechniques } from "./techniques.js";
@@ -35,6 +35,9 @@ createTechniques(document.getElementById("techniques"), { t });
 const store = createStore(browserStorage());
 // Books fetched from the library are kept in the browser and join the built-in ones.
 const libraryStore = createLibraryStore(browserStorage());
+// Which books stand on "Mine bøger"; a library book can be put back.
+const shelfStore = createShelfStore(browserStorage());
+const onShelf = (id) => shelfStore.get(id) ?? true;
 const books = [...builtIn, ...storedBooks(catalog, libraryStore.all(), builtIn)];
 // Anonymous, cookie-free counting of the library; off until a site code is set.
 const counter = createCounter();
@@ -148,6 +151,9 @@ picker = createPicker(document.getElementById("picker"), {
   books,
   // The book that holds the current puzzle is open.
   book: bookOf(books, current.id).id,
+  onShelf,
+  canShelve: (id) => catalog.some((e) => e.id === id) && books.some((b) => b.id === id),
+  onShelve: (id) => shelve(id),
   lang,
   t,
   current: current.id,
@@ -176,6 +182,8 @@ function pick(p) {
 // Opens a book in the picker and, unless the current puzzle is in it, its
 // first puzzle not yet solved.
 function openBook(id) {
+  // Opening a book from the library puts it back on "Mine bøger".
+  if (!onShelf(id)) shelfStore.set(id, true);
   if (!picker.openBook(id)) return;
   const book = books.find((b) => b.id === id);
   if (!book.puzzles.some((p) => p.id === current.id)) {
@@ -186,6 +194,15 @@ function openBook(id) {
     picker.render();
   }
   document.getElementById("picker").scrollIntoView?.({ block: "start", behavior: "smooth" });
+}
+
+// "Læg tilbage i Biblioteket": the book leaves "Mine bøger" but keeps its
+// puzzles and progress; "Åbn" in the library brings it back.
+function shelve(id) {
+  shelfStore.set(id, false);
+  const next = books.find((b) => b.id !== id && onShelf(b.id)) ?? books[0];
+  openBook(next.id);
+  library.status(id, t("library.shelved"));
 }
 
 // The library: the catalog is in the app, a book's puzzles are fetched on "Hent".

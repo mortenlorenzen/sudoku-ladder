@@ -9,6 +9,7 @@ import { checkBooks } from "../../js/books.js";
 import {
   checkCatalog,
   createLibraryStore,
+  createShelfStore,
   storedBooks,
   fetchLibraryBook,
   bookParam,
@@ -211,4 +212,20 @@ test("every library book has a short Danish line that fits one row on a phone", 
     assert.ok(e.short?.da, `${e.id}: short.da`);
     assert.ok(e.short.da.length <= 30, `${e.id}: "${e.short.da}" is ${e.short.da.length} characters`);
   }
+});
+
+test("the shelf remembers which books were taken out or put back, and never throws", () => {
+  const data = new Map();
+  const storage = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, String(v)) };
+  const shelf = createShelfStore(storage);
+  assert.equal(shelf.get("expert"), undefined);
+  assert.equal(shelf.set("expert", false), true);
+  assert.equal(shelf.get("expert"), false);
+  shelf.set("expert", true);
+  assert.equal(createShelfStore(storage).get("expert"), true);
+  data.set("sudoku-ladder.shelf", "not json");
+  assert.equal(shelf.get("expert"), undefined);
+  const broken = createShelfStore({ getItem: () => { throw new Error("blocked"); }, setItem: () => { throw new Error("full"); } });
+  assert.equal(broken.get("expert"), undefined);
+  assert.equal(broken.set("expert", false), false);
 });

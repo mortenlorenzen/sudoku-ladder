@@ -45,7 +45,20 @@ export function shortDate(iso, lang = globalThis.document?.documentElement.lang 
 
 export function createPicker(
   root,
-  { books, book = books[0].id, lang = "da", t, onPick, solvedAt = () => null, isPlaying = () => false, current = null },
+  {
+    books,
+    book = books[0].id,
+    lang = "da",
+    t,
+    onPick,
+    solvedAt = () => null,
+    isPlaying = () => false,
+    current = null,
+    // A book put back in the library is not on the shelf (specs/2026-12-08-laeg-tilbage).
+    onShelf = () => true,
+    canShelve = () => false,
+    onShelve = () => {},
+  },
 ) {
   const state = { book, profiles: new Set(), phases: new Set(), tags: new Set(), status: new Set(), current };
   const statusOf = (id) => [solvedAt(id) && "solved", isPlaying(id) && "playing"].filter(Boolean);
@@ -54,7 +67,7 @@ export function createPicker(
   const group = (name, legend, chips) =>
     el("fieldset", { class: `sl-filter sl-filter-${name}` }, [el("legend", { text: legend }), el("div", { class: "sl-chips" }, chips)]);
 
-  let covers, shelf, bank, profileOrder, phaseChips, statusChips, tagChips, profileChips, profileNote, count, list;
+  let covers, shelved, shelf, bank, profileOrder, phaseChips, statusChips, tagChips, profileChips, profileNote, count, list;
 
   // Builds the book's title, filters and list; filters start empty.
   function open(id) {
@@ -63,7 +76,8 @@ export function createPicker(
     bank = b.puzzles;
     // The shelf: one cover per book the player has; books fetched from the
     // library join it. The last place points to the library.
-    covers = books.map((x) => {
+    shelved = books.filter((x) => onShelf(x.id) || x.id === b.id);
+    covers = shelved.map((x) => {
       const bar = el("span", { class: "sl-cover-bar" }, [el("i")]);
       return el("button", { type: "button", class: "sl-cover", "data-book": x.id, "aria-pressed": "false" }, [
         el("span", { class: "sl-cover-title", text: bookText(x, "title", lang) }),
@@ -114,6 +128,9 @@ export function createPicker(
         : []),
       count,
       list,
+      ...(canShelve(b.id)
+        ? [el("button", { type: "button", class: "sl-btn sl-shelve", "data-shelve": b.id, text: t("picker.shelve") })]
+        : []),
     ]);
     root.replaceChildren(el("h2", { class: "sl-section-title", text: t("picker.shelf") }), shelf, page);
     // The open book's cover is in view on the shelf (it scrolls sideways).
@@ -125,7 +142,7 @@ export function createPicker(
 
   function render() {
     covers.forEach((c, k) => {
-      const b = books[k];
+      const b = shelved[k];
       const solved = b.puzzles.filter((p) => solvedAt(p.id)).length;
       c.setAttribute("aria-pressed", String(b.id === state.book));
       c.querySelector(".sl-cover-n").textContent = t("picker.shelf.count", { solved, n: b.puzzles.length });
@@ -174,6 +191,10 @@ export function createPicker(
   root.addEventListener("click", (e) => {
     const btn = e.target.closest("button");
     if (!btn || !root.contains(btn)) return;
+    if (btn.dataset.shelve) {
+      onShelve(btn.dataset.shelve);
+      return;
+    }
     if (btn.dataset.book) {
       if (btn.dataset.book !== state.book) open(btn.dataset.book);
     } else if (btn.dataset.profile) toggle(state.profiles, btn.dataset.profile);
