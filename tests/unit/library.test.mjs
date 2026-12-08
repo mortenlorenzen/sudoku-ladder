@@ -15,7 +15,7 @@ import {
   shareLink,
   withoutBookParam,
 } from "../../js/library.js";
-import { GOATCOUNTER, createCounter, countUrl, eventPath, optedOut } from "../../js/count.js";
+import { GOATCOUNTER, SITE_HOST, createCounter, countUrl, eventPath, optedOut } from "../../js/count.js";
 import { PROFILES, isSymmetric, rungOf } from "../../scripts/feel.mjs";
 import { LIBRARY, BOOK_SIZE, fileOf, libraryIdOf } from "../../scripts/generate-library.mjs";
 import { formatBank } from "../../scripts/generate-puzzles.mjs";
@@ -159,15 +159,21 @@ test("?bog= links", () => {
   assert.equal(withoutBookParam("https://x.test/sudoku-ladder/?bog=expert"), "https://x.test/sudoku-ladder/");
 });
 
-test("counting is off until a site code is set, and when the browser opts out", () => {
-  assert.equal(GOATCOUNTER, "", "counting stays off until the owner gives a site code");
-  assert.equal(createCounter({ code: "" }).on, false);
-  assert.equal(createCounter({ code: "x", nav: { doNotTrack: "1" } }).on, false);
-  assert.equal(createCounter({ code: "x", nav: { globalPrivacyControl: true } }).on, false);
+test("counting runs only on the published site, with a site code, unless the browser opts out", () => {
+  assert.equal(GOATCOUNTER, "sudoku-ladder");
+  assert.equal(SITE_HOST, "mortenlorenzen.github.io");
+  const on = { host: SITE_HOST, nav: {} };
+  assert.equal(createCounter({ ...on, code: "" }).on, false);
+  assert.equal(createCounter({ ...on, code: "x" }).on, true);
+  // Local runs and the browser tests (localhost) send nothing.
+  assert.equal(createCounter({ code: "x", nav: {}, host: "localhost" }).on, false);
+  assert.equal(createCounter({ code: "x", nav: {}, host: undefined }).on, false);
+  assert.equal(createCounter({ ...on, code: "x", nav: { doNotTrack: "1" } }).on, false);
+  assert.equal(createCounter({ ...on, code: "x", nav: { globalPrivacyControl: true } }).on, false);
   assert.equal(optedOut({}), false);
 
   const sent = [];
-  const counter = createCounter({ code: "sudoku-ladder", nav: {}, send: (u) => sent.push(u) });
+  const counter = createCounter({ ...on, code: "sudoku-ladder", send: (u) => sent.push(u) });
   assert.equal(counter.count("hentet", "expert"), true);
   assert.equal(counter.count("hentet", "expert"), false, "once per visit");
   counter.count("vist", "expert");
@@ -181,7 +187,7 @@ test("counting is off until a site code is set, and when the browser opts out", 
   assert.throws(() => eventPath("other", "x"));
   assert.match(countUrl("a", "bog/vist/x", "r"), /^https:\/\/a\.goatcounter\.com\/count\?p=bog%2Fvist%2Fx&t=bog%2Fvist%2Fx&e=true&rnd=r$/);
   // A failing send never breaks the app.
-  const failing = createCounter({ code: "x", nav: {}, send: () => {
+  const failing = createCounter({ ...on, code: "x", send: () => {
     throw new Error("offline");
   } });
   assert.equal(failing.count("vist", "a"), true);

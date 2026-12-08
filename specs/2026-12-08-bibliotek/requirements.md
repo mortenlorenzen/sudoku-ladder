@@ -8,4 +8,4 @@
 - En bog med én profil viser ingen profilfilter og vises i bogens egen rækkefølge.
 - `?bog=<id>` åbner en indbygget eller hentet bog og henter en biblioteksbog. Adressen er ren bagefter.
 - "Kopiér link" kopierer `…/sudoku-ladder/?bog=<id>` eller viser linket, hvis der ikke er en udklipsholder.
-- Tællingen sender intet, når `GOATCOUNTER` er tom, og højst én gang pr. hændelse og bog pr. besøg. N3/N4-testen er uændret grøn.
+- Tællingen sender kun fra `mortenlorenzen.github.io` med site-koden `sudoku-ladder`, aldrig ved DNT/GPC, og højst én gang pr. hændelse og bog pr. besøg. N3/N4-testen (mod localhost) er uændret grøn.

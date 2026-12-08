@@ -10,7 +10,7 @@ En sudoku-app i browseren, der træner progression i stedet for sværhedsgrad: f
 
 **Hvad vil vi lave.**
 - Nye opgaver efter bogens analyse, hvor målretning tæller mere end mængde.
-- Måle efterspørgslen efter bibliotekets bøger med anonym tælling (GoatCounter), når kontoen er oprettet.
+- Måle efterspørgslen efter bibliotekets bøger med anonym tælling (GoatCounter, sudoku-ladder.goatcounter.com).
 - Flere spillere og en god spiloplevelse, der får dem til at komme igen.
 
 Kravene står i [docs/sudoku-app-prd.md](docs/sudoku-app-prd.md), og fremdriften i [specs/roadmap.md](specs/roadmap.md).
