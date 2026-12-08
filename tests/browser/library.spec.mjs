@@ -23,7 +23,7 @@ test("the library lists one book per profile; nothing is fetched before 'Hent'",
   await ready(page);
   await expect(page.locator("#sl-library-title")).toHaveText("Bibliotek");
   await expect(page.locator(".sl-library-title")).toHaveText(catalog.map((e) => e.title.da));
-  await expect(card(page, "expert").locator(".sl-library-meta")).toHaveText("30 opgaver");
+  await expect(card(page, "expert").locator(".sl-library-desc")).toHaveText(catalog.find((e) => e.id === "expert").short.da);
   await expect(page.locator(".sl-library-action")).toHaveText(Array(catalog.length).fill("Hent"));
   expect(fetched).toEqual([]);
 });
@@ -71,10 +71,19 @@ test("a ?bog= link fetches and opens the book, then leaves the address clean", a
   await expect(page.locator(".sl-picker-title")).toHaveText("Find din profil");
 });
 
-test("'Kopiér link' gives the book's link", async ({ page }) => {
+test("the library is a compact list in the page's column, without 'Kopiér link'", async ({ page }) => {
   await ready(page);
-  await card(page, "aesthete").locator(".sl-library-copy").click();
-  const status = card(page, "aesthete").locator(".sl-library-status");
-  // With a clipboard the link is copied; without one it is shown.
-  await expect(status).toHaveText(/Linket til bogen er kopieret\.|Link til bogen: .*\?bog=aesthete$/);
+  await expect(page.locator(".sl-library-copy")).toHaveCount(0);
+  // Each book is one row: title and text on the left, the button on the right.
+  const row = card(page, "newcomer");
+  const title = await row.locator(".sl-library-title").boundingBox();
+  const button = await row.locator(".sl-library-action").boundingBox();
+  expect(button.x).toBeGreaterThan(title.x + title.width);
+  expect(button.height).toBeGreaterThanOrEqual(44);
+  // No wider than the board, and six books take less than 1.5 iPhone screens.
+  const lib = await page.locator("#library").boundingBox();
+  const board = await page.locator("#board .sl-grid").boundingBox();
+  expect(lib.width).toBeLessThanOrEqual(Math.max(board.width, 480) + 1);
+  const list = await page.locator(".sl-library-list").boundingBox();
+  expect(list.height).toBeLessThan(catalog.length * 80);
 });

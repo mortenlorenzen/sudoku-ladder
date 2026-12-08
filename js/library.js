@@ -6,7 +6,8 @@
 //
 // data/library.json:
 //   [{ "id": "expert", "file": "data/library/expert.json", "count": 30,
-//      "title": { "da": "…", "en": "…" }, "description": { "da": "… {n} …" },
+//      "title": { "da": "…", "en": "…" }, "short": { "da": "one line for the library" },
+//      "description": { "da": "… {n} …" },
 //      "profiles": ["expert"] }]
 
 import { checkBooks } from "./books.js";
