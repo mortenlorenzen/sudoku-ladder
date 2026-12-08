@@ -14,3 +14,18 @@ Fra `docs/sudoku-app-prd.md` afsnit 7. "Færdig når" betyder altid: kravene har
 | 8 | Deling, egne opgaver, statistik | F6, F22, F23 | `?p=`-link virker offline; egen opgave med 0 eller 2 løsninger afvises; statistikken er rigtig for kendte gemte spil | Udskudt |
 
 Trin 8 er bevidst udskudt (december 2026). Fokus er nu opgaver, der føles gode at spille og er målrettet forskellige spillerprofiler. Se status i `README.md`.
+
+## Ny struktur (UI/UX-review, 2026-12-08)
+
+Ejeren bad om et review af designet med "low-distraction" som mål. Ejerens valg: 900-bogen må gå, medmindre noget værdifuldt mistes; paperet bliver dansk; profilerne for de nye bøger vælges af Claude. Otte små trin, én PR hver:
+
+| Trin | Indhold | Status |
+|---|---|---|
+| R1 | Ryd forsiden: tagline ind i hjælpen, Hjælp samlet og foldet, "Om"-knap i toppen | I gang |
+| R2 | "Start forfra" i opgavelinjen, kan fortrydes | |
+| R3 | Biblioteket som kompakt liste grupperet efter profil, uden "Kopiér link" | |
+| R4 | "Mine bøger" som reol med omslag og fremdrift, filtre kun i den store bog | |
+| R5 | "Læg på hylden" (arkivér en bog) | |
+| R6 | 900-bogen flyttes ind i Biblioteket som øvebog, "Find din profil" bliver standardbog | |
+| R7 | Om-siden på dansk: paperet i ny rækkefølge med Om Sudoku og Om Sudoku Ladder | |
+| R8 | Seks nye bøger, én mere pr. profil | |

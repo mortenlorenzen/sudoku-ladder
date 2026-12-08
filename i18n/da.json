@@ -1,6 +1,7 @@
 {
   "app.title": "Sudoku Ladder",
   "app.tagline": "Løs Sudoku med så få noter som muligt, og tag et trin op ad stigen, når du går i stå.",
+  "header.about": "Om",
   "theme.dark": "Mørkt tema",
   "theme.icon.dark": "☾",
   "theme.icon.light": "☀",
@@ -167,7 +168,6 @@
   "guide.snyder.check": "Snyder-tjek markerer en note, der ikke passer: tallet har ikke præcis 2 pladser i blokken, eller feltet er ikke en af dem. Noten bliver stående.",
   "guide.candidates.fill": "Knappen \"Udfyld kandidater\" er til fase 3, når Pen og Snyder-noter ikke giver flere træk. Den skriver alle kandidater for dig, men løser ikke noget: det svære er at slette dem bagefter. Tryk Fortryd lige bagefter for at fjerne dem igen. I statistikken tæller opgaven som løst med kandidater.",
   "guide.keys": "Alle tre kan bruges når som helst. Mellemrum skifter noteform, og Hint viser næste træk.",
-  "filters.title": "Teknikker",
   "filters.tags.more": "Hvad betyder teknikkerne?",
   "filters.breaks": "Gennembrud tæller, hvor mange gange opgaven kun kommer videre med fasens noteform, fx hvor mange gange en fase 2-opgave kræver Snyder-noter. Færre gennembrud er lettere, og de står først.",
   "filters.tags": "Teknik-knapperne viser opgaver, der bruger alle de valgte teknikker. Uden valg ser du alle opgaver. Vælg en fase og en teknik for at se den:",
@@ -260,5 +260,6 @@
   "profile.expert.name": "Ekspert",
   "profile.expert.short": "\"Få mig til at tænke, med svære trin af flere slags.\" Fase 3 med mange gennembrud, mindst seks teknikker og X-Wing eller stablede par.",
   "profile.aesthete.name": "Æstet",
-  "profile.aesthete.short": "\"Vis mig en opgave, nogen har gjort sig umage med.\" De givne tal er symmetriske, og et enkelt aha midt i løsningen åbner brættet."
+  "profile.aesthete.short": "\"Vis mig en opgave, nogen har gjort sig umage med.\" De givne tal er symmetriske, og et enkelt aha midt i løsningen åbner brættet.",
+  "help.title": "Hjælp"
 }
