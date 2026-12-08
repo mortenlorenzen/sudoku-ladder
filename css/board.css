@@ -313,7 +313,24 @@ html[data-theme="dark"] body h1 {
 }
 
 /* Puzzle info line above the board. The picker (F5) is styled further down. */
-.sl-puzzle-info { font-weight: 600; margin: 0.25rem 0 0; }
+.sl-puzzle-info { font-weight: 600; margin: 0; }
+/* The puzzle line and Start again share one line above the board. */
+.sl-puzzle-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; max-width: 480px; margin: 0.25rem 0 0; }
+/* Start again is a quiet text button: 44 px tall to tap, no box until focused. */
+.sl-restart {
+  flex: none;
+  min-height: 44px;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--sl-pen);
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+/* Nothing to clear (or solved): the button keeps its place but is not shown, so the board does not move. */
+.sl-restart:disabled { visibility: hidden; }
+.sl-restart:focus-visible { outline: 3px solid var(--sl-sel-ring); outline-offset: 2px; border-radius: 4px; }
 
 /* Page text: one line above the board, help below it, a small footer. */
 /* Header: logo, name and theme switch on one line, the promise below.

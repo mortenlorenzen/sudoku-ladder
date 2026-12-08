@@ -21,8 +21,8 @@ Ejeren bad om et review af designet med "low-distraction" som mål. Ejerens valg
 
 | Trin | Indhold | Status |
 |---|---|---|
-| R1 | Ryd forsiden: tagline ind i hjælpen, Hjælp samlet og foldet, "Om"-knap i toppen | I gang |
-| R2 | "Start forfra" i opgavelinjen, kan fortrydes | |
+| R1 | Ryd forsiden: tagline ind i hjælpen, Hjælp samlet og foldet, "Om"-knap i toppen | Færdig |
+| R2 | "Start forfra" i opgavelinjen, kan fortrydes | I gang |
 | R3 | Biblioteket som kompakt liste grupperet efter profil, uden "Kopiér link" | |
 | R4 | "Mine bøger" som reol med omslag og fremdrift, filtre kun i den store bog | |
 | R5 | "Læg på hylden" (arkivér en bog) | |

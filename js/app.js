@@ -124,6 +124,7 @@ const board = createBoard(document.getElementById("board"), {
   saved: savedGame(current),
   t,
   onChange: save,
+  restartSlot: document.getElementById("restart"),
   onSolved: (game) => {
     // The first solved puzzle of a book tells whether the book holds on to players.
     const book = bookOf(books, current.id);
