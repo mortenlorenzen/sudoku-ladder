@@ -610,6 +610,8 @@ html[data-theme="dark"] body h1 {
   box-shadow: inset 0 0 0 1px var(--sl-fg);
   font-weight: 700;
 }
+/* Put a library book back: a quiet button under the list. */
+.sl-shelve { margin: 0.6rem 0 0.1rem; font-size: 0.875rem; }
 .sl-picker-count { margin: 0.5rem 0 0.25rem; color: var(--sl-muted); font-size: 0.9rem; }
 /* The list reads like a book's contents: ruled lines, no button boxes. */
 .sl-puzzle-list {

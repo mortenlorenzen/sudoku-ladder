@@ -243,7 +243,7 @@
   "library.open": "Åbn",
   "library.open.label": "Åbn {title}",
   "library.fetching": "Henter bogen …",
-  "library.fetched": "Bogen er hentet og ligger nu i Opgavebogen ovenfor.",
+  "library.fetched": "Bogen er hentet og står nu under Mine bøger ovenfor.",
   "library.failed": "Bogen kunne ikke hentes. Prøv igen om lidt.",
   "library.offline": "Du er offline. Bogen kan hentes, når du er på nettet igen.",
   "update.reload": "Ny version – genindlæs",
@@ -263,5 +263,7 @@
   "picker.shelf": "Mine bøger",
   "picker.shelf.add": "+ Hent flere bøger",
   "picker.shelf.count": "{solved}/{n}",
-  "picker.shelf.solved": "løst"
+  "picker.shelf.solved": "løst",
+  "picker.shelve": "Læg tilbage i Biblioteket",
+  "library.shelved": "Bogen ligger i Biblioteket igen, med dit fremskridt. Tryk \"Åbn\" for at tage den frem."
 }

@@ -62,6 +62,14 @@ export function createLibraryStore(storage) {
       return {};
     }
   };
+  const write = (data) => {
+    try {
+      storage?.setItem(KEY, JSON.stringify(data));
+      return true;
+    } catch {
+      return false; // full or blocked: the change lasts for this visit
+    }
+  };
   return {
     /** { id: { puzzles, fetched_at } } */
     all,
@@ -69,11 +77,36 @@ export function createLibraryStore(storage) {
     save(id, puzzles, now = new Date().toISOString()) {
       const data = all();
       data[id] = { puzzles, fetched_at: now };
+      return write(data);
+    },
+  };
+}
+
+/**
+ * Which books stand on "Mine bøger" (specs/2026-12-08-laeg-tilbage): true when
+ * the player took a book out, false when they put it back in the library,
+ * undefined when they never chose. Reads and writes never throw.
+ */
+export function createShelfStore(storage) {
+  const KEY_SHELF = "sudoku-ladder.shelf";
+  const all = () => {
+    try {
+      const data = JSON.parse(storage?.getItem(KEY_SHELF) ?? "{}");
+      return data && typeof data === "object" && !Array.isArray(data) ? data : {};
+    } catch {
+      return {};
+    }
+  };
+  return {
+    get: (id) => (typeof all()[id] === "boolean" ? all()[id] : undefined),
+    set(id, on) {
+      const data = all();
+      data[id] = Boolean(on);
       try {
-        storage?.setItem(KEY, JSON.stringify(data));
+        storage?.setItem(KEY_SHELF, JSON.stringify(data));
         return true;
       } catch {
-        return false; // full or blocked: the book lasts for this visit
+        return false; // the choice lasts for this visit
       }
     },
   };

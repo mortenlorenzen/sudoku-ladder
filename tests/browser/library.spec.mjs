@@ -87,3 +87,38 @@ test("the library is a compact list in the page's column, without 'Kopiér link'
   const list = await page.locator(".sl-library-list").boundingBox();
   expect(list.height).toBeLessThan(catalog.length * 80);
 });
+
+test("a library book can be put back in the library and taken out again with its progress", async ({ page }) => {
+  await ready(page);
+  await card(page, "newcomer").locator(".sl-library-action").click();
+  await expect(page.locator(".sl-picker-title")).toHaveText("Nybegynder");
+  // Built-in books cannot be put back; library books can.
+  const shelve = page.locator(".sl-shelve");
+  await expect(shelve).toHaveText("Læg tilbage i Biblioteket");
+  const first = read("newcomer")[0];
+  await page.locator('.sl-cell').first().waitFor();
+  await page.locator(`.sl-puzzle[data-id="${first.id}"]`).click();
+  const i = [...first.givens].findIndex((c) => c === "0");
+  await page.locator(`.sl-cell[data-index="${i}"]`).click();
+  await page.locator(`.sl-digit[data-digit="${first.solution[i]}"]`).click();
+
+  await shelve.click();
+  await expect(page.locator('.sl-cover[data-book="newcomer"]')).toHaveCount(0);
+  await expect(page.locator(".sl-picker-title")).not.toHaveText("Nybegynder");
+  await expect(card(page, "newcomer").locator(".sl-library-status")).toContainText("Biblioteket igen");
+  await expect(card(page, "newcomer").locator(".sl-library-action")).toHaveText("Åbn");
+
+  // Still put back after a reload; "Åbn" brings it back with the game in progress.
+  await ready(page);
+  await expect(page.locator('.sl-cover[data-book="newcomer"]')).toHaveCount(0);
+  await card(page, "newcomer").locator(".sl-library-action").click();
+  await expect(page.locator('.sl-cover[data-book="newcomer"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(`.sl-puzzle[data-id="${first.id}"]`)).toHaveClass(/sl-is-playing/);
+  await ready(page);
+  await expect(page.locator('.sl-cover[data-book="newcomer"]')).toHaveCount(1);
+});
+
+test("built-in books have no button to put them back", async ({ page }) => {
+  await ready(page);
+  await expect(page.locator(".sl-shelve")).toHaveCount(0);
+});
