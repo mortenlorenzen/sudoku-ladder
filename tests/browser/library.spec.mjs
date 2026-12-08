@@ -23,7 +23,7 @@ test("the library lists one book per profile; nothing is fetched before 'Hent'",
   await ready(page);
   await expect(page.locator("#sl-library-title")).toHaveText("Bibliotek");
   await expect(page.locator(".sl-library-title")).toHaveText(catalog.map((e) => e.title.da));
-  await expect(card(page, "expert").locator(".sl-library-meta")).toHaveText("Ekspert · 30 opgaver");
+  await expect(card(page, "expert").locator(".sl-library-meta")).toHaveText("30 opgaver");
   await expect(page.locator(".sl-library-action")).toHaveText(Array(catalog.length).fill("Hent"));
   expect(fetched).toEqual([]);
 });
@@ -31,13 +31,13 @@ test("the library lists one book per profile; nothing is fetched before 'Hent'",
 test("'Hent' fetches a book into the picker; it stays after a reload, also without the network", async ({ page }) => {
   await ready(page);
   const expert = read("expert");
-  await card(page, "expert").getByRole("button", { name: "Hent Ekspertens kæder" }).click();
+  await card(page, "expert").getByRole("button", { name: "Hent Ekspert" }).click();
   await expect(card(page, "expert").locator(".sl-library-status")).toContainText("hentet");
   await expect(card(page, "expert").locator(".sl-library-action")).toHaveText("Åbn");
 
   // The book joins the book row, opens, and its first puzzle is on the board.
   await expect(page.locator('.sl-chip[data-book="expert"]')).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator(".sl-picker-title")).toHaveText("Ekspertens kæder");
+  await expect(page.locator(".sl-picker-title")).toHaveText("Ekspert");
   await expect(page.locator(".sl-puzzle")).toHaveCount(30);
   // One profile: no profile filter, the book's own order.
   await expect(page.locator(".sl-filter-profiles")).toHaveCount(0);
@@ -63,7 +63,7 @@ test("a failed fetch says so and leaves the book out", async ({ page }) => {
 
 test("a ?bog= link fetches and opens the book, then leaves the address clean", async ({ page }) => {
   await ready(page, "./?bog=improver");
-  await expect(page.locator(".sl-picker-title")).toHaveText("Stigen");
+  await expect(page.locator(".sl-picker-title")).toHaveText("Klatrer");
   await expect(page.locator("#puzzle-info")).toHaveAttribute("data-id", read("improver")[0].id);
   expect(new URL(page.url()).search).toBe("");
   // A link to a built-in book opens it too.

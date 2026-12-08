@@ -1,6 +1,6 @@
 # Biblioteket – krav
 
-- `data/library.json` har seks bøger i kap. 10's rækkefølge (Nybegynder, Afslapper, Klatrer, Lynløser, Ekspert, Æstet), hver med fil under `data/library/`, `count` 30, titel og beskrivelse på dansk og engelsk og én profil.
+- `data/library.json` har seks bøger i kap. 10's rækkefølge (Nybegynder, Afslapper, Klatrer, Lynløser, Ekspert, Æstet), hver med fil under `data/library/`, `count` 30, titel og beskrivelse på dansk og engelsk og én profil. Bogens titel er profilens navn (Nybegynder, Afslapper, Klatrer, Lynløser, Ekspert, Æstet), så spilleren kun har ét navn at huske; kortet gentager ikke navnet.
 - Hver bog har 30 opgaver med bankens felter plus `profile`. Hver opgave har én løsning og samme vurdering som solveren, og den opfylder sin profils opskrift. Klatrerens opgaver følger stigens trin i rækkefølge. Kun Æstetens opgaver er symmetriske.
 - Opgave-id'er og givne tal er unikke på tværs af banken, profilbogen og biblioteket.
 - Ingen biblioteksbog hentes, før spilleren trykker "Hent" eller åbner et `?bog=`-link. En hentet bog overlever en genindlæsning uden net.

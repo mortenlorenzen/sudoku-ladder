@@ -4,8 +4,8 @@
     "file": "data/library/newcomer.json",
     "count": 30,
     "title": {
-      "da": "Første skridt",
-      "en": "First steps"
+      "da": "Nybegynder",
+      "en": "Newcomer"
     },
     "description": {
       "da": "{n} rolige opgaver uden noter. Masser af åbne felter fra start, og Hidden Singles er nok hele vejen.",
@@ -20,8 +20,8 @@
     "file": "data/library/relaxer.json",
     "count": 30,
     "title": {
-      "da": "Aftenro",
-      "en": "Quiet evenings"
+      "da": "Afslapper",
+      "en": "Relaxer"
     },
     "description": {
       "da": "{n} opgaver uden noter, der flyder fra start til slut. En tredjedel har en lille usynlig mur.",
@@ -36,8 +36,8 @@
     "file": "data/library/improver.json",
     "count": 30,
     "title": {
-      "da": "Stigen",
-      "en": "The ladder"
+      "da": "Klatrer",
+      "en": "Improver"
     },
     "description": {
       "da": "{n} opgaver, der lærer dig én ny idé ad gangen, fra Hidden Singles over Snyder-noter til X-Wing.",
@@ -52,8 +52,8 @@
     "file": "data/library/speed.json",
     "count": 30,
     "title": {
-      "da": "Lynløb",
-      "en": "Sprint"
+      "da": "Lynløser",
+      "en": "Speed solver"
     },
     "description": {
       "da": "{n} hurtige opgaver uden døde punkter. De sidste har én forhindring, der kræver Snyder-noter.",
@@ -68,8 +68,8 @@
     "file": "data/library/expert.json",
     "count": 30,
     "title": {
-      "da": "Ekspertens kæder",
-      "en": "Expert chains"
+      "da": "Ekspert",
+      "en": "Expert"
     },
     "description": {
       "da": "{n} svære opgaver i fase 3 med mange gennembrud, mindst seks teknikker og X-Wing eller stablede par.",
@@ -84,8 +84,8 @@
     "file": "data/library/aesthete.json",
     "count": 30,
     "title": {
-      "da": "Symmetri",
-      "en": "Symmetry"
+      "da": "Æstet",
+      "en": "Aesthete"
     },
     "description": {
       "da": "{n} opgaver med symmetriske givne tal og ét aha midt i løsningen.",
