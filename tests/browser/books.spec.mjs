@@ -38,8 +38,8 @@ const boardGivens = (page) =>
   );
 
 test("book buttons switch the book; the first book is open on a first visit", async ({ page }) => {
-  const books = page.locator('.sl-chip[data-book]');
-  await expect(books).toHaveText(["Opgavebogen", "Testbog"]);
+  const books = page.locator('.sl-cover[data-book]');
+  await expect(books.locator(".sl-cover-title")).toHaveText(["Opgavebogen", "Testbog"]);
   await expect(books.nth(0)).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(".sl-picker-title")).toHaveText("Opgavebogen");
   await expect(page.locator(".sl-puzzle")).toHaveCount(900);
@@ -61,7 +61,7 @@ test("book buttons switch the book; the first book is open on a first visit", as
 });
 
 test("a profile filter shows what the profile is for, and a puzzle opens with its profile", async ({ page }) => {
-  await page.locator('.sl-chip[data-book="test-profiles"]').click();
+  await page.locator('.sl-cover[data-book="test-profiles"]').click();
   const chips = page.locator('.sl-chip[data-profile]');
   await expect(chips).toHaveText(["Nybegynder", "Klatrer", "Ekspert"]);
   const note = page.locator(".sl-profile-note");
@@ -86,4 +86,36 @@ test("a profile filter shows what the profile is for, and a puzzle opens with it
   await expect(page.locator(".sl-picker-title")).toHaveText("Testbog");
   await expect(page.locator('.sl-puzzle[data-id="t02"]')).toHaveAttribute("aria-current", "true");
   expect(await boardGivens(page)).toBe(puzzles[2].givens);
+});
+
+test("the shelf shows each book's progress; a small book has no filters", async ({ page }) => {
+  await expect(page.locator(".sl-picker > h2")).toHaveText("Mine bøger");
+  const small = page.locator('.sl-cover[data-book="test-profiles"]');
+  await expect(small.locator(".sl-cover-n")).toHaveText("0/3");
+  await expect(small).toHaveAccessibleName(/^Testbog\s*0\/3 løst$/);
+  // A cover is shaped like a book, not like a filter chip, and big enough to tap.
+  const box = await small.boundingBox();
+  expect(box.height).toBeGreaterThan(box.width);
+  expect(box.height).toBeGreaterThanOrEqual(44);
+  // The big book has phase, status and technique filters.
+  await expect(page.locator(".sl-filter-phase")).toHaveCount(1);
+  await small.click();
+  await expect(page.locator(".sl-filter-phase, .sl-filter-status, .sl-filter-tags")).toHaveCount(0);
+
+  // Solving a puzzle moves the count and the bar.
+  await page.locator('.sl-puzzle[data-id="t01"]').click();
+  const p = puzzles[1];
+  await page.evaluate((p) => {
+    for (let i = 0; i < 81; i++) {
+      if (p.givens[i] !== "0") continue;
+      document.querySelector(`.sl-cell[data-index="${i}"]`).click();
+      document.querySelector(`.sl-digit[data-digit="${p.solution[i]}"]`).click();
+    }
+  }, p);
+  await expect(small.locator(".sl-cover-n")).toHaveText("1/3");
+  const bar = await small.locator(".sl-cover-bar i").evaluate((n) => n.style.width);
+  expect(parseFloat(bar)).toBeCloseTo(33.3, 0);
+
+  // The last place on the shelf points to the library.
+  await expect(page.locator(".sl-cover-add")).toHaveAttribute("href", "#library");
 });

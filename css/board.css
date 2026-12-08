@@ -461,6 +461,70 @@ html[data-theme="dark"] body h1 {
 .sl-about-list { padding-left: 1.25rem; margin: 0 0 0.25rem; }
 .sl-about-tech ul { padding-left: 1.25rem; margin: 0 0 0.5rem; }
 .sl-footer { max-width: 480px; margin: 2rem 0 1rem; padding-top: 0.5rem; border-top: 1px solid var(--sl-btn-border); font-size: 0.875rem; color: var(--sl-muted); }
+/* "Mine bøger" (specs/2026-12-08-mine-boeger): a shelf of small covers, each
+   with a spine, its title, the solved count and a thin progress bar. Covers
+   are shaped like books so they are not mistaken for filter chips. */
+.sl-picker { max-width: 480px; margin-top: 1.25rem; }
+/* One row like a real shelf; with many books it scrolls sideways inside itself. */
+.sl-shelf {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.25rem 0 0;
+  padding: 4px 4px 6px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+.sl-cover {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: none;
+  width: 5.5rem;
+  min-height: 6.5rem;
+  scroll-snap-align: start;
+  padding: 0.4rem 0.4rem 0.75rem 0.55rem;
+  background: var(--sl-paper);
+  color: var(--sl-fg);
+  border: 1px solid var(--sl-paper-line);
+  border-left: 6px solid var(--sl-spine);
+  border-radius: 2px 6px 6px 2px;
+  box-shadow: 2px 2px 0 -1px var(--sl-paper-edge), 2px 2px 0 0 var(--sl-paper-line);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.sl-cover-title {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+  line-height: 1.15;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  overflow-wrap: break-word;
+}
+/* Read by screen readers only ("løst" after the count). */
+.sl-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.sl-cover-count { font-size: 0.75rem; color: var(--sl-muted); font-variant-numeric: tabular-nums; }
+.sl-cover-bar { position: absolute; left: 0.55rem; right: 0.4rem; bottom: 0.4rem; height: 4px; border-radius: 2px; background: var(--sl-paper-line); }
+.sl-cover-bar i { display: block; height: 100%; border-radius: 2px; background: var(--sl-pen); }
+/* The open book is lifted and outlined: shape and outline, not colour alone (N8). */
+.sl-cover[aria-pressed="true"] { outline: 2px solid var(--sl-fg); outline-offset: 2px; }
+.sl-cover:focus-visible { outline: 3px solid var(--sl-sel-ring); outline-offset: 2px; }
+.sl-cover-add {
+  justify-content: center;
+  background: none;
+  border: 1px dashed var(--sl-btn-border);
+  box-shadow: none;
+  color: var(--sl-muted);
+  font-size: 0.8rem;
+  text-decoration: none;
+  padding: 0.4rem;
+  width: 4.5rem;
+}
 /* The puzzle picker is a puzzle book (owner's wish): cream paper with a navy
    spine, stacked page edges, an orange ribbon and a serif title from the
    system fonts. Filter chips are small (30 px tall, above the 24 px of WCAG
