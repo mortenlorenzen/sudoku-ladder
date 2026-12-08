@@ -15,7 +15,7 @@ async function ready(page, url = "./") {
 
 const card = (page, id) => page.locator(`.sl-library-book[data-book="${id}"]`);
 
-test("the library lists one book per profile; nothing is fetched before 'Hent'", async ({ page }) => {
+test("the library lists two books per profile; nothing is fetched before 'Hent'", async ({ page }) => {
   const fetched = [];
   page.on("request", (r) => {
     if (r.url().includes("/data/library/")) fetched.push(r.url());
@@ -23,7 +23,10 @@ test("the library lists one book per profile; nothing is fetched before 'Hent'",
   await ready(page);
   await expect(page.locator("#sl-library-title")).toHaveText("Bibliotek");
   // The practice book ships with the app and comes first; it is already "fetched".
-  await expect(page.locator(".sl-library-title")).toHaveText(["Øvebogen", ...catalog.map((e) => e.title.da)]);
+  // A profile's two books stand together: "Nybegynder", "Nybegynder 2", "Afslapper", …
+  const grouped = [...catalog].sort((a, b) => catalog.findIndex((e) => e.profiles[0] === a.profiles[0]) - catalog.findIndex((e) => e.profiles[0] === b.profiles[0]));
+  await expect(page.locator(".sl-library-title")).toHaveText(["Øvebogen", ...grouped.map((e) => e.title.da)]);
+  expect(grouped.slice(0, 2).map((e) => e.title.da)).toEqual(["Nybegynder", "Nybegynder 2"]);
   await expect(card(page, "expert").locator(".sl-library-desc")).toHaveText(catalog.find((e) => e.id === "expert").short.da);
   await expect(page.locator(".sl-library-action")).toHaveText(["Åbn", ...Array(catalog.length).fill("Hent")]);
   expect(fetched).toEqual([]);

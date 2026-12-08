@@ -18,7 +18,7 @@ import {
 } from "../../js/library.js";
 import { GOATCOUNTER, SITE_HOST, createCounter, countUrl, eventPath, optedOut } from "../../js/count.js";
 import { PROFILES, isSymmetric, rungOf } from "../../scripts/feel.mjs";
-import { LIBRARY, BOOK_SIZE, fileOf, libraryIdOf } from "../../scripts/generate-library.mjs";
+import { LIBRARY, BOOK_SIZE, fileOf, libraryIdOf, bookIdOf } from "../../scripts/generate-library.mjs";
 import { formatBank } from "../../scripts/generate-puzzles.mjs";
 
 const read = (f) => JSON.parse(readFileSync(f, "utf8"));
@@ -28,22 +28,25 @@ const builtIn = read("data/books.json").map((b) => ({ ...b, puzzles: read(b.file
 const books = catalog.map((e) => ({ ...e, puzzles: read(e.file) }));
 const KEYS = ["id", "givens", "solution", "phase", "phase_breaks", "techniques", "steps", "profile"];
 
-test("the catalog has one book per profile of chapter 10, in order, each with 30 puzzles", () => {
+test("the catalog has two books per profile of chapter 10, in order, each with 30 puzzles", () => {
   checkCatalog(catalog);
   assert.deepEqual(
     catalog.map((e) => e.id),
-    PROFILES.map((p) => p.id),
+    [...PROFILES.map((p) => p.id), ...PROFILES.map((p) => `${p.id}-2`)],
   );
+  assert.deepEqual(catalog.map((e) => e.id), LIBRARY.map(bookIdOf));
   for (const e of catalog) {
+    const profile = e.id.replace(/-2$/, "");
     assert.equal(e.file, fileOf(e.id));
     assert.equal(e.count, BOOK_SIZE);
-    assert.deepEqual(e.profiles, [e.id]);
-    for (const field of ["title", "description"]) {
+    assert.deepEqual(e.profiles, [profile]);
+    for (const field of ["title", "short", "description"]) {
       assert.ok(e[field].da && e[field].en, `${e.id} ${field}`);
     }
     assert.match(e.description.da, /\{n\}/);
-    // One name per book: the book is called after its profile (owner, 2026-12-08).
-    assert.equal(e.title.da, messages[`profile.${e.id}.name`], e.id);
+    // One name per book: the profile, numbered from the second book (owner, 2026-12-08).
+    const name = messages[`profile.${profile}.name`];
+    assert.equal(e.title.da, e.id.endsWith("-2") ? `${name} 2` : name, e.id);
   }
 });
 
@@ -53,11 +56,11 @@ test("library book ids and puzzle ids are unique across every book, and so are t
   assert.equal(new Set(givens).size, givens.length);
 });
 
-test("each book has 30 puzzles with the data model's fields, ids with the book's letter", () => {
+test("each book has 30 puzzles with the data model's fields, ids with the book's prefix", () => {
   for (const spec of LIBRARY) {
-    const book = books.find((b) => b.id === spec.profile);
-    assert.equal(book.puzzles.length, BOOK_SIZE, spec.profile);
-    assert.equal(spec.counts.reduce((a, b) => a + b, 0), BOOK_SIZE, spec.profile);
+    const book = books.find((b) => b.id === bookIdOf(spec));
+    assert.equal(book.puzzles.length, BOOK_SIZE, book.id);
+    assert.equal(spec.counts.reduce((a, b) => a + b, 0), BOOK_SIZE, book.id);
     assert.deepEqual(
       book.puzzles.map((p) => p.id),
       book.puzzles.map((_, i) => libraryIdOf(spec.prefix, i + 1)),
@@ -66,7 +69,7 @@ test("each book has 30 puzzles with the data model's fields, ids with the book's
       assert.deepEqual(Object.keys(p), KEYS, p.id);
       assert.equal(p.profile, spec.profile, p.id);
     }
-    assert.equal(readFileSync(fileOf(spec.profile), "utf8"), formatBank(book.puzzles));
+    assert.equal(readFileSync(fileOf(book.id), "utf8"), formatBank(book.puzzles));
   }
 });
 
@@ -86,14 +89,14 @@ test("bank test: every library puzzle has one solution and agrees with the solve
 
 test("every puzzle meets its profile's recipe, rung by rung in the book's order", () => {
   for (const spec of LIBRARY) {
-    const book = books.find((b) => b.id === spec.profile);
+    const book = books.find((b) => b.id === bookIdOf(spec));
     const rungs = book.puzzles.map((p) => rungOf(spec.profile, p.givens));
     const want = spec.counts.flatMap((n, i) => Array(n).fill(i));
     // A puzzle can meet an earlier rung too (rungOf gives the first); it must never miss.
-    assert.ok(rungs.every((r) => r >= 0), `${spec.profile}: ${rungs}`);
-    if (spec.profile === "improver") assert.deepEqual(rungs, want);
+    assert.ok(rungs.every((r) => r >= 0), `${book.id}: ${rungs}`);
+    if (spec.profile === "improver") assert.deepEqual(rungs, want, book.id);
   }
-  for (const b of books) for (const p of b.puzzles) assert.equal(isSymmetric(p.givens), b.id === "aesthete", p.id);
+  for (const b of books) for (const p of b.puzzles) assert.equal(isSymmetric(p.givens), b.profiles[0] === "aesthete", p.id);
 });
 
 test("the store keeps fetched books and never throws", () => {
