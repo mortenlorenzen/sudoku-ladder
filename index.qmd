@@ -7,7 +7,7 @@ title: "Sudoku Ladder"
 <header class="sl-header">
 <h1 class="sl-title"><img class="sl-logo" src="icons/logo.svg" alt="" width="44" height="44"><span data-i18n="app.title"></span></h1>
 <div class="sl-header-tools">
-<a class="sl-header-about" href="paper.html" data-i18n="header.about"></a>
+<a class="sl-header-about" href="om.html" data-i18n="header.about"></a>
 <button id="theme-switch" class="sl-theme-switch" type="button" hidden></button>
 </div>
 </header>
@@ -53,50 +53,10 @@ title: "Sudoku Ladder"
 </details>
 </section>
 
-<section id="sudoku" class="sl-sudoku" aria-labelledby="sl-sudoku-title">
-<h2 id="sl-sudoku-title" class="sl-section-title" data-i18n="sudoku.title"></h2>
-<details class="sl-sudoku-more">
-<summary data-i18n="sudoku.what.title"></summary>
-<p data-i18n="sudoku.what"></p>
-</details>
-<details class="sl-sudoku-more">
-<summary data-i18n="sudoku.why.title"></summary>
-<p data-i18n="sudoku.why"></p>
-</details>
-<details class="sl-sudoku-more">
-<summary data-i18n="sudoku.rules.title"></summary>
-<p data-i18n="sudoku.rules"></p>
-</details>
-</section>
-
-<section id="about" class="sl-about" aria-labelledby="sl-about-title">
-<h2 id="sl-about-title" class="sl-section-title" data-i18n="about.title"></h2>
-<ul class="sl-about-list">
-<li data-i18n="about.1"></li>
-<li data-i18n="about.2"></li>
-<li data-i18n="about.3"></li>
-<li data-i18n="about.offline"></li>
-<li data-i18n="about.4"></li>
-<li data-i18n="about.5"></li>
-<li data-i18n="about.6"></li>
-</ul>
-<p class="sl-about-paper"><a href="paper.html" hreflang="en" data-i18n="about.paper"></a></p>
-<details class="sl-about-tech">
-<summary data-i18n="about.tech"></summary>
-<ul>
-<li data-i18n="about.tech.1"></li>
-<li data-i18n="about.tech.2"></li>
-<li data-i18n="about.tech.3"></li>
-<li data-i18n="about.tech.4"></li>
-<li data-i18n="about.tech.5"></li>
-<li data-i18n="about.tech.6"></li>
-</ul>
-</details>
-</section>
 </div>
 
 <footer class="sl-footer">
-<span data-i18n="footer.copyright"></span>
+<a href="om.html" data-i18n="footer.about"></a> · <span data-i18n="footer.copyright"></span>
 </footer>
 
 <script type="module" src="js/app.js"></script>

@@ -37,7 +37,7 @@ test("the header shows the logo, the name and a link to the about page", async (
   await expect(page.locator(".sl-tagline")).toBeHidden();
   const about = page.locator(".sl-header .sl-header-about");
   await expect(about).toHaveText(da["header.about"]);
-  await expect(about).toHaveAttribute("href", /paper\.html$/);
+  await expect(about).toHaveAttribute("href", /om\.html$/);
   const box = await about.boundingBox();
   expect(box.height).toBeGreaterThanOrEqual(44);
 });
