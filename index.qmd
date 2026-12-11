@@ -7,7 +7,8 @@ title: "Sudoku Ladder"
 <header class="sl-header">
 <h1 class="sl-title"><img class="sl-logo" src="icons/logo.svg" alt="" width="44" height="44"><span data-i18n="app.title"></span></h1>
 <div class="sl-header-tools">
-<a class="sl-header-about" href="om.html" data-i18n="header.about"></a>
+<a class="sl-header-about" href="om.html" data-i18n="header.about" data-i18n-href="header.about.href"></a>
+<a id="language-switch" class="sl-language-switch" href="./" hidden></a>
 <button id="theme-switch" class="sl-theme-switch" type="button" hidden></button>
 </div>
 </header>
@@ -53,7 +54,7 @@ title: "Sudoku Ladder"
 </div>
 
 <footer class="sl-footer">
-<a href="om.html" data-i18n="footer.about"></a> · <span data-i18n="footer.copyright"></span>
+<a href="om.html" data-i18n="footer.about" data-i18n-href="header.about.href"></a> · <span data-i18n="footer.copyright"></span>
 </footer>
 
 <script type="module" src="js/app.js"></script>

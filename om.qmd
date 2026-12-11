@@ -9,7 +9,7 @@ lang: da
 <p class="sl-title sl-paper-brand"><img class="sl-logo" src="icons/logo.svg" alt="" width="44" height="44"><a href="./">Sudoku Ladder</a></p>
 </header>
 <h1 class="sl-paper-title">Sudokuer, der føles gode</h1>
-<p class="sl-paper-byline">Om Sudoku Ladder · Morten Lorenzen · december 2026</p>
+<p class="sl-paper-byline">Om Sudoku Ladder · Morten Lorenzen · december 2026 · <a href="about.html" hreflang="en" lang="en">Read in English</a></p>
 ```
 
 <p class="sl-paper-back"><a href="./">← Tilbage til opgaverne</a></p>
@@ -123,6 +123,7 @@ Selve opskrifterne bliver i værkstedet. Det, du ser, er resultatet: opgaver val
 - **Privat.** Ingen konto, ingen cookies, ingen reklamer og ingen sporing. Dine spil, din statistik og dine indstillinger gemmes kun i din egen browser, og du kan selv eksportere dem til en fil under "Gem og flyt dit fremskridt". Biblioteket tæller anonymt, hvor tit en bog bliver vist, hentet og løst, uden cookies og uden at vide, hvem du er.
 - **Offline.** Efter første besøg virker appen uden net, og du kan føje den til hjemmeskærmen. En bog fra Biblioteket kan spilles uden net, når den er hentet.
 - **Hjælp, når du vil have den.** Hints kommer i fire niveauer, fra "kig her" til hele trækket, og gennemgangen efter en løst opgave viser hvert trin. Du bestemmer, hvornår du bruger dem.
+- **På dansk og engelsk.** Tryk "DA" eller "EN" øverst på forsiden for at skifte sprog.
 - **Åben.** Appen er open source under MIT-licensen og er testet i Safari på iPhone og Mac (Safari 16 eller nyere).
 
 ### Teknikken bag {#teknikken}

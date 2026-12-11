@@ -22,8 +22,8 @@ Kræver Node 22+, Quarto 1.11.9 og `npx playwright install --with-deps webkit`.
 | Sti | Indhold |
 |---|---|
 | `index.qmd`, `_quarto.yml` | Quarto-sitet (standardtema, ingen eksterne skrifttyper) |
-| `om.qmd` | Om-siden på dansk ("Sudokuer, der føles gode"), linket fra "Om" i toppen, footeren og Biblioteket. Paperet til spillerne med profilerne først, fortællingen fra bogen uden opskrifter, samt "Ny i Sudoku?" og "Om Sudoku Ladder". Hele appen er på dansk; kun bogen i `docs/book/` er på engelsk |
-| `js/` | ES-moduler uden afhængigheder. `i18n.js` henter sprogfilen, `board.js` er brættet (tilstand og noteregler i `board-model.js`, taster i `keys.js`). `sudoku.js` er solveren (fase 1–3, a–g), `rate()` og `countSolutions()`. `hints.js` er hint-motoren og gennemgangens trin (ren logik), `review.js` gennemgangen efter løsning (DOM). `settings.js` gemmer indstillinger i localStorage. `progress.js` er gemt fremskridt, ur og eksportfil (ren logik), `backup.js` eksport/import og påmindelse (DOM), `offline.js` registrerer service workeren. `theme.js` er temakontakten i toppen, `celebrate.js` det tilfældige dyr ved løst opgave. `technique-figures.js` er data til teknikkernes billeder (ren logik), `techniques.js` tegner faner og SVG-billeder (DOM) |
+| `om.qmd`, `about.qmd` | Om-siden på dansk ("Sudokuer, der føles gode") og engelsk ("Sudokus that feel good"), linket fra "Om"/"About" i toppen, footeren og Biblioteket på brugerens sprog, og fra hinanden. Paperet til spillerne med profilerne først, fortællingen fra bogen uden opskrifter, samt "Ny i Sudoku?" og "Om Sudoku Ladder". Appen er på dansk og engelsk; bogen i `docs/book/` er på engelsk |
+| `js/` | ES-moduler uden afhængigheder. `i18n.js` henter sprogfilen, `language.js` er sprogkontakten i toppen (DA/EN, gemt valg, ellers browserens sprog), `board.js` er brættet (tilstand og noteregler i `board-model.js`, taster i `keys.js`). `sudoku.js` er solveren (fase 1–3, a–g), `rate()` og `countSolutions()`. `hints.js` er hint-motoren og gennemgangens trin (ren logik), `review.js` gennemgangen efter løsning (DOM). `settings.js` gemmer indstillinger i localStorage. `progress.js` er gemt fremskridt, ur og eksportfil (ren logik), `backup.js` eksport/import og påmindelse (DOM), `offline.js` registrerer service workeren. `theme.js` er temakontakten i toppen, `celebrate.js` det tilfældige dyr ved løst opgave. `technique-figures.js` er data til teknikkernes billeder (ren logik), `techniques.js` tegner faner og SVG-billeder (DOM) |
 | `js/bank.js`, `js/books.js`, `js/picker.js` | Filter og sortering (ren logik), indlæsning og tjek af bøgerne, og opgavebogen med bogknapper (DOM) |
 | `js/library.js`, `js/library-view.js`, `js/count.js` | Biblioteket: katalog, hentning, lager i localStorage og `?bog=`-links (ren logik), sektionen "Bibliotek" (DOM), og anonym GoatCounter-tælling (site-kode `sudoku-ladder`, tæller kun på `mortenlorenzen.github.io`) |
 | `scripts/generate-puzzles.mjs` | Genererer `data/puzzles.json` med fast seed, 300 pr. fase: `node scripts/generate-puzzles.mjs` (tilføjer kun; `--fresh` starter forfra; ca. 3½ min.) |
@@ -34,10 +34,10 @@ Kræver Node 22+, Quarto 1.11.9 og `npx playwright install --with-deps webkit`.
 | `sw.js`, `manifest.webmanifest`, `head.html`, `icons/` | Offline og installérbar (N1, N2). `scripts/post-render.mjs` skriver filliste og version ind i `_site/sw.js` efter `quarto render`. Ikonerne og logoet (`icons/logo.svg`) laves med `node scripts/make-icons.mjs`. `head.html` sætter også temaet før siden tegnes |
 | `fonts/` | Håndskriften Patrick Hand til Pen-tal (SIL OFL 1.1, licens i mappen), selv-hostet |
 | `css/board.css` | Brættets stil, lyst og mørkt tema (N8) |
-| `i18n/da.json` | Al tekst i brugerfladen (N10). Ingen tekst direkte i koden: brug `data-i18n="nøgle"` eller `t("nøgle")` |
+| `i18n/da.json`, `i18n/en.json` | Al tekst i brugerfladen (N10), samme nøgler i begge filer. Ingen tekst direkte i koden: brug `data-i18n="nøgle"` eller `t("nøgle")`; links pr. sprog med `data-i18n-href` |
 | `tests/unit/` | `node --test` (ren logik, ingen browser) |
 | `tests/fixtures/` | Opgaver med kendt vurdering til solverens tests: `phase1.json` (trin 3) og `ladder.json` (en pr. række i 4.1.2 med hint på fire niveauer, trin 6) |
-| `tests/browser/` | Playwright-tests mod `_site`, serveret under `/sudoku-ladder/` af `tests/serve.mjs` |
+| `tests/browser/` | Playwright-tests mod `_site`, serveret under `/sudoku-ladder/` af `tests/serve.mjs`, med `locale: "da-DK"`; `language.spec.mjs` tester engelsk |
 | `.github/workflows/` | `test.yml` (check `test` på PR) og `build-site.yml` (tests, render, udgiv ved push til `main`) |
 | `docs/book/` | Bog på engelsk om teori og metoder til at lave sudokuer (ikke en del af sitet). Eksperimenterne i kapitel 9 kan køres igen med scripts i `docs/book/tools/` |
 | `specs/` | Spec-first-dokumenter, se nedenfor |
@@ -50,7 +50,7 @@ Kræver Node 22+, Quarto 1.11.9 og `npx playwright install --with-deps webkit`.
 - Statussen i `README.md` ("Hvad har vi lavet", "Hvad er vi i gang med", "Hvad vil vi lave") skrives som punktliste (ejerens ønske).
 - **Ét byggetrin ad gangen:** én thread, én branch, én PR. Merge selv med squash, når `./run-tests.sh` og CI-checket `test` er grønne, og vent på, at `build-site.yml` på `main` er grøn.
 - **Brug `gh api` (REST), ikke `gh pr`.** Skyens GitHub-proxy afviser GraphQL.
-- Sprog: specs og `CLAUDE.md` på dansk. Kode, kommentarer og commit-beskeder på engelsk.
+- Sprog: specs og `CLAUDE.md` på dansk. Ny tekst i brugerfladen skrives i både `i18n/da.json` og `i18n/en.json`. Kode, kommentarer og commit-beskeder på engelsk.
 - Privatliv og offline (N1, N3, N4): kun filer fra sitets egen oprindelse. Ingen CDN'er, Google Fonts, OJS-`import`/`require` af npm-biblioteker eller cookies. Browsertesten i `tests/browser/privacy.spec.mjs` fejler ellers.
 - Alle stier i sitet er relative. Sitet ligger under `/sudoku-ladder/`.
 - Egen kode, MIT (N9). Ingen kode kopieres fra AGPL-projekter som WASudoku og Sudoku Exchange.

@@ -11,6 +11,9 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${PORT}/sudoku-ladder/`,
     trace: "off",
+    // The app follows the browser language (N10); tests run in Danish unless
+    // a test asks for English (tests/browser/language.spec.mjs).
+    locale: "da-DK",
     // Blocked by default, so a service worker never answers requests a test
     // routes itself. tests/browser/offline.spec.mjs turns it on (N1).
     serviceWorkers: "block",

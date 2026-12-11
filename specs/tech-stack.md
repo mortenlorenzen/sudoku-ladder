@@ -9,7 +9,7 @@ Uddrag af `docs/sudoku-app-prd.md` afsnit 6. PRD'en gælder, hvis de to er uenig
 | Site | Quarto 1.11.9, standardtema, Observable JS til vælger, statistik og indstillinger |
 | Spillebræt | `js/board.js`, selvstændig DOM-komponent, med ren tilstand i `js/board-model.js` og tastatur i `js/keys.js` (byggetrin 2). Stil i `css/board.css` |
 | Offline | `sw.js` + manifest, versioneret af et `post-render`-script (byggetrin 7) |
-| Sprog | `i18n/da.json`, indlæst af `js/i18n.js` (N10) |
+| Sprog | `i18n/da.json` og `i18n/en.json`, indlæst af `js/i18n.js`; sprogkontakten i `js/language.js` (N10) |
 | Tests | `./run-tests.sh`: `node --test` + Playwright (WebKit) mod `_site` |
 | CI | `.github/workflows/test.yml` (PR, check `test`) og `build-site.yml` (push til `main` → GitHub Pages) |
 | Hosting | GitHub Pages med "GitHub Actions" som kilde, under `/sudoku-ladder/` |
@@ -90,3 +90,5 @@ Uddrag af `docs/sudoku-app-prd.md` afsnit 6. PRD'en gælder, hvis de to er uenig
 | 2026-12-08 | Biblioteksbøger hentes på "Hent" og gemmes i localStorage, ikke i service workerens cache | Ca. 8 KB pr. bog; overlever nye versioner af appen og kan testes uden service worker. `cacheList` udelader `data/library/` |
 | 2026-12-08 | Tælling via GoatCounters count-endpoint (`sendBeacon`, ellers et billede), ingen `count.js` | Intet tredjeparts-script på siden; slået fra uden site-kode og ved DNT/GPC |
 | 2026-12-08 | Biblioteksbøgernes id'er: ét bogstav pr. bog (`n r i s x a`) og to cifre | Kort og unikt på tværs af bøger; `p` er bankens og `f` profilbogens |
+| 2026-12-11 | Sprogskift gemmer indstillingen `language` og genindlæser siden | Alle dele (bræt, bøger, bibliotek, teknikker) tegnes fra sprogfilen ved start; en genindlæsning er enklere og sikrere end at tegne alt om, og spillet gemmes allerede ved `pagehide` |
+| 2026-12-11 | Links, der afhænger af sproget, får `data-i18n-href` med siden fra sprogfilen (`om.html`/`about.html`) | Om-siden er en artikel med en side pr. sprog, ikke tekst i sprogfilen |

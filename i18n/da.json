@@ -2,6 +2,10 @@
   "app.title": "Sudoku Ladder",
   "app.tagline": "Løs Sudoku med så få noter som muligt, og tag et trin op ad stigen, når du går i stå.",
   "header.about": "Om",
+  "header.about.href": "om.html",
+  "language.switch": "EN",
+  "language.switch.label": "Switch to English",
+  "language.switch.target": "en",
   "theme.dark": "Mørkt tema",
   "theme.icon.dark": "☾",
   "theme.icon.light": "☀",
@@ -246,5 +250,6 @@
   "picker.shelve": "Læg tilbage i Biblioteket",
   "library.shelved": "Bogen ligger i Biblioteket igen, med dit fremskridt. Tryk \"Åbn\" for at tage den frem.",
   "footer.about": "Om Sudoku Ladder og de seks profiler",
-  "library.profile": "Hvilken profil er du?"
+  "library.profile": "Hvilken profil er du?",
+  "library.profile.href": "om.html#profiler"
 }
