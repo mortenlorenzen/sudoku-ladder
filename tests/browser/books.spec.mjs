@@ -101,9 +101,14 @@ test("the shelf shows each book's progress; a small book has no filters", async 
   expect(box.height).toBeGreaterThan(box.width);
   expect(box.height).toBeGreaterThanOrEqual(44);
   // The big book has phase, status and technique filters.
-  await expect(page.locator(".sl-filter-phase")).toHaveCount(1);
+  await expect(page.locator(".sl-filter-phase, .sl-filter-status, .sl-filter-tags")).toHaveCount(3);
+  // Every book can be filtered by status, and by phase when it has more than
+  // one; technique filters are for the practice book only (owner, 2026-12-11).
   await small.click();
-  await expect(page.locator(".sl-filter-phase, .sl-filter-status, .sl-filter-tags")).toHaveCount(0);
+  await expect(page.locator(".sl-filter-status")).toHaveCount(1);
+  await expect(page.locator(".sl-filter-tags")).toHaveCount(0);
+  const phases = new Set(puzzles.filter((x) => x.profile).map((x) => x.phase)).size;
+  await expect(page.locator(".sl-filter-phase")).toHaveCount(phases > 1 ? 1 : 0);
 
   // Solving a puzzle moves the count and the bar.
   await page.locator('.sl-puzzle[data-id="t01"]').click();

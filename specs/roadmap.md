@@ -30,6 +30,7 @@ Ejeren bad om et review af designet med "low-distraction" som mål. Ejerens valg
 | R7 | Om-siden på dansk: paperet i ny rækkefølge med Om Sudoku og Om Sudoku Ladder | Færdig |
 | R8 | Seks nye bøger, én mere pr. profil | Færdig |
 | R9 | Ejerens forslag: fase og status på alle bøger, ingen fold i "Noteformer og faser" og "Teknikken bag" | Færdig |
+| R10 | Fase- og statusfilter i alle bøger, teknikfiltre kun i Øvebogen | Færdig |
 
 ## Engelsk version (2026-12-11)
 

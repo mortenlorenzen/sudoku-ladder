@@ -49,6 +49,9 @@ test("'Hent' fetches a book into the picker; it stays after a reload, also witho
   await expect(page.locator(".sl-puzzle")).toHaveCount(30);
   // One profile: no profile filter, the book's own order.
   await expect(page.locator(".sl-filter-profiles")).toHaveCount(0);
+  // Phase 3 only: a status filter, but no phase or technique filter.
+  await expect(page.locator(".sl-filter-status")).toHaveCount(1);
+  await expect(page.locator(".sl-filter-phase, .sl-filter-tags")).toHaveCount(0);
   await expect(page.locator(".sl-puzzle-list")).toHaveAttribute("aria-label", "Opgaver i bogens rækkefølge");
   await expect(page.locator("#puzzle-info")).toHaveAttribute("data-id", expert[0].id);
 
