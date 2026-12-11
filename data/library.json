@@ -3,6 +3,9 @@
     "id": "newcomer",
     "file": "data/library/newcomer.json",
     "count": 30,
+    "phases": [
+      1
+    ],
     "title": {
       "da": "Nybegynder",
       "en": "Newcomer"
@@ -23,6 +26,9 @@
     "id": "relaxer",
     "file": "data/library/relaxer.json",
     "count": 30,
+    "phases": [
+      1
+    ],
     "title": {
       "da": "Afslapper",
       "en": "Relaxer"
@@ -43,6 +49,11 @@
     "id": "improver",
     "file": "data/library/improver.json",
     "count": 30,
+    "phases": [
+      1,
+      2,
+      3
+    ],
     "title": {
       "da": "Klatrer",
       "en": "Improver"
@@ -63,6 +74,10 @@
     "id": "speed",
     "file": "data/library/speed.json",
     "count": 30,
+    "phases": [
+      1,
+      2
+    ],
     "title": {
       "da": "Lynløser",
       "en": "Speed solver"
@@ -83,6 +98,9 @@
     "id": "expert",
     "file": "data/library/expert.json",
     "count": 30,
+    "phases": [
+      3
+    ],
     "title": {
       "da": "Ekspert",
       "en": "Expert"
@@ -103,6 +121,9 @@
     "id": "aesthete",
     "file": "data/library/aesthete.json",
     "count": 30,
+    "phases": [
+      2
+    ],
     "title": {
       "da": "Æstet",
       "en": "Aesthete"
@@ -123,6 +144,9 @@
     "id": "newcomer-2",
     "file": "data/library/newcomer-2.json",
     "count": 30,
+    "phases": [
+      1
+    ],
     "title": {
       "da": "Nybegynder 2",
       "en": "Newcomer 2"
@@ -143,6 +167,9 @@
     "id": "relaxer-2",
     "file": "data/library/relaxer-2.json",
     "count": 30,
+    "phases": [
+      1
+    ],
     "title": {
       "da": "Afslapper 2",
       "en": "Relaxer 2"
@@ -163,6 +190,11 @@
     "id": "improver-2",
     "file": "data/library/improver-2.json",
     "count": 30,
+    "phases": [
+      1,
+      2,
+      3
+    ],
     "title": {
       "da": "Klatrer 2",
       "en": "Improver 2"
@@ -183,6 +215,10 @@
     "id": "speed-2",
     "file": "data/library/speed-2.json",
     "count": 30,
+    "phases": [
+      1,
+      2
+    ],
     "title": {
       "da": "Lynløser 2",
       "en": "Speed solver 2"
@@ -203,6 +239,9 @@
     "id": "expert-2",
     "file": "data/library/expert-2.json",
     "count": 30,
+    "phases": [
+      3
+    ],
     "title": {
       "da": "Ekspert 2",
       "en": "Expert 2"
@@ -223,6 +262,9 @@
     "id": "aesthete-2",
     "file": "data/library/aesthete-2.json",
     "count": 30,
+    "phases": [
+      2
+    ],
     "title": {
       "da": "Æstet 2",
       "en": "Aesthete 2"

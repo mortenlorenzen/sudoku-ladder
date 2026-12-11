@@ -7,7 +7,8 @@ En sudoku-app i browseren, der træner progression i stedet for sværhedsgrad: f
 **Hvad har vi lavet.**
 - En sudoku-app, der virker offline på telefon og computer og er nem at dele: det er bare et link.
 - Appen findes på dansk og engelsk. Sproget følger browseren, og "DA"/"EN" i toppen skifter.
-- En ny spiller starter i "Find din profil" med 28 opgaver til seks spillerprofiler og ser sine bøger på en reol, "Mine bøger".
+- En ny spiller starter i "Find din profil" med 28 opgaver til seks spillerprofiler.
+- Spillerens bøger står på en reol, "Mine bøger", og hver bog viser sine faser og sin status (ikke startet, i gang, løst).
 - De 3 × 300 opgaver ligger som "Øvebogen" i Biblioteket, hvor man kan filtrere efter fase og teknik.
 - Biblioteket har tolv bøger med 30 opgaver hver, to pr. profil. De hentes, når spilleren trykker "Hent", og kan deles med et link (`?bog=expert`).
 - Et kort paper til spillerne er appens Om-side: [Sudokuer, der føles gode](om.qmd) på dansk og [Sudokus that feel good](about.qmd) på engelsk.

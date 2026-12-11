@@ -29,6 +29,7 @@ Ejeren bad om et review af designet med "low-distraction" som mål. Ejerens valg
 | R6 | 900-bogen bliver "Øvebogen" i Biblioteket, "Find din profil" bliver standardbog | Færdig |
 | R7 | Om-siden på dansk: paperet i ny rækkefølge med Om Sudoku og Om Sudoku Ladder | Færdig |
 | R8 | Seks nye bøger, én mere pr. profil | Færdig |
+| R9 | Ejerens forslag: fase og status på alle bøger, ingen fold i "Noteformer og faser" og "Teknikken bag" | Færdig |
 
 ## Engelsk version (2026-12-11)
 

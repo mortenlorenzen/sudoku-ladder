@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { checkBooks, bookText, bookOf } from "../../js/books.js";
+import { checkBooks, bookText, bookOf, bookPhases, phaseSpan, bookProgress } from "../../js/books.js";
 import { filterPuzzles, sortPuzzles, bankProfiles, pickerList } from "../../js/bank.js";
 
 const index = JSON.parse(readFileSync("data/books.json", "utf8"));
@@ -84,4 +84,19 @@ test("a book with profiles filters by profile and keeps the book's order of prof
     sortPuzzles(bank).map((p) => p.id),
     ["f01", "f02", "f03", "f04"],
   );
+});
+
+test("a book's phases are shown as one phase or a span", () => {
+  assert.deepEqual(bookPhases([{ phase: 3 }, { phase: 1 }, { phase: 3 }]), [1, 3]);
+  assert.equal(phaseSpan([2]), "2");
+  assert.equal(phaseSpan([1, 2, 3]), "1–3");
+  assert.equal(phaseSpan([]), "");
+});
+
+test("a book is not started, in progress or solved", () => {
+  const puzzles = [{ id: "a" }, { id: "b" }];
+  assert.deepEqual(bookProgress(puzzles), { solved: 0, n: 2, status: "new" });
+  assert.deepEqual(bookProgress(puzzles, { isPlaying: (id) => id === "b" }), { solved: 0, n: 2, status: "playing" });
+  assert.deepEqual(bookProgress(puzzles, { isSolved: (id) => id === "a" }), { solved: 1, n: 2, status: "playing" });
+  assert.deepEqual(bookProgress(puzzles, { isSolved: () => true }), { solved: 2, n: 2, status: "solved" });
 });

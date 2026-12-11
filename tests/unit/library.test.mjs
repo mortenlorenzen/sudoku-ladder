@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { rate, countSolutions } from "../../js/sudoku.js";
-import { checkBooks } from "../../js/books.js";
+import { checkBooks, bookPhases } from "../../js/books.js";
 import {
   checkCatalog,
   createLibraryStore,
@@ -48,6 +48,12 @@ test("the catalog has two books per profile of chapter 10, in order, each with 3
     const name = messages[`profile.${profile}.name`];
     assert.equal(e.title.da, e.id.endsWith("-2") ? `${name} 2` : name, e.id);
   }
+});
+
+test("each catalog entry lists the phases its book's puzzles are in", () => {
+  for (const b of books) assert.deepEqual(b.phases, bookPhases(b.puzzles), b.id);
+  assert.throws(() => checkCatalog([{ ...catalog[0], phases: [4] }]), /phases/);
+  assert.throws(() => checkCatalog([{ ...catalog[0], phases: "1" }]), /phases/);
 });
 
 test("library book ids and puzzle ids are unique across every book, and so are the givens", () => {

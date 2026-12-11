@@ -121,7 +121,6 @@ for (const scheme of ["light", "dark"]) {
     await page.emulateMedia({ colorScheme: scheme });
     await page.goto("about.html");
     await expect(page.locator("html")).toHaveAttribute("data-theme", scheme);
-    await page.locator(".sl-about-tech summary").click();
     await page.addScriptTag({ path: axePath });
     const result = await page.evaluate(() =>
       // eslint-disable-next-line no-undef

@@ -29,6 +29,10 @@ test("the library lists two books per profile; nothing is fetched before 'Hent'"
   expect(grouped.slice(0, 2).map((e) => e.title.da)).toEqual(["Nybegynder", "Nybegynder 2"]);
   await expect(card(page, "expert").locator(".sl-library-desc")).toHaveText(catalog.find((e) => e.id === "expert").short.da);
   await expect(page.locator(".sl-library-action")).toHaveText(["Åbn", ...Array(catalog.length).fill("Hent")]);
+  // Every book shows its phases and status, also before it is fetched.
+  await expect(card(page, "expert").locator(".sl-library-meta")).toHaveText("Fase 3 · Ikke startet");
+  await expect(card(page, "improver").locator(".sl-library-meta")).toHaveText("Fase 1–3 · Ikke startet");
+  await expect(card(page, "ladder").locator(".sl-library-meta")).toHaveText(/^Fase 1–3 · /);
   expect(fetched).toEqual([]);
 });
 

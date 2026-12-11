@@ -464,19 +464,17 @@ html[data-theme="dark"] body h1 {
 }
 .sl-help { max-width: 480px; margin-top: 1.25rem; }
 .sl-section-title { font-size: 1.25rem; margin: 0 0 0.5rem; }
-.sl-guide-list { list-style: none; padding: 0; margin: 0 0 0.5rem; display: flex; flex-direction: column; gap: 0.25rem; }
+.sl-guide-list { list-style: none; padding: 0; margin: 0 0 0.5rem; display: flex; flex-direction: column; gap: 0.6rem; }
 /* Help: three folded parts under one heading, one line each until opened. */
 .sl-help-item { border-top: 1px solid var(--sl-btn-border); }
 .sl-help-item:last-child { border-bottom: 1px solid var(--sl-btn-border); }
 .sl-help-item > summary { color: var(--sl-fg); cursor: pointer; padding: 0.7rem 0; font-weight: 600; }
 .sl-help-item[open] { padding-bottom: 0.5rem; }
-.sl-about-tech summary,
-.sl-guide-more summary { color: var(--sl-fg); cursor: pointer; padding: 0.6rem 0; }
-.sl-guide-more p { margin: 0 0 0.5rem; }
+.sl-guide-list p { margin: 0.35rem 0 0; }
+.sl-guide p { margin: 0 0 0.5rem; }
 .sl-guide-tool { padding-left: 0.75rem; border-left: 3px solid var(--sl-btn-border); }
 .sl-filters-help p { margin: 0 0 0.5rem; }
 
-.sl-about-tech ul { padding-left: 1.25rem; margin: 0 0 0.5rem; }
 .sl-footer { max-width: 480px; margin: 2rem 0 1rem; padding-top: 0.5rem; border-top: 1px solid var(--sl-btn-border); font-size: 0.875rem; color: var(--sl-muted); }
 /* "Mine bøger" (specs/2026-12-08-mine-boeger): a shelf of small covers, each
    with a spine, its title, the solved count and a thin progress bar. Covers
@@ -498,7 +496,7 @@ html[data-theme="dark"] body h1 {
   flex-direction: column;
   justify-content: space-between;
   flex: none;
-  width: 5.5rem;
+  width: 6.25rem;
   min-height: 6.5rem;
   scroll-snap-align: start;
   padding: 0.4rem 0.4rem 0.75rem 0.55rem;
@@ -525,7 +523,8 @@ html[data-theme="dark"] body h1 {
 }
 /* Read by screen readers only ("løst" after the count). */
 .sl-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.sl-cover-count { font-size: 0.75rem; color: var(--sl-muted); font-variant-numeric: tabular-nums; }
+.sl-cover-meta { display: flex; flex-direction: column; margin-top: 0.3rem; font-size: 0.7rem; line-height: 1.25; color: var(--sl-muted); }
+.sl-cover-count { font-variant-numeric: tabular-nums; }
 .sl-cover-bar { position: absolute; left: 0.55rem; right: 0.4rem; bottom: 0.4rem; height: 4px; border-radius: 2px; background: var(--sl-paper-line); }
 .sl-cover-bar i { display: block; height: 100%; border-radius: 2px; background: var(--sl-pen); }
 /* The open book is lifted and outlined: shape and outline, not colour alone (N8). */
@@ -921,6 +920,9 @@ html[data-theme="dark"] body .sl-paper h2 { color: var(--sl-fg); }
   margin: 0;
 }
 .sl-library-desc { margin: 0.1rem 0 0; font-size: 0.875rem; color: var(--sl-muted); line-height: 1.35; }
+/* Phases and status of every book, beside the title (specs/2026-12-11-bogstatus). */
+.sl-library-head { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.5rem; }
+.sl-library-meta { font-size: 0.8rem; color: var(--sl-muted); font-variant-numeric: tabular-nums; }
 .sl-library-action { min-width: 4.5rem; }
 .sl-library-status { grid-column: 1 / -1; margin: 0.25rem 0 0; font-size: 0.85rem; color: var(--sl-muted); overflow-wrap: anywhere; }
 .sl-library-status:empty { display: none; }

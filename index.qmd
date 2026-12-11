@@ -30,17 +30,14 @@ title: "Sudoku Ladder"
 <p data-i18n="guide.intro"></p>
 <ul class="sl-guide-list">
 <li data-mode="pen" data-phase="1"><strong data-i18n="guide.pen.name"></strong> <span data-i18n="guide.pen.short"></span></li>
-<li data-mode="snyder" data-phase="2"><strong data-i18n="guide.snyder.name"></strong> <span data-i18n="guide.snyder.short"></span></li>
-<li data-mode="candidates" data-phase="3"><strong data-i18n="guide.candidates.name"></strong> <span data-i18n="guide.candidates.short"></span></li>
+<li data-mode="snyder" data-phase="2"><strong data-i18n="guide.snyder.name"></strong> <span data-i18n="guide.snyder.short"></span>
+<p data-i18n="guide.snyder.long"></p>
+<p class="sl-guide-tool" data-i18n="guide.snyder.check"></p></li>
+<li data-mode="candidates" data-phase="3"><strong data-i18n="guide.candidates.name"></strong> <span data-i18n="guide.candidates.short"></span>
+<p class="sl-guide-tool" data-i18n="guide.candidates.fill"></p></li>
 </ul>
-<details class="sl-guide-more">
-<summary data-i18n="guide.more"></summary>
-<p><strong data-i18n="board.mode.snyder"></strong> <span data-i18n="guide.snyder.long"></span></p>
-<p class="sl-guide-tool" data-i18n="guide.snyder.check"></p>
-<p class="sl-guide-tool" data-i18n="guide.candidates.fill"></p>
 <p data-i18n="filters.breaks"></p>
 <p data-i18n="guide.keys"></p>
-</details>
 </details>
 
 <details id="filters-help" class="sl-help-item sl-filters-help sl-filters-tags">

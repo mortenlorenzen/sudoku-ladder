@@ -126,9 +126,7 @@ The exact recipes stay in the workshop. What you see is the result: puzzles pick
 - **In Danish and English.** Press "DA" or "EN" at the top of the front page to switch language.
 - **Open.** The app is open source under the MIT licence and is tested in Safari on iPhone and Mac (Safari 16 or newer).
 
-::: {.sl-about-tech}
-<details>
-<summary>The technology behind it</summary>
+### The technology behind it {#technology}
 
 - A static HTML page built with Quarto and published on GitHub Pages. There is no server behind it.
 - The game is written in plain JavaScript without external libraries.
@@ -136,9 +134,6 @@ The exact recipes stay in the workshop. What you see is the result: puzzles pick
 - The puzzles are made in advance and checked, so each puzzle has one solution and the right phase.
 - The handwriting font Patrick Hand is served by the site itself (SIL Open Font License).
 - Tested with Node and Playwright in WebKit, the same engine as Safari, and with axe for accessibility and contrast.
-
-</details>
-:::
 
 ## Ideas this builds on {#sources}
 

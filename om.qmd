@@ -126,9 +126,7 @@ Selve opskrifterne bliver i værkstedet. Det, du ser, er resultatet: opgaver val
 - **På dansk og engelsk.** Tryk "DA" eller "EN" øverst på forsiden for at skifte sprog.
 - **Åben.** Appen er open source under MIT-licensen og er testet i Safari på iPhone og Mac (Safari 16 eller nyere).
 
-::: {.sl-about-tech}
-<details>
-<summary>Teknikken bag</summary>
+### Teknikken bag {#teknikken}
 
 - En statisk HTML-side bygget med Quarto og udgivet på GitHub Pages. Der er ingen server bag.
 - Spillet er skrevet i ren JavaScript uden eksterne biblioteker.
@@ -136,9 +134,6 @@ Selve opskrifterne bliver i værkstedet. Det, du ser, er resultatet: opgaver val
 - Opgaverne er lavet på forhånd og tjekket, så hver opgave har én løsning og den rigtige fase.
 - Håndskriften Patrick Hand ligger på siden selv (SIL Open Font License).
 - Testet med Node og Playwright i WebKit, samme motor som Safari, og med axe for tilgængelighed og kontrast.
-
-</details>
-:::
 
 ## Idéer, det bygger på {#kilder}
 

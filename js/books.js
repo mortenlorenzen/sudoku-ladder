@@ -57,3 +57,25 @@ export function bookText(book, field, lang = "da") {
 
 /** The book that holds a puzzle id, or undefined. */
 export const bookOf = (books, id) => books.find((b) => b.puzzles.some((p) => p.id === id));
+
+/** The phases a book's puzzles are in, e.g. [1, 2], in order. */
+export const bookPhases = (puzzles) => [...new Set(puzzles.map((p) => p.phase))].sort((a, b) => a - b);
+
+/** "1" for one phase, "1–3" for a span. */
+export function phaseSpan(phases) {
+  if (!phases?.length) return "";
+  const lo = Math.min(...phases);
+  const hi = Math.max(...phases);
+  return lo === hi ? String(lo) : `${lo}–${hi}`;
+}
+
+/**
+ * A book's progress: how many puzzles are solved and its status, "new" (not
+ * started), "playing" (a puzzle solved or in progress) or "solved" (all of them).
+ */
+export function bookProgress(puzzles, { isSolved = () => false, isPlaying = () => false } = {}) {
+  const solved = puzzles.filter((p) => isSolved(p.id)).length;
+  const n = puzzles.length;
+  const status = n > 0 && solved === n ? "solved" : solved > 0 || puzzles.some((p) => isPlaying(p.id)) ? "playing" : "new";
+  return { solved, n, status };
+}

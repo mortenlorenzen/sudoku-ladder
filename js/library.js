@@ -35,6 +35,8 @@ export function checkCatalog(catalog) {
     ids.add(e.id);
     if (!/^data\/library\/[\w-]+\.json$/.test(e.file ?? "")) throw new Error(`${e.id}: file ${e.file}`);
     if (!Number.isInteger(e.count) || e.count < 1) throw new Error(`${e.id}: count ${e.count}`);
+    if (e.phases !== undefined && !(Array.isArray(e.phases) && e.phases.every((x) => [1, 2, 3].includes(x))))
+      throw new Error(`${e.id}: phases ${e.phases}`);
   }
   return catalog;
 }
