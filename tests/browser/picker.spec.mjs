@@ -184,25 +184,25 @@ test("1.3: the page is board, puzzles, library, folded help, footer", async ({ p
   await expect(tagline).toContainText("et trin op");
   expect(((await tagline.textContent()) ?? "").length).toBeLessThan(140);
 
-  // Below the board: note modes and phases are explained once, one line per
-  // phase with its note mode, the details behind "Læs mere".
+  // Below the board: note modes and phases are explained once, one item per
+  // phase with its note mode and its details, with no fold inside the fold.
   const modes = page.locator(".sl-guide-list li");
   await expect(modes).toHaveCount(3);
   await expect(modes.nth(0)).toContainText("Fase 1 · Pen");
   await expect(modes.nth(1)).toContainText("Fase 2 · Snyder");
   await expect(modes.nth(2)).toContainText("Fase 3 · Kandidater");
   await expect(modes.nth(0)).toContainText("uden noter");
-  const more = page.locator(".sl-guide-more");
-  await expect(more.locator(".sl-guide-tool").nth(0)).toBeHidden();
-  await more.locator("summary").click();
-  await expect(more.locator(".sl-guide-tool").nth(0)).toContainText("Snyder-tjek");
-  await expect(more.locator(".sl-guide-tool").nth(1)).toContainText("Udfyld kandidater");
+  const guide = page.locator("#guide");
+  await expect(guide.locator("details")).toHaveCount(0);
+  const tools = guide.locator(".sl-guide-tool");
+  await expect(modes.nth(1).locator(".sl-guide-tool")).toContainText("Snyder-tjek");
+  await expect(modes.nth(2).locator(".sl-guide-tool")).toContainText("Udfyld kandidater");
   // Fill candidates says when to use it (phase 3) and how to take it back (F10, F13).
-  await expect(more.locator(".sl-guide-tool").nth(1)).toContainText("fase 3");
-  await expect(more.locator(".sl-guide-tool").nth(1)).toContainText("Fortryd");
-  await expect(more).toContainText("Gennembrud");
+  await expect(tools.nth(1)).toContainText("fase 3");
+  await expect(tools.nth(1)).toContainText("Fortryd");
+  await expect(guide).toContainText("Gennembrud");
   // Where the name Snyder comes from, in one sentence (owner's wish).
-  await expect(more).toContainText("opkaldt efter amerikaneren Thomas Snyder");
+  await expect(modes.nth(1)).toContainText("opkaldt efter amerikaneren Thomas Snyder");
 
   // The techniques are explained (phases are not repeated), without method
   // letters, folded away until opened.

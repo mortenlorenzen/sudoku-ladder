@@ -9,7 +9,7 @@
 // data/books.json. The filter and sort logic is in bank.js.
 
 import { bankPhases, bankTags, bankProfiles, pickerList, STATUSES } from "./bank.js";
-import { bookText } from "./books.js";
+import { bookPhases, bookProgress, bookText, phaseSpan } from "./books.js";
 import { translate } from "./i18n.js";
 
 function el(tag, attrs = {}, children = []) {
@@ -30,6 +30,12 @@ export function phaseLabel(t, puzzle) {
   const breaks =
     puzzle.phase_breaks === 1 ? t("picker.break.one") : t("picker.break.many", { n: puzzle.phase_breaks });
   return `${phase} · ${breaks}`;
+}
+
+/** "✎ I gang", "✓ Løst" or "Ikke startet": a sign and words, not colour alone (N8). */
+export function statusText(t, status) {
+  const word = t(`book.status.${status}`);
+  return status === "new" ? word : `${t(`picker.${status}.mark`)} ${word}`;
 }
 
 /** A profile's name, e.g. "Nybegynder". */
@@ -82,7 +88,14 @@ export function createPicker(
       return el("button", { type: "button", class: "sl-cover", "data-book": x.id, "aria-pressed": "false" }, [
         el("span", { class: "sl-cover-title", text: bookText(x, "title", lang) }),
         " ",
-        el("span", { class: "sl-cover-count" }, [el("span", { class: "sl-cover-n" }), el("span", { class: "sl-sr", text: ` ${t("picker.shelf.solved")}` })]),
+        // Every book shows its phases and its status (specs/2026-12-11-bogstatus).
+        el("span", { class: "sl-cover-meta" }, [
+          el("span", { class: "sl-cover-phase", text: t("picker.phase", { phase: phaseSpan(bookPhases(x.puzzles)) }) }),
+          " ",
+          el("span", { class: "sl-cover-status" }),
+          " ",
+          el("span", { class: "sl-cover-count" }, [el("span", { class: "sl-cover-n" }), el("span", { class: "sl-sr", text: ` ${t("picker.shelf.solved")}` })]),
+        ]),
         bar,
       ]);
     });
@@ -143,8 +156,10 @@ export function createPicker(
   function render() {
     covers.forEach((c, k) => {
       const b = shelved[k];
-      const solved = b.puzzles.filter((p) => solvedAt(p.id)).length;
+      const { solved, status } = bookProgress(b.puzzles, { isSolved: (id) => Boolean(solvedAt(id)), isPlaying });
       c.setAttribute("aria-pressed", String(b.id === state.book));
+      c.dataset.status = status;
+      c.querySelector(".sl-cover-status").textContent = statusText(t, status);
       c.querySelector(".sl-cover-n").textContent = t("picker.shelf.count", { solved, n: b.puzzles.length });
       c.querySelector(".sl-cover-bar i").style.width = `${(100 * solved) / b.puzzles.length}%`;
     });

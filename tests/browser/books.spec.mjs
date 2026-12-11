@@ -92,7 +92,10 @@ test("the shelf shows each book's progress; a small book has no filters", async 
   await expect(page.locator(".sl-picker > h2")).toHaveText("Mine bøger");
   const small = page.locator('.sl-cover[data-book="test-profiles"]');
   await expect(small.locator(".sl-cover-n")).toHaveText("0/3");
-  await expect(small).toHaveAccessibleName(/^Testbog\s*0\/3 løst$/);
+  // Every book shows its phases and status, with words, not colour alone (N8).
+  await expect(small.locator(".sl-cover-phase")).toHaveText(/^Fase \d(–\d)?$/);
+  await expect(small.locator(".sl-cover-status")).toHaveText("Ikke startet");
+  await expect(small).toHaveAccessibleName(/^Testbog\s*Fase \d(–\d)?\s*Ikke startet\s*0\/3 løst$/);
   // A cover is shaped like a book, not like a filter chip, and big enough to tap.
   const box = await small.boundingBox();
   expect(box.height).toBeGreaterThan(box.width);
@@ -113,6 +116,7 @@ test("the shelf shows each book's progress; a small book has no filters", async 
     }
   }, p);
   await expect(small.locator(".sl-cover-n")).toHaveText("1/3");
+  await expect(small.locator(".sl-cover-status")).toHaveText("✎ I gang");
   const bar = await small.locator(".sl-cover-bar i").evaluate((n) => n.style.width);
   expect(parseFloat(bar)).toBeCloseTo(33.3, 0);
 
