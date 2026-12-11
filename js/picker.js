@@ -122,23 +122,20 @@ export function createPicker(
     list = el("ol", { class: "sl-puzzle-list", "aria-label": t(profileOrder.length > 1 ? "picker.list.profile" : profileOrder.length ? "picker.list.book" : "picker.list") });
 
     const description = translate({}, bookText(b, "description", lang), { n: bank.length });
-    // A book made for player profiles is read in its own order: no phase,
-    // status or technique filters. The practice bank (no profiles) keeps them.
-    const filters = !b.profiles?.length;
-    if (!filters) phaseChips = statusChips = tagChips = [];
+    // Every book can be filtered by phase and status (owner, 2026-12-11); a
+    // book with one phase needs no phase filter. Technique filters are for the
+    // practice bank (no profiles) only: a profile book is read in its own order.
+    if (phaseChips.length < 2) phaseChips = [];
+    if (b.profiles?.length) tagChips = [];
     const page = el("div", { class: "sl-book" }, [
       el("h3", { class: "sl-picker-title", text: bookText(b, "title", lang) }),
       el("p", { class: "sl-book-sub", text: description }),
       ...(profileChips.length ? [group("profiles", t("picker.filter.profile"), profileChips), profileNote] : []),
-      ...(filters
-        ? [
-            el("div", { class: "sl-filter-row" }, [
-              group("phase", t("picker.filter.phase"), phaseChips),
-              group("status", t("picker.filter.status"), statusChips),
-            ]),
-            group("tags", t("picker.filter.tags"), tagChips),
-          ]
-        : []),
+      el("div", { class: "sl-filter-row" }, [
+        ...(phaseChips.length ? [group("phase", t("picker.filter.phase"), phaseChips)] : []),
+        group("status", t("picker.filter.status"), statusChips),
+      ]),
+      ...(tagChips.length ? [group("tags", t("picker.filter.tags"), tagChips)] : []),
       count,
       list,
       ...(canShelve(b.id)
