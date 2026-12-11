@@ -5,7 +5,8 @@
 // DOM only; fetching and storing is in library.js. All UI text comes from the
 // language file via t() (N10); titles and descriptions from data/library.json.
 
-import { bookText } from "./books.js";
+import { bookText, phaseSpan } from "./books.js";
+import { statusText } from "./picker.js";
 import { translate } from "./i18n.js";
 
 function el(tag, attrs = {}, children = []) {
@@ -34,9 +35,13 @@ export function libraryOrder(catalog) {
 /**
  * `fetchBook(entry)` fetches and stores a book and resolves when it is in the
  * picker; `openBook(id)` opens a fetched book; `isFetched(id)` says which
- * books the player has; `onSeen(id)` is called once when a card is on screen.
+ * books the player has; `progress(id)` gives a book's `{ solved, n, status }`;
+ * `onSeen(id)` is called once when a card is on screen.
  */
-export function createLibrary(section, { catalog, lang = "da", t, fetchBook, openBook, isFetched, onSeen = () => {} }) {
+export function createLibrary(
+  section,
+  { catalog, lang = "da", t, fetchBook, openBook, isFetched, progress = () => ({ solved: 0, n: 0, status: "new" }), onSeen = () => {} },
+) {
   const cards = new Map();
 
   function card(entry) {
@@ -45,14 +50,16 @@ export function createLibrary(section, { catalog, lang = "da", t, fetchBook, ope
     const status = el("p", { class: "sl-library-status", role: "status", "aria-live": "polite" });
     const node = el("li", { class: "sl-library-book", "data-book": entry.id }, [
       el("div", { class: "sl-library-text" }, [
-        el("h3", { class: "sl-library-title", text: title }),
+        // Phases and status on every book, beside the title so the row stays
+        // one line taller at most (specs/2026-12-11-bogstatus).
+        el("div", { class: "sl-library-head" }, [el("h3", { class: "sl-library-title", text: title }), " ", el("span", { class: "sl-library-meta" })]),
         // The short line keeps the row compact; the full description is on the book once opened.
         el("p", { class: "sl-library-desc", text: translate({}, bookText(entry, entry.short ? "short" : "description", lang), { n: entry.count }) }),
       ]),
       action,
       status,
     ]);
-    cards.set(entry.id, { node, action, status, title });
+    cards.set(entry.id, { node, action, status, title, entry });
     return node;
   }
 
@@ -62,6 +69,13 @@ export function createLibrary(section, { catalog, lang = "da", t, fetchBook, ope
     c.action.textContent = t(fetched ? "library.open" : "library.fetch");
     c.action.setAttribute("aria-label", t(fetched ? "library.open.label" : "library.fetch.label", { title: c.title }));
     c.node.classList.toggle("sl-is-fetched", fetched);
+    const p = progress(id);
+    const parts = [];
+    if (c.entry.phases?.length) parts.push(t("picker.phase", { phase: phaseSpan(c.entry.phases) }));
+    parts.push(statusText(t, p.status));
+    if (p.status === "playing") parts.push(t("picker.shelf.count", { solved: p.solved, n: p.n }));
+    c.node.querySelector(".sl-library-meta").textContent = parts.join(" · ");
+    c.node.dataset.status = p.status;
   }
 
   async function act(id) {

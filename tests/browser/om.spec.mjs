@@ -37,10 +37,10 @@ test("the about page is Danish, puts the profiles first and keeps the old about 
   // Rules and the privacy promise moved here from the front page.
   expect(text).toContain("hver række, hver kolonne og hver 3 × 3-blok");
   expect(text).toContain("ingen cookies");
-  // The tech stack stays folded.
-  await expect(page.locator(".sl-about-tech li").first()).toBeHidden();
-  await page.locator(".sl-about-tech summary").click();
-  await expect(page.locator(".sl-about-tech li").first()).toContainText("Quarto");
+  // The tech stack is a section of its own, not folded (the page is long already).
+  await expect(page.locator("details")).toHaveCount(0);
+  await expect(page.locator("#teknikken")).toContainText("Teknikken bag");
+  await expect(page.getByText("En statisk HTML-side bygget med Quarto")).toBeVisible();
 
   const back = page.locator(".sl-paper-back a").first();
   await expect(back).toHaveAttribute("href", /(^\.\/|\/sudoku-ladder\/)$/);
@@ -65,7 +65,6 @@ for (const scheme of ["light", "dark"]) {
     await page.emulateMedia({ colorScheme: scheme });
     await page.goto("om.html");
     await expect(page.locator("html")).toHaveAttribute("data-theme", scheme);
-    await page.locator(".sl-about-tech summary").click();
     await page.addScriptTag({ path: axePath });
     const result = await page.evaluate(() =>
       // eslint-disable-next-line no-undef

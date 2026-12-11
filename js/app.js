@@ -1,7 +1,7 @@
 import { pickLanguage, loadMessages, applyTranslations, translate } from "./i18n.js";
 import { createBoard } from "./board.js";
 import { pickerList } from "./bank.js";
-import { loadBooks, bookOf } from "./books.js";
+import { loadBooks, bookOf, bookPhases, bookProgress } from "./books.js";
 import { createPicker, phaseLabel, tagLabel, profileLabel } from "./picker.js";
 import { createReview } from "./review.js";
 import { browserStorage } from "./settings.js";
@@ -38,7 +38,7 @@ const libraryStore = createLibraryStore(browserStorage());
 // The library's rows: built-in books that belong there (the practice book)
 // first, then the catalog.
 const libraryRows = [
-  ...builtIn.filter((b) => b.shelf === "library").map(({ puzzles, ...b }) => ({ ...b, count: puzzles.length })),
+  ...builtIn.filter((b) => b.shelf === "library").map(({ puzzles, ...b }) => ({ ...b, count: puzzles.length, phases: bookPhases(puzzles) })),
   ...catalog,
 ];
 // Which books stand on "Mine bøger"; a library book can be put back.
@@ -120,6 +120,7 @@ const showInfo = (p) => {
 let current = byId.get(store.current()) ?? pickerList(books[0].puzzles, {}, books[0].profiles)[0];
 let picker = null;
 let backup = null;
+let library = null;
 // F19: the review of the solver's solution appears once the puzzle is solved.
 // "Spil forfra" there starts a solved puzzle again; its result stays.
 const review = createReview(document.getElementById("review"), { t, onRestart: () => restart() });
@@ -133,7 +134,10 @@ const save = () => {
   if (!saving) return;
   store.saveGame(current.id, board.snapshot());
   const now = store.isPlaying(current.id);
-  if (now !== playing) picker?.render();
+  if (now !== playing) {
+    picker?.render();
+    library?.render();
+  }
   playing = now;
 };
 const board = createBoard(document.getElementById("board"), {
@@ -149,6 +153,7 @@ const board = createBoard(document.getElementById("board"), {
     store.addResult(current.id, resultOf(game, board.elapsed(), new Date().toISOString()));
     save();
     picker?.render();
+    library?.render();
     backup?.render();
     review.show(current);
     celebration.show();
@@ -220,11 +225,17 @@ function shelve(id) {
 }
 
 // The library: the catalog is in the app, a book's puzzles are fetched on "Hent".
-const library = createLibrary(document.getElementById("library"), {
+library = createLibrary(document.getElementById("library"), {
   catalog: libraryRows,
   lang,
   t,
   isFetched: (id) => books.some((b) => b.id === id),
+  progress: (id) => {
+    const book = books.find((b) => b.id === id);
+    return book
+      ? bookProgress(book.puzzles, { isSolved: (p) => store.isSolved(p), isPlaying: (p) => store.isPlaying(p) })
+      : { solved: 0, n: 0, status: "new" };
+  },
   fetchBook: async (entry) => {
     const book = await fetchLibraryBook(entry, { others: books });
     libraryStore.save(entry.id, book.puzzles);

@@ -29,7 +29,7 @@ Kræver Node 22+, Quarto 1.11.9 og `npx playwright install --with-deps webkit`.
 | `scripts/generate-puzzles.mjs` | Genererer `data/puzzles.json` med fast seed, 300 pr. fase: `node scripts/generate-puzzles.mjs` (tilføjer kun; `--fresh` starter forfra; ca. 3½ min.) |
 | `scripts/feel.mjs`, `scripts/generate-profile-book.mjs` | Følelsesmål (bogens kap. 7.5) og profilernes opskrifter (kap. 10); generatoren til profilbogen `data/books/profiles.json`: `node scripts/generate-profile-book.mjs` (ca. 30 s) |
 | `data/puzzles.json` | Opgavebanken (F1), committet. Banktesten i `tests/unit/bank.test.mjs` vurderer den igen |
-| `data/library.json`, `data/library/` | Bibliotekets katalog (følger med appen) og to bøger pr. profil med 30 opgaver hver, fx `expert.json` og `expert-2.json` (hentes på "Hent", caches ikke på forhånd). Laves med `node scripts/generate-library.mjs` (ca. 8 min.; én bog: `node scripts/generate-library.mjs expert-2`) |
+| `data/library.json`, `data/library/` | Bibliotekets katalog (følger med appen) og to bøger pr. profil med 30 opgaver hver, fx `expert.json` og `expert-2.json` (hentes på "Hent", caches ikke på forhånd). Laves med `node scripts/generate-library.mjs` (ca. 8 min.; én bog: `node scripts/generate-library.mjs expert-2`). Katalogets `phases` pr. bog skal passe med bogens opgaver; ret dem i hånden efter en ny bog (testet i `tests/unit/library.test.mjs`) |
 | `data/books.json` | Listen af opgavebøger: fil, titel og beskrivelse pr. sprog, evt. spillerprofiler. Første bog (`profiles`, "Find din profil") åbnes ved første besøg. `ladder` = `data/puzzles.json` er "Øvebogen" med `"shelf": "library"`: den følger med appen, men står i Biblioteket, til spilleren åbner den. Opgave-id'er skal være unikke på tværs af bøger |
 | `sw.js`, `manifest.webmanifest`, `head.html`, `icons/` | Offline og installérbar (N1, N2). `scripts/post-render.mjs` skriver filliste og version ind i `_site/sw.js` efter `quarto render`. Ikonerne og logoet (`icons/logo.svg`) laves med `node scripts/make-icons.mjs`. `head.html` sætter også temaet før siden tegnes |
 | `fonts/` | Håndskriften Patrick Hand til Pen-tal (SIL OFL 1.1, licens i mappen), selv-hostet |
@@ -47,6 +47,7 @@ Kræver Node 22+, Quarto 1.11.9 og `npx playwright install --with-deps webkit`.
 - **Spec-first.** `specs/mission.md`, `specs/tech-stack.md` (med "Decisions log") og `specs/roadmap.md` beskriver helheden. Hvert byggetrin får `specs/ÅÅÅÅ-MM-DD-navn/` med `plan.md`, `requirements.md` og `validation.md`. Spec og kode ændres sammen.
 - Uafklarede ting og egne valg med begrundelse skrives i `specs/questions.md`. Tekniske valg, PRD'en ikke nævner, skrives i "Decisions log" i `specs/tech-stack.md`.
 - Efter hvert byggetrin skrives én linje i `specs/retro.md`.
+- Statussen i `README.md` ("Hvad har vi lavet", "Hvad er vi i gang med", "Hvad vil vi lave") skrives som punktliste (ejerens ønske).
 - **Ét byggetrin ad gangen:** én thread, én branch, én PR. Merge selv med squash, når `./run-tests.sh` og CI-checket `test` er grønne, og vent på, at `build-site.yml` på `main` er grøn.
 - **Brug `gh api` (REST), ikke `gh pr`.** Skyens GitHub-proxy afviser GraphQL.
 - Sprog: specs og `CLAUDE.md` på dansk. Kode, kommentarer og commit-beskeder på engelsk.
