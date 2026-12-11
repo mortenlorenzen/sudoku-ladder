@@ -1,4 +1,5 @@
-import { pickLanguage, loadMessages, applyTranslations, translate } from "./i18n.js";
+import { loadMessages, applyTranslations, translate } from "./i18n.js";
+import { chooseLanguage, savedLanguage, createLanguageSwitch } from "./language.js";
 import { createBoard } from "./board.js";
 import { pickerList } from "./bank.js";
 import { loadBooks, bookOf } from "./books.js";
@@ -15,7 +16,8 @@ import { createLibrary } from "./library-view.js";
 import { createCounter } from "./count.js";
 import { createTechniques } from "./techniques.js";
 
-const lang = pickLanguage(navigator.languages ?? [navigator.language]);
+// The saved choice from the language switch, else the browser's language (N10).
+const lang = chooseLanguage(savedLanguage(browserStorage()), navigator.languages ?? [navigator.language]);
 document.documentElement.lang = lang;
 const [messages, builtIn, catalog] = await Promise.all([
   loadMessages(lang),
@@ -28,6 +30,7 @@ applyTranslations(document, messages);
 const t = (key, params) => translate(messages, key, params);
 
 createThemeSwitch(document.getElementById("theme-switch"), { t, storage: browserStorage() });
+createLanguageSwitch(document.getElementById("language-switch"), { t, storage: browserStorage() });
 // Pictures of each technique in the filter help, one phase tab at a time.
 createTechniques(document.getElementById("techniques"), { t });
 

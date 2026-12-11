@@ -90,7 +90,7 @@ export function createLibrary(section, { catalog, lang = "da", t, fetchBook, ope
     el("h2", { id: "sl-library-title", class: "sl-section-title", text: t("library.title") }),
     el("p", { class: "sl-library-intro", text: t("library.intro") }),
     // Which book to take: the profiles on the about page.
-    el("p", { class: "sl-library-profile" }, [el("a", { href: "om.html#profiler", text: t("library.profile") })]),
+    el("p", { class: "sl-library-profile" }, [el("a", { href: t("library.profile.href"), text: t("library.profile") })]),
     list,
   );
   for (const e of catalog) render(e.id);

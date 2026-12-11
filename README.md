@@ -4,9 +4,18 @@ En sudoku-app i browseren, der træner progression i stedet for sværhedsgrad: f
 
 ## Status (december 2026)
 
-**Hvad har vi lavet.** En sudoku-app, der virker offline på telefon og computer og er nem at dele: det er bare et link. En ny spiller starter i "Find din profil" med 28 opgaver til seks spillerprofiler og ser sine bøger på en reol, "Mine bøger". De 3 × 300 opgaver ligger som "Øvebogen" i Biblioteket, hvor man kan filtrere efter fase og teknik. Et bibliotek i appen har tolv bøger med 30 opgaver hver, to pr. profil; de hentes, når spilleren trykker "Hent", og kan deles med et link (`?bog=expert`). Ved siden af ligger en bog på engelsk ([docs/book/](docs/book/)) med teori og praksis om at skabe gode sudokuer til forskellige spillerprofiler. Et kort paper på dansk til spillerne, [Sudokuer, der føles gode](om.qmd), er appens Om-side.
+**Hvad har vi lavet.**
+- En sudoku-app, der virker offline på telefon og computer og er nem at dele: det er bare et link.
+- Appen findes på dansk og engelsk. Sproget følger browseren, og "DA"/"EN" i toppen skifter.
+- En ny spiller starter i "Find din profil" med 28 opgaver til seks spillerprofiler og ser sine bøger på en reol, "Mine bøger".
+- De 3 × 300 opgaver ligger som "Øvebogen" i Biblioteket, hvor man kan filtrere efter fase og teknik.
+- Biblioteket har tolv bøger med 30 opgaver hver, to pr. profil. De hentes, når spilleren trykker "Hent", og kan deles med et link (`?bog=expert`).
+- Et kort paper til spillerne er appens Om-side: [Sudokuer, der føles gode](om.qmd) på dansk og [Sudokus that feel good](about.qmd) på engelsk.
+- Ved siden af ligger en bog på engelsk ([docs/book/](docs/book/)) med teori og praksis om at skabe gode sudokuer til forskellige spillerprofiler.
 
-**Hvad er vi i gang med.** Sudokuer, der føles gode at spille, målrettet spillerprofiler: profilbogen skal afprøves og kalibreres med rigtigt spil. Byggetrin 8 (deling af enkelte opgaver, egne opgaver, statistik) er bevidst udskudt.
+**Hvad er vi i gang med.**
+- Sudokuer, der føles gode at spille, målrettet spillerprofiler: profilbogen skal afprøves og kalibreres med rigtigt spil.
+- Byggetrin 8 (deling af enkelte opgaver, egne opgaver, statistik) er bevidst udskudt.
 
 **Hvad vil vi lave.**
 - Nye opgaver efter bogens analyse, hvor målretning tæller mere end mængde.

@@ -2,7 +2,7 @@
 // Pure helpers are exported so Node tests can import this module.
 
 export const DEFAULT_LANGUAGE = "da";
-export const AVAILABLE_LANGUAGES = ["da"];
+export const AVAILABLE_LANGUAGES = ["da", "en"];
 
 // Pick the first browser language we have a file for, falling back to Danish.
 export function pickLanguage(preferred = [], available = AVAILABLE_LANGUAGES) {
@@ -30,9 +30,13 @@ export async function loadMessages(lang, base = document.baseURI) {
   return res.json();
 }
 
-// Fill every element carrying data-i18n with its translated text.
+// Fill every element carrying data-i18n with its translated text, and every
+// link carrying data-i18n-href with the page for this language (om.html or about.html).
 export function applyTranslations(root, messages) {
   for (const el of root.querySelectorAll("[data-i18n]")) {
     el.textContent = translate(messages, el.dataset.i18n);
+  }
+  for (const el of root.querySelectorAll("[data-i18n-href]")) {
+    el.setAttribute("href", translate(messages, el.dataset.i18nHref));
   }
 }

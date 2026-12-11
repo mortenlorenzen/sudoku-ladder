@@ -1,0 +1,153 @@
+---
+title: "Sudoku Ladder: Sudokus that feel good"
+lang: en
+---
+
+::: {.sl-paper}
+```{=html}
+<header class="sl-header">
+<p class="sl-title sl-paper-brand"><img class="sl-logo" src="icons/logo.svg" alt="" width="44" height="44"><a href="./">Sudoku Ladder</a></p>
+</header>
+<h1 class="sl-paper-title">Sudokus that feel good</h1>
+<p class="sl-paper-byline">About Sudoku Ladder · Morten Lorenzen · December 2026 · <a href="om.html" hreflang="da" lang="da">Læs på dansk</a></p>
+```
+
+<p class="sl-paper-back"><a href="./">← Back to the puzzles</a></p>
+
+::: {.sl-paper-lead}
+Most Sudoku apps ask one question: *how hard is this puzzle?* Sudoku Ladder asks two others. **How much do you need to write down to solve it?** And **what is it like to solve?** In short: solve Sudoku with as few notes as possible, and climb one rung up the ladder when you get stuck. Here you can read which kind of player you are, how the ladder works, and how the puzzles are chosen.
+:::
+
+## 1. Six kinds of players {#profiles}
+
+The profiles are not boxes to put people in. They are six common reasons to play Sudoku, and most of us move between them depending on the day. Each profile points to a different kind of puzzle, and each has its own book in the Library.
+
+| Profile | Sounds like you if you … | A good puzzle is … |
+|---|---|---|
+| **Newcomer** | want to finish a puzzle and understand why it worked | short and wide open, with no notes and plenty of easy moves |
+| **Relaxer** | want five quiet minutes on the bus, no bookkeeping and no getting stuck | smooth and steady, with no notes and a long, satisfying finish |
+| **Improver** | want to learn the next technique, one idea at a time | built around exactly one new idea, which arrives in the middle of the solve |
+| **Speed solver** | want to fly; hard is fine, but you do not want to write | clean and fast, with no notes or just a few, and no dead stops |
+| **Expert** | want to think hard, about more than one kind of step | deep, with full candidates, several kinds of technique and a real "aha" |
+| **Aesthete** | want a puzzle that someone clearly cared about | symmetric, with few clues and one well-placed key step |
+
+Two things are worth noticing. The **Relaxer** and the **Speed solver** may handle the same techniques, but one wants rest and the other wants pace. The **Speed solver** and the **Improver** may be equally skilled, yet the Speed solver avoids writing candidates while the Improver may be practising exactly that. A difficulty label lumps them together. The amount of notation, which Sudoku Ladder tracks, separates them.
+
+## 2. Find your profile {#find-your-profile}
+
+The app opens with a small book called **Find your profile**. It is short on purpose: four puzzles for each profile, and eight for the Improver, one for each rung of the ladder from "only scanning" to the X-Wing. The Aesthete puzzles are the only symmetric ones.
+
+How to use it:
+
+1. Play one or two puzzles from each profile. You do not have to finish them all.
+2. Notice how each one felt. Did you relax, learn, race, think hard, or admire the puzzle?
+3. The profile whose puzzles you *wanted to keep playing* is probably yours, for now.
+
+When you know your profile, get its book from the **Library** on the front page. Each book has 30 puzzles made for exactly that profile, and it is kept in your browser and can be played offline. Your profile can also change. Many players start as Newcomers, become Relaxers or Improvers, and later discover that they enjoy the deep puzzles too. The ladder is there to climb, but you never have to.
+
+## 3. A ladder instead of a difficulty level {#ladder}
+
+Experienced solvers tend to work in the same order. They scan the clean grid first. When they get stuck, they write a few small notes. Only at the very end, if they must, they fill every cell with all its possible digits. Sudoku Ladder turns that habit into three phases, and every puzzle belongs to exactly one of them.
+
+| Phase | What you write | What you train |
+|---|---|---|
+| **1. Pen** | Nothing. Only the digits you are sure of | Scanning: seeing where a digit *must* go |
+| **2. Snyder notes** | A small note only where a digit has exactly two possible cells in a 3×3 block | Using a handful of notes to unlock a stuck grid |
+| **3. Candidates** | Every possible digit in every empty cell | Finding pairs, triples and patterns in the full picture |
+
+Snyder notes are named after the American Thomas Snyder, a three-time World Sudoku Champion, who made the note style known. They are a middle way: much less writing than full candidates, but enough to remember what you have already found.
+
+The phase is not a difficulty level. It says **how many notes the puzzle needs when you solve it this way**. Three puzzles that another app would all call "Medium" can land on three different rungs:
+
+| The puzzle needs … | Typical app | Sudoku Ladder | Why |
+|---|---|---|---|
+| a Pointing pair | Medium | Phase 1 | You can see it as an "invisible wall" in your head, without writing anything |
+| a Hidden Pair in a block | Medium | Phase 2 | It shows itself when two cells carry the same two Snyder notes |
+| a Naked Pair | Medium | Phase 3 | You only see it when the cells hold all their candidates |
+
+So the phase tells you what you are practising and what the next step is. That is what the name means: you climb one rung at a time, and each rung adds exactly one new idea.
+
+## 4. Hard is not the same as good {#hard-and-good}
+
+Every Sudoku has one solution, and every Sudoku can be labelled Easy, Medium or Hard. Yet two puzzles with the same label can feel completely different.
+
+| | Puzzle A | Puzzle B |
+|---|---|---|
+| Label | Medium | Medium |
+| The hardest step | the same trick | the same trick |
+| Where it comes | right at the start, before you can place anything | two thirds in, after a smooth run |
+| Moves open to you | usually just one | usually six or more |
+| How it feels | stuck, then a long dull clean-up | a pleasant run, a pause, an "aha", then everything falls into place |
+
+Puzzle A frustrates beginners and bores experts. Puzzle B pleases both. A label that only measures the hardest step cannot tell them apart. Sudoku Ladder is built around the difference.
+
+## 5. What makes a Sudoku feel good {#feel-good}
+
+A Sudoku is a small piece of mental work. Research on effort suggests that we do not enjoy hard thinking for its own sake. We enjoy the moments it pays off. Sudoku's pleasures are concentrated in a few such moments: the digit you finally find after a long search, the sudden "aha" when a hidden pattern appears, and the run at the end where everything falls into place.
+
+Psychologists call the state of deep, happy absorption *flow*. It appears when the challenge matches your skill: too easy is boring, too hard is stressful. Studies of game players add two useful details. Flow tends to be highest when the challenge sits just at or slightly *below* your skill, and players enjoy a game more when they choose the difficulty themselves.
+
+That is why we look at more than difficulty. A puzzle that feels good usually has:
+
+- **A gentle start.** There is something to do from the first second.
+- **Room to breathe.** Most of the time you can see several possible moves, not just one.
+- **The hard part in the right place.** Not before you have warmed up, and not as a long tail after the fun is over.
+- **One clear "aha".** A single step you remember, rather than many small grinds.
+- **A good finish.** After the last hard step the grid opens and the digits come quickly.
+- **Fairness.** Exactly one solution, reachable by logic alone, with no guessing.
+- **The right amount of writing.** No more bookkeeping than the puzzle really needs.
+
+Not every player wants the same mix. That is why there are profiles.
+
+## 6. How the puzzles are made {#puzzles}
+
+Every puzzle in Sudoku Ladder is made by a computer, but checked as if a person were solving it.
+
+- **A solver that thinks like a person.** The app has its own solver. It does not try every possibility, as most computer solvers do. It solves step by step in the same order a person would: scanning first, Snyder notes when stuck, full candidates last. It even models memory: in phase 1 it is not allowed to remember more than you could keep in your head.
+- **Rated by how you solve, not by what is hard.** The solver decides each puzzle's phase, the techniques it needs, and how often you will be stuck. The same solver gives the hints and the step-by-step review after you finish, so the hints follow the puzzle's real path.
+- **Always fair.** Every puzzle has exactly one solution and can be solved without guessing, within its phase.
+- **Chosen for feel, not quantity.** Making millions of valid Sudokus is easy. The work is in choosing the few that feel right for a particular player: a good start, room to breathe, the hard part in the right place, and a finish that rewards you. That matters most in the profile books, so they are small on purpose, and each puzzle is checked against the profile it is made for.
+
+The exact recipes stay in the workshop. What you see is the result: puzzles picked for a purpose. If you want to practise one particular technique, open **The practice book** in the Library: 900 puzzles you can filter by phase and technique.
+
+## 7. New to Sudoku? {#new-to-sudoku}
+
+**What is Sudoku?** Sudoku is a logic puzzle: nine rows, nine columns and nine blocks to be filled with the digits 1 to 9. There is no arithmetic, because the digits are just symbols. The puzzle was invented in the USA in 1979 under the name Number Place, got its name in Japan in 1984 and took the world by storm around 2005.
+
+**The rules.** Write a digit from 1 to 9 in every empty cell, so that each digit appears exactly once in every row, every column and every 3 × 3 block. The given digits cannot be changed. The puzzle is solved when all 81 cells are filled in.
+
+**Why is it fascinating?** The rules can be learned in a minute, but hard puzzles call for sharp pattern recognition. There is no luck and no guessing: there is always exactly one solution, and logic is enough to find it. Every cell you crack unlocks the next ones, and you see the progress with your own eyes as an almost empty grid slowly turns into complete order.
+
+## 8. About Sudoku Ladder {#about-the-app}
+
+- **Private.** No account, no cookies, no ads and no tracking. Your games, your statistics and your settings are kept only in your own browser, and you can export them to a file under "Save and move your progress". The Library counts anonymously how often a book is shown, fetched and solved, without cookies and without knowing who you are.
+- **Offline.** After the first visit the app works without a connection, and you can add it to your home screen. A book from the Library can be played offline once it is fetched.
+- **Help when you want it.** Hints come in four levels, from "look here" to the full move, and the review after a solved puzzle shows every step. You decide when to use them.
+- **In Danish and English.** Press "DA" or "EN" at the top of the front page to switch language.
+- **Open.** The app is open source under the MIT licence and is tested in Safari on iPhone and Mac (Safari 16 or newer).
+
+::: {.sl-about-tech}
+<details>
+<summary>The technology behind it</summary>
+
+- A static HTML page built with Quarto and published on GitHub Pages. There is no server behind it.
+- The game is written in plain JavaScript without external libraries.
+- Its own solver solves the puzzles step by step, as a person would, and gives the hints and the review after the solve.
+- The puzzles are made in advance and checked, so each puzzle has one solution and the right phase.
+- The handwriting font Patrick Hand is served by the site itself (SIL Open Font License).
+- Tested with Node and Playwright in WebKit, the same engine as Safari, and with axe for accessibility and contrast.
+
+</details>
+:::
+
+## Ideas this builds on {#sources}
+
+- M. Csikszentmihalyi, *Flow: The Psychology of Optimal Experience*, 1990.
+- M. Wojtasiński et al., "Analyzing Skill-Challenge Interaction and Flow State", *Journal of Happiness Studies*, 2025.
+- C. J. Larche and M. J. Dixon, "The relationship between the skill-challenge balance, game expertise, flow and the urge to keep playing complex mobile games", *Journal of Behavioral Addictions*, 2020.
+- J. D. Smeddinck et al., "How to Present Game Difficulty Choices? Exploring the Impact on Player Experience", *CHI 2016*.
+- L. David, E. Vassena and E. Bijleveld, "The unpleasantness of thinking", *Psychological Bulletin*, 2024.
+- Thomas Snyder and Grandmaster Puzzles, on Snyder notes and on hand-made puzzles with a planned solving path.
+
+<p class="sl-paper-back"><a href="./">← Back to the puzzles</a></p>
+:::
