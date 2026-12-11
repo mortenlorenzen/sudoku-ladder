@@ -338,9 +338,12 @@ html[data-theme="dark"] body h1 {
 #title-block-header { display: none; }
 .sl-header {
   display: flex;
+  /* With an unusually wide system font the tools move to their own line,
+     right-aligned, instead of running off the page (N7). */
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.25rem 0.75rem;
   max-width: 480px;
   margin: 0.5rem 0 0.5rem;
 }
@@ -349,7 +352,7 @@ html[data-theme="dark"] body h1 {
   align-items: center;
   gap: 0.6rem;
   margin: 0;
-  font-size: 1.75rem;
+  font-size: 1.6rem;
   font-weight: 700;
   line-height: 1.1;
   white-space: nowrap;
@@ -369,7 +372,7 @@ html[data-theme="dark"] body h1 {
   cursor: pointer;
 }
 .sl-theme-switch:focus-visible { outline: 3px solid var(--sl-sel-ring); outline-offset: 2px; }
-.sl-header-tools { display: flex; align-items: center; gap: 0.4rem; flex: none; }
+.sl-header-tools { display: flex; align-items: center; gap: 0.4rem; flex: none; margin-left: auto; }
 /* "Om" opens the paper: same pill shape as the theme switch, text instead of an icon. */
 .sl-header-about,
 .sl-language-switch {
@@ -386,12 +389,12 @@ html[data-theme="dark"] body h1 {
 .sl-header-about:focus-visible,
 .sl-language-switch:focus-visible { outline: 3px solid var(--sl-sel-ring); outline-offset: 2px; }
 /* The language switch: the other language's short name in the same pill. */
-.sl-language-switch { padding: 0 0.7rem; font-weight: 600; }
+.sl-language-switch { padding: 0 0.6rem; font-weight: 600; }
 .sl-language-switch[hidden] { display: none; }
-/* Small phones: logo, name, "Om"/"About", the language and the theme switch
+/* Up to 640 px: logo, name, "Om"/"About", the language and the theme switch
    still fit on one line. Below 390 px the name stands without the logo; below
    360 px the logo stands for the name, which stays for screen readers. */
-@media (max-width: 560px) {
+@media (max-width: 640px) {
   .sl-header { gap: 0.3rem; }
   .sl-title { font-size: 1.1rem; gap: 0.35rem; }
   .sl-logo { width: 1.9rem; height: 1.9rem; }

@@ -73,26 +73,30 @@ test("with a Danish browser the switch says EN and changes to English", async ({
   await expect(page.locator("#language-switch")).toHaveText("DA");
 });
 
-// The header holds logo, name, "Om"/"About", the language and the theme
-// switch on one line from 320 px up, in both languages.
+// The header holds the name, "Om"/"About", the language and the theme switch
+// from 320 px up, in both languages. It is one line with the usual system
+// fonts; with a wider font the tools wrap to their own line, right-aligned,
+// so nothing runs off the page or overlaps (N7).
 for (const lang of ["da", "en"]) {
-  test(`the header fits on one line at every width in ${lang}`, async ({ page }, info) => {
+  test(`the header fits at every width in ${lang}`, async ({ page }, info) => {
     test.skip(info.project.name !== "iphone-webkit", "width sweep runs once");
     await page.addInitScript((l) => localStorage.setItem("sudoku-ladder.settings.language", JSON.stringify(l)), lang);
-    for (const width of [320, 360, 375, 390, 430, 480, 560, 561, 768]) {
+    for (const width of [320, 360, 375, 390, 430, 480, 640, 641, 768]) {
       await page.setViewportSize({ width, height: 700 });
       await open(page);
       const header = await page.locator(".sl-header").boundingBox();
       const title = await page.locator(".sl-title").boundingBox();
-      for (const sel of [".sl-header-about", "#language-switch", "#theme-switch"]) {
+      const tools = await page.locator(".sl-header-tools").boundingBox();
+      for (const sel of [".sl-title", ".sl-header-about", "#language-switch", "#theme-switch"]) {
         const b = await page.locator(sel).boundingBox();
-        const middle = b.y + b.height / 2;
-        expect(middle, `${sel} at ${width}`).toBeGreaterThan(title.y);
-        expect(middle, `${sel} at ${width}`).toBeLessThan(title.y + title.height);
+        expect(b.x, `${sel} at ${width}`).toBeGreaterThanOrEqual(header.x - 0.5);
         expect(b.x + b.width, `${sel} at ${width}`).toBeLessThanOrEqual(header.x + header.width + 0.5);
-        expect(b.height, `${sel} at ${width}`).toBeGreaterThanOrEqual(44);
+        if (sel !== ".sl-title") expect(b.height, `${sel} at ${width}`).toBeGreaterThanOrEqual(44);
       }
-      expect(title.x + title.width, `title at ${width}`).toBeLessThanOrEqual((await page.locator(".sl-header-tools").boundingBox()).x);
+      const sameLine = tools.y < title.y + title.height;
+      if (sameLine) expect(title.x + title.width, `title and tools at ${width}`).toBeLessThanOrEqual(tools.x + 0.5);
+      else expect(tools.x + tools.width, `wrapped tools at ${width}`).toBeGreaterThan(header.x + header.width - 1);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), `page at ${width}`).toBeLessThanOrEqual(width);
     }
   });
 }

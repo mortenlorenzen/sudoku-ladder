@@ -8,5 +8,5 @@ Ejeren (2026-12-11): "kan vi lave en engelsk version nu? hvor man i appen vælge
 4. Sproget er det gemte valg, ellers browserens første sprog, vi har en fil til, ellers dansk.
 5. `about.qmd` (engelsk, `lang: en`) er Om-siden på engelsk med samme afsnit og rækkefølge som `om.qmd`; de to sider linker til hinanden i bylinjen. Afsnittet om appen nævner sprogvalget.
 6. Bøgernes titler og beskrivelser har allerede `en` i `data/books.json` og `data/library.json`; en test sikrer, at det bliver ved.
-7. Toppen skal stadig stå på én linje fra 320 px med et ekstra element: op til 560 px er navn og knapper mindre, under 390 px står navnet uden logo, og under 360 px står logoet for navnet (navnet er der stadig for skærmlæsere).
+7. Toppen skal stadig stå på én linje fra 320 px med et ekstra element: op til 640 px er navn og knapper mindre; bliver systemets skrift bredere end ventet, rykker knapperne ned på deres egen linje i stedet for at løbe ud over siden, under 390 px står navnet uden logo, og under 360 px står logoet for navnet (navnet er der stadig for skærmlæsere).
 8. Playwright kører med `locale: "da-DK"`, så de eksisterende tests er på dansk; `tests/browser/language.spec.mjs` tester engelsk.
